@@ -51,13 +51,29 @@ import type {
 import { customFetch } from '../custom-fetch';
 import type { ErrorType , BodyType } from '../custom-fetch';
 
-type AwaitedInput<T> = PromiseLike<T> | T;
-
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -103,9 +119,10 @@ export const healthCheck = async ( options?: Parameters<typeof customFetch>[1]):
 
 
 export const getHealthCheckQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/healthz`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof healthCheck>>, ErrorType<HealthStatus>>;
     }
 
 
@@ -124,13 +141,17 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
 export type HealthCheckQueryError = ErrorType<HealthStatus>
 
 
+/**
+ * Whether the server may take traffic. The database must answer a `SELECT 1` within 3s.
+ * @summary Health Check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<HealthStatus>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -140,7 +161,11 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
+/**
+ * Whether the server may take traffic. The database must answer a `SELECT 1` within 3s.
+ * @summary Health Check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<HealthStatus>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -150,23 +175,27 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<HealthStatus>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /**
+ * Whether the server may take traffic. The database must answer a `SELECT 1` within 3s.
  * @summary Health Check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<HealthStatus>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
+/**
+ * Whether the server may take traffic. The database must answer a `SELECT 1` within 3s.
+ * @summary Health Check
+ */
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<HealthStatus>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -204,9 +233,10 @@ export const listTutors = async ( options?: Parameters<typeof customFetch>[1]): 
 
 
 export const getListTutorsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/tutors`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listTutors>>, ErrorType<unknown>>;
     }
 
 
@@ -225,13 +255,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTutors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTutors>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTutors>>, TError> }
 }
 
 export type ListTutorsQueryResult = NonNullable<Awaited<ReturnType<typeof listTutors>>>
 export type ListTutorsQueryError = ErrorType<unknown>
 
 
+/** @summary List available tutors */
 export function useListTutors<TData = Awaited<ReturnType<typeof listTutors>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTutors>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -241,7 +272,8 @@ export function useListTutors<TData = Awaited<ReturnType<typeof listTutors>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTutors>>, TError> }
+/** @summary List available tutors */
 export function useListTutors<TData = Awaited<ReturnType<typeof listTutors>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTutors>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -251,23 +283,21 @@ export function useListTutors<TData = Awaited<ReturnType<typeof listTutors>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTutors>>, TError> }
+/** @summary List available tutors */
 export function useListTutors<TData = Awaited<ReturnType<typeof listTutors>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTutors>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List available tutors
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTutors>>, TError> }
+/** @summary List available tutors */
 export function useListTutors<TData = Awaited<ReturnType<typeof listTutors>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTutors>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTutors>>, TError> } {
 
   const queryOptions = getListTutorsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTutors>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -305,9 +335,10 @@ export const getTutor = async (slug: string, options?: Parameters<typeof customF
 
 
 export const getGetTutorQueryKey = (slug: string,) => {
-    return [
+    const queryKey = [
     `/api/tutors/${slug}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTutor>>, ErrorType<NotFoundResponse>>;
     }
 
 
@@ -326,13 +357,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTutor>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTutor>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> }
 }
 
 export type GetTutorQueryResult = NonNullable<Awaited<ReturnType<typeof getTutor>>>
 export type GetTutorQueryError = ErrorType<NotFoundResponse>
 
 
+/** @summary Get a tutor profile */
 export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTutor>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -342,7 +374,8 @@ export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> }
+/** @summary Get a tutor profile */
 export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTutor>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -352,23 +385,21 @@ export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> }
+/** @summary Get a tutor profile */
 export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTutor>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a tutor profile
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> }
+/** @summary Get a tutor profile */
 export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTutor>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> } {
 
   const queryOptions = getGetTutorQueryOptions(slug,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -413,9 +444,10 @@ export const listResources = async (params?: ListResourcesParams, options?: Para
 
 
 export const getListResourcesQueryKey = (params?: ListResourcesParams,) => {
-    return [
+    const queryKey = [
     `/api/resources`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listResources>>, ErrorType<unknown>>;
     }
 
 
@@ -434,13 +466,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listResources>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listResources>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listResources>>, TError> }
 }
 
 export type ListResourcesQueryResult = NonNullable<Awaited<ReturnType<typeof listResources>>>
 export type ListResourcesQueryError = ErrorType<unknown>
 
 
+/** @summary List tutor-written resources */
 export function useListResources<TData = Awaited<ReturnType<typeof listResources>>, TError = ErrorType<unknown>>(
  params: undefined |  ListResourcesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResources>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -450,7 +483,8 @@ export function useListResources<TData = Awaited<ReturnType<typeof listResources
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listResources>>, TError> }
+/** @summary List tutor-written resources */
 export function useListResources<TData = Awaited<ReturnType<typeof listResources>>, TError = ErrorType<unknown>>(
  params?: ListResourcesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResources>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -460,23 +494,21 @@ export function useListResources<TData = Awaited<ReturnType<typeof listResources
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listResources>>, TError> }
+/** @summary List tutor-written resources */
 export function useListResources<TData = Awaited<ReturnType<typeof listResources>>, TError = ErrorType<unknown>>(
  params?: ListResourcesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List tutor-written resources
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listResources>>, TError> }
+/** @summary List tutor-written resources */
 export function useListResources<TData = Awaited<ReturnType<typeof listResources>>, TError = ErrorType<unknown>>(
  params?: ListResourcesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listResources>>, TError> } {
 
   const queryOptions = getListResourcesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listResources>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -514,9 +546,10 @@ export const getResource = async (slug: string, options?: Parameters<typeof cust
 
 
 export const getGetResourceQueryKey = (slug: string,) => {
-    return [
+    const queryKey = [
     `/api/resources/${slug}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getResource>>, ErrorType<NotFoundResponse>>;
     }
 
 
@@ -535,13 +568,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getResource>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getResource>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getResource>>, TError> }
 }
 
 export type GetResourceQueryResult = NonNullable<Awaited<ReturnType<typeof getResource>>>
 export type GetResourceQueryError = ErrorType<NotFoundResponse>
 
 
+/** @summary Get a full tutor-written resource */
 export function useGetResource<TData = Awaited<ReturnType<typeof getResource>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getResource>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -551,7 +585,8 @@ export function useGetResource<TData = Awaited<ReturnType<typeof getResource>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getResource>>, TError> }
+/** @summary Get a full tutor-written resource */
 export function useGetResource<TData = Awaited<ReturnType<typeof getResource>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getResource>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -561,23 +596,21 @@ export function useGetResource<TData = Awaited<ReturnType<typeof getResource>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getResource>>, TError> }
+/** @summary Get a full tutor-written resource */
 export function useGetResource<TData = Awaited<ReturnType<typeof getResource>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getResource>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get a full tutor-written resource
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getResource>>, TError> }
+/** @summary Get a full tutor-written resource */
 export function useGetResource<TData = Awaited<ReturnType<typeof getResource>>, TError = ErrorType<NotFoundResponse>>(
  slug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getResource>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getResource>>, TError> } {
 
   const queryOptions = getGetResourceQueryOptions(slug,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getResource>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -601,25 +634,11 @@ export const getCreateEnquiryUrl = () => {
  */
 export const createEnquiry = async (enquiryInput: EnquiryInput, options?: Parameters<typeof customFetch>[1]): Promise<EnquiryReceipt> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<EnquiryReceipt>(getCreateEnquiryUrl(),
+  return customFetch<EnquiryReceipt>(getCreateEnquiryUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(enquiryInput)
   }
 );}
@@ -662,9 +681,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateEnquiryMutationError = ErrorType<Error>
     export type CreateEnquiryMutationVariables = {data: BodyType<EnquiryInput>}
 
-    /**
- * @summary Submit a named-tutor enquiry
- */
+    /** @summary Submit a named-tutor enquiry */
 export const useCreateEnquiry = <TError = ErrorType<Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEnquiry>>, TError,CreateEnquiryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -703,9 +720,10 @@ export const listWorkspaceEnquiries = async ( options?: Parameters<typeof custom
 
 
 export const getListWorkspaceEnquiriesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/workspace/enquiries`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, ErrorType<UnauthorizedResponse | ForbiddenResponse>>;
     }
 
 
@@ -724,13 +742,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError> }
 }
 
 export type ListWorkspaceEnquiriesQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkspaceEnquiries>>>
 export type ListWorkspaceEnquiriesQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
+/** @summary List enquiries visible to the current staff account */
 export function useListWorkspaceEnquiries<TData = Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -740,7 +759,8 @@ export function useListWorkspaceEnquiries<TData = Awaited<ReturnType<typeof list
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError> }
+/** @summary List enquiries visible to the current staff account */
 export function useListWorkspaceEnquiries<TData = Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -750,23 +770,21 @@ export function useListWorkspaceEnquiries<TData = Awaited<ReturnType<typeof list
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError> }
+/** @summary List enquiries visible to the current staff account */
 export function useListWorkspaceEnquiries<TData = Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List enquiries visible to the current staff account
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError> }
+/** @summary List enquiries visible to the current staff account */
 export function useListWorkspaceEnquiries<TData = Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError> } {
 
   const queryOptions = getListWorkspaceEnquiriesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceEnquiries>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -837,9 +855,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RetryWorkspaceEnquiryMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | Error>
     export type RetryWorkspaceEnquiryMutationVariables = {id: number}
 
-    /**
- * @summary Retry delivery of a failed enquiry
- */
+    /** @summary Retry delivery of a failed enquiry */
 export const useRetryWorkspaceEnquiry = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryWorkspaceEnquiry>>, TError,RetryWorkspaceEnquiryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -878,9 +894,10 @@ export const getWorkspaceSession = async ( options?: Parameters<typeof customFet
 
 
 export const getGetWorkspaceSessionQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/workspace/me`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, ErrorType<UnauthorizedResponse>>;
     }
 
 
@@ -899,13 +916,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSession>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, TError> }
 }
 
 export type GetWorkspaceSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceSession>>>
 export type GetWorkspaceSessionQueryError = ErrorType<UnauthorizedResponse>
 
 
+/** @summary Get or provision the authenticated workspace account */
 export function useGetWorkspaceSession<TData = Awaited<ReturnType<typeof getWorkspaceSession>>, TError = ErrorType<UnauthorizedResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSession>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -915,7 +933,8 @@ export function useGetWorkspaceSession<TData = Awaited<ReturnType<typeof getWork
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, TError> }
+/** @summary Get or provision the authenticated workspace account */
 export function useGetWorkspaceSession<TData = Awaited<ReturnType<typeof getWorkspaceSession>>, TError = ErrorType<UnauthorizedResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSession>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -925,23 +944,21 @@ export function useGetWorkspaceSession<TData = Awaited<ReturnType<typeof getWork
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, TError> }
+/** @summary Get or provision the authenticated workspace account */
 export function useGetWorkspaceSession<TData = Awaited<ReturnType<typeof getWorkspaceSession>>, TError = ErrorType<UnauthorizedResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get or provision the authenticated workspace account
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, TError> }
+/** @summary Get or provision the authenticated workspace account */
 export function useGetWorkspaceSession<TData = Awaited<ReturnType<typeof getWorkspaceSession>>, TError = ErrorType<UnauthorizedResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, TError> } {
 
   const queryOptions = getGetWorkspaceSessionQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorkspaceSession>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -979,9 +996,10 @@ export const listWorkspaceResources = async ( options?: Parameters<typeof custom
 
 
 export const getListWorkspaceResourcesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/workspace/resources`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, ErrorType<UnauthorizedResponse | ForbiddenResponse>>;
     }
 
 
@@ -1000,13 +1018,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceResources>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceResources>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, TError> }
 }
 
 export type ListWorkspaceResourcesQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkspaceResources>>>
 export type ListWorkspaceResourcesQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
+/** @summary List resources editable by the current account */
 export function useListWorkspaceResources<TData = Awaited<ReturnType<typeof listWorkspaceResources>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceResources>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1016,7 +1035,8 @@ export function useListWorkspaceResources<TData = Awaited<ReturnType<typeof list
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, TError> }
+/** @summary List resources editable by the current account */
 export function useListWorkspaceResources<TData = Awaited<ReturnType<typeof listWorkspaceResources>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceResources>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1026,23 +1046,21 @@ export function useListWorkspaceResources<TData = Awaited<ReturnType<typeof list
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, TError> }
+/** @summary List resources editable by the current account */
 export function useListWorkspaceResources<TData = Awaited<ReturnType<typeof listWorkspaceResources>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List resources editable by the current account
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, TError> }
+/** @summary List resources editable by the current account */
 export function useListWorkspaceResources<TData = Awaited<ReturnType<typeof listWorkspaceResources>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, TError> } {
 
   const queryOptions = getListWorkspaceResourcesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceResources>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1066,25 +1084,11 @@ export const getCreateWorkspaceResourceUrl = () => {
  */
 export const createWorkspaceResource = async (workspaceResourceInput: WorkspaceResourceInput, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceResource> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<WorkspaceResource>(getCreateWorkspaceResourceUrl(),
+  return customFetch<WorkspaceResource>(getCreateWorkspaceResourceUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(workspaceResourceInput)
   }
 );}
@@ -1127,9 +1131,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateWorkspaceResourceMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>
     export type CreateWorkspaceResourceMutationVariables = {data: BodyType<WorkspaceResourceInput>}
 
-    /**
- * @summary Create a tutor resource draft
- */
+    /** @summary Create a tutor resource draft */
 export const useCreateWorkspaceResource = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceResource>>, TError,CreateWorkspaceResourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1155,25 +1157,11 @@ export const getUpdateWorkspaceResourceUrl = (id: number,) => {
 export const updateWorkspaceResource = async (id: number,
     workspaceResourceUpdate: WorkspaceResourceUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceResource> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<WorkspaceResource>(getUpdateWorkspaceResourceUrl(id),
+  return customFetch<WorkspaceResource>(getUpdateWorkspaceResourceUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(workspaceResourceUpdate)
   }
 );}
@@ -1216,9 +1204,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateWorkspaceResourceMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
     export type UpdateWorkspaceResourceMutationVariables = {id: number;data: BodyType<WorkspaceResourceUpdate>}
 
-    /**
- * @summary Update an owned resource
- */
+    /** @summary Update an owned resource */
 export const useUpdateWorkspaceResource = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceResource>>, TError,UpdateWorkspaceResourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1290,9 +1276,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteWorkspaceResourceMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
     export type DeleteWorkspaceResourceMutationVariables = {id: number}
 
-    /**
- * @summary Delete an owned resource
- */
+    /** @summary Delete an owned resource */
 export const useDeleteWorkspaceResource = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceResource>>, TError,DeleteWorkspaceResourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1317,25 +1301,11 @@ export const getUpdateWorkspaceProfileUrl = () => {
  */
 export const updateWorkspaceProfile = async (tutorProfileUpdate: TutorProfileUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceTutor> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<WorkspaceTutor>(getUpdateWorkspaceProfileUrl(),
+  return customFetch<WorkspaceTutor>(getUpdateWorkspaceProfileUrl(),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tutorProfileUpdate)
   }
 );}
@@ -1378,9 +1348,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateWorkspaceProfileMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>
     export type UpdateWorkspaceProfileMutationVariables = {data: BodyType<TutorProfileUpdate>}
 
-    /**
- * @summary Update the current tutor profile
- */
+    /** @summary Update the current tutor profile */
 export const useUpdateWorkspaceProfile = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceProfile>>, TError,UpdateWorkspaceProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1452,9 +1420,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DiscardWorkspaceProfileDraftMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | Error>
 
 
-    /**
- * @summary Discard the current tutor profile draft
- */
+    /** @summary Discard the current tutor profile draft */
 export const useDiscardWorkspaceProfileDraft = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | Error>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof discardWorkspaceProfileDraft>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1493,9 +1459,10 @@ export const listWorkspaceTutors = async ( options?: Parameters<typeof customFet
 
 
 export const getListWorkspaceTutorsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/workspace/tutors`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, ErrorType<UnauthorizedResponse | ForbiddenResponse>>;
     }
 
 
@@ -1514,13 +1481,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceTutors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceTutors>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, TError> }
 }
 
 export type ListWorkspaceTutorsQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkspaceTutors>>>
 export type ListWorkspaceTutorsQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
+/** @summary List tutor profiles for owner management */
 export function useListWorkspaceTutors<TData = Awaited<ReturnType<typeof listWorkspaceTutors>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceTutors>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1530,7 +1498,8 @@ export function useListWorkspaceTutors<TData = Awaited<ReturnType<typeof listWor
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, TError> }
+/** @summary List tutor profiles for owner management */
 export function useListWorkspaceTutors<TData = Awaited<ReturnType<typeof listWorkspaceTutors>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceTutors>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1540,23 +1509,21 @@ export function useListWorkspaceTutors<TData = Awaited<ReturnType<typeof listWor
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, TError> }
+/** @summary List tutor profiles for owner management */
 export function useListWorkspaceTutors<TData = Awaited<ReturnType<typeof listWorkspaceTutors>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceTutors>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List tutor profiles for owner management
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, TError> }
+/** @summary List tutor profiles for owner management */
 export function useListWorkspaceTutors<TData = Awaited<ReturnType<typeof listWorkspaceTutors>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceTutors>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, TError> } {
 
   const queryOptions = getListWorkspaceTutorsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceTutors>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1580,25 +1547,11 @@ export const getCreateWorkspaceTutorUrl = () => {
  */
 export const createWorkspaceTutor = async (tutorStubInput: TutorStubInput, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceTutor> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<WorkspaceTutor>(getCreateWorkspaceTutorUrl(),
+  return customFetch<WorkspaceTutor>(getCreateWorkspaceTutorUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tutorStubInput)
   }
 );}
@@ -1641,9 +1594,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateWorkspaceTutorMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>
     export type CreateWorkspaceTutorMutationVariables = {data: BodyType<TutorStubInput>}
 
-    /**
- * @summary Create a tutor profile
- */
+    /** @summary Create a tutor profile */
 export const useCreateWorkspaceTutor = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceTutor>>, TError,CreateWorkspaceTutorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1715,9 +1666,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ArchiveWorkspaceTutorMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
     export type ArchiveWorkspaceTutorMutationVariables = {id: number}
 
-    /**
- * @summary Archive a tutor profile
- */
+    /** @summary Archive a tutor profile */
 export const useArchiveWorkspaceTutor = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveWorkspaceTutor>>, TError,ArchiveWorkspaceTutorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1789,9 +1738,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RestoreWorkspaceTutorMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
     export type RestoreWorkspaceTutorMutationVariables = {id: number}
 
-    /**
- * @summary Restore an archived tutor profile
- */
+    /** @summary Restore an archived tutor profile */
 export const useRestoreWorkspaceTutor = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restoreWorkspaceTutor>>, TError,RestoreWorkspaceTutorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1863,9 +1810,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteWorkspaceTutorMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
     export type DeleteWorkspaceTutorMutationVariables = {id: number}
 
-    /**
- * @summary Permanently delete a tutor profile (exceptional)
- */
+    /** @summary Permanently delete a tutor profile (exceptional) */
 export const useDeleteWorkspaceTutor = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceTutor>>, TError,DeleteWorkspaceTutorMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1904,9 +1849,10 @@ export const listWorkspaceAccounts = async ( options?: Parameters<typeof customF
 
 
 export const getListWorkspaceAccountsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/workspace/accounts`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, ErrorType<UnauthorizedResponse | ForbiddenResponse>>;
     }
 
 
@@ -1925,13 +1871,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError> }
 }
 
 export type ListWorkspaceAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkspaceAccounts>>>
 export type ListWorkspaceAccountsQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
+/** @summary List tutor workspace accounts for owner management */
 export function useListWorkspaceAccounts<TData = Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1941,7 +1888,8 @@ export function useListWorkspaceAccounts<TData = Awaited<ReturnType<typeof listW
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError> }
+/** @summary List tutor workspace accounts for owner management */
 export function useListWorkspaceAccounts<TData = Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1951,23 +1899,21 @@ export function useListWorkspaceAccounts<TData = Awaited<ReturnType<typeof listW
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError> }
+/** @summary List tutor workspace accounts for owner management */
 export function useListWorkspaceAccounts<TData = Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List tutor workspace accounts for owner management
- */
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError> }
+/** @summary List tutor workspace accounts for owner management */
 export function useListWorkspaceAccounts<TData = Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError> } {
 
   const queryOptions = getListWorkspaceAccountsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceAccounts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2038,9 +1984,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteWorkspaceAccountMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
     export type DeleteWorkspaceAccountMutationVariables = {id: number}
 
-    /**
- * @summary Delete a workspace account
- */
+    /** @summary Delete a workspace account */
 export const useDeleteWorkspaceAccount = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceAccount>>, TError,DeleteWorkspaceAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2066,25 +2010,11 @@ export const getUpdateWorkspaceAccountUrl = (id: number,) => {
 export const updateWorkspaceAccount = async (id: number,
     workspaceAccountUpdate: WorkspaceAccountUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceAccount> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<WorkspaceAccount>(getUpdateWorkspaceAccountUrl(id),
+  return customFetch<WorkspaceAccount>(getUpdateWorkspaceAccountUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(workspaceAccountUpdate)
   }
 );}
@@ -2127,9 +2057,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateWorkspaceAccountMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>
     export type UpdateWorkspaceAccountMutationVariables = {id: number;data: BodyType<WorkspaceAccountUpdate>}
 
-    /**
- * @summary Approve, assign, or revoke a workspace account
- */
+    /** @summary Approve, assign, or revoke a workspace account */
 export const useUpdateWorkspaceAccount = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceAccount>>, TError,UpdateWorkspaceAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<

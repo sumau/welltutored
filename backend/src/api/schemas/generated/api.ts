@@ -30,6 +30,7 @@ export const listTutorsResponseTeachingPointsItemTitleMin = 2;
 
 export const listTutorsResponseTeachingPointsItemBodyMin = 10;
 
+export const listTutorsResponseTeachingPointsMin = 1;
 
 export const listTutorsResponseAvailabilityMax = 120;
 
@@ -54,7 +55,7 @@ export const ListTutorsResponseItem = zod.object({
   "teachingPoints": zod.array(zod.object({
   "title": zod.string().min(listTutorsResponseTeachingPointsItemTitleMin),
   "body": zod.string().min(listTutorsResponseTeachingPointsItemBodyMin)
-})).min(1),
+})).min(listTutorsResponseTeachingPointsMin),
   "rate": zod.number(),
   "availability": zod.string().max(listTutorsResponseAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']),
@@ -81,11 +82,12 @@ export const ListTutorsResponse = zod.array(ListTutorsResponseItem)
 /**
  * @summary Get a tutor profile
  */
+export const getTutorPathSlugMin = 1;
 
 
 
 export const GetTutorParams = zod.object({
-  "slug": zod.coerce.string().min(1)
+  "slug": zod.coerce.string().min(getTutorPathSlugMin)
 })
 
 export const getTutorResponseProfileSummaryMax = 200;
@@ -98,6 +100,7 @@ export const getTutorResponseTeachingPointsItemTitleMin = 2;
 
 export const getTutorResponseTeachingPointsItemBodyMin = 10;
 
+export const getTutorResponseTeachingPointsMin = 1;
 
 export const getTutorResponseAvailabilityMax = 120;
 
@@ -122,7 +125,7 @@ export const GetTutorResponse = zod.object({
   "teachingPoints": zod.array(zod.object({
   "title": zod.string().min(getTutorResponseTeachingPointsItemTitleMin),
   "body": zod.string().min(getTutorResponseTeachingPointsItemBodyMin)
-})).min(1),
+})).min(getTutorResponseTeachingPointsMin),
   "rate": zod.number(),
   "availability": zod.string().max(getTutorResponseAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']),
@@ -149,8 +152,10 @@ export const GetTutorResponse = zod.object({
  * @summary List tutor-written resources
  */
 export const listResourcesQueryPageDefault = 1;
+export const listResourcesQueryPageMin = 1;
 
 export const listResourcesQueryPageSizeDefault = 9;
+export const listResourcesQueryPageSizeMin = 1;
 export const listResourcesQueryPageSizeMax = 24;
 
 
@@ -158,8 +163,8 @@ export const listResourcesQueryPageSizeMax = 24;
 export const ListResourcesQueryParams = zod.object({
   "subject": zod.coerce.string().optional(),
   "query": zod.coerce.string().optional(),
-  "page": zod.coerce.number().int().min(1).default(listResourcesQueryPageDefault),
-  "pageSize": zod.coerce.number().int().min(1).max(listResourcesQueryPageSizeMax).default(listResourcesQueryPageSizeDefault)
+  "page": zod.coerce.number().int().min(listResourcesQueryPageMin).default(listResourcesQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(listResourcesQueryPageSizeMin).max(listResourcesQueryPageSizeMax).default(listResourcesQueryPageSizeDefault)
 })
 
 export const ListResourcesResponse = zod.object({
@@ -188,11 +193,12 @@ export const ListResourcesResponse = zod.object({
 /**
  * @summary Get a full tutor-written resource
  */
+export const getResourcePathSlugMin = 1;
 
 
 
 export const GetResourceParams = zod.object({
-  "slug": zod.coerce.string().min(1)
+  "slug": zod.coerce.string().min(getResourcePathSlugMin)
 })
 
 export const GetResourceResponse = zod.object({
@@ -241,9 +247,13 @@ export const createEnquiryBodyNameMin = 2;
 
 export const createEnquiryBodyEmailMin = 3;
 
+export const createEnquiryBodyTutorSlugMin = 1;
 
+export const createEnquiryBodyStudentNameMin = 1;
 
+export const createEnquiryBodyStudentAgeMin = 1;
 
+export const createEnquiryBodySubjectLevelMin = 1;
 
 export const createEnquiryBodyMessageMin = 10;
 
@@ -252,10 +262,10 @@ export const createEnquiryBodyMessageMin = 10;
 export const CreateEnquiryBody = zod.object({
   "name": zod.string().min(createEnquiryBodyNameMin),
   "email": zod.string().min(createEnquiryBodyEmailMin),
-  "tutorSlug": zod.string().min(1),
-  "studentName": zod.string().min(1),
-  "studentAge": zod.string().min(1),
-  "subjectLevel": zod.string().min(1),
+  "tutorSlug": zod.string().min(createEnquiryBodyTutorSlugMin),
+  "studentName": zod.string().min(createEnquiryBodyStudentNameMin),
+  "studentAge": zod.string().min(createEnquiryBodyStudentAgeMin),
+  "subjectLevel": zod.string().min(createEnquiryBodySubjectLevelMin),
   "message": zod.string().min(createEnquiryBodyMessageMin)
 })
 
@@ -290,11 +300,12 @@ export const ListWorkspaceEnquiriesResponse = zod.array(ListWorkspaceEnquiriesRe
 /**
  * @summary Retry delivery of a failed enquiry
  */
+export const retryWorkspaceEnquiryPathIdMin = 1;
 
 
 
 export const RetryWorkspaceEnquiryParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(retryWorkspaceEnquiryPathIdMin)
 })
 
 export const RetryWorkspaceEnquiryResponse = zod.object({
@@ -449,11 +460,12 @@ export const CreateWorkspaceResourceResponse = zod.object({
 /**
  * @summary Update an owned resource
  */
+export const updateWorkspaceResourcePathIdMin = 1;
 
 
 
 export const UpdateWorkspaceResourceParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(updateWorkspaceResourcePathIdMin)
 })
 
 export const updateWorkspaceResourceBodyTitleMin = 3;
@@ -501,11 +513,12 @@ export const UpdateWorkspaceResourceResponse = zod.object({
 /**
  * @summary Delete an owned resource
  */
+export const deleteWorkspaceResourcePathIdMin = 1;
 
 
 
 export const DeleteWorkspaceResourceParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(deleteWorkspaceResourcePathIdMin)
 })
 
 export const DeleteWorkspaceResourceResponse = zod.void()
@@ -790,11 +803,12 @@ export const CreateWorkspaceTutorResponse = zod.object({
 /**
  * @summary Archive a tutor profile
  */
+export const archiveWorkspaceTutorPathIdMin = 1;
 
 
 
 export const ArchiveWorkspaceTutorParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(archiveWorkspaceTutorPathIdMin)
 })
 
 export const archiveWorkspaceTutorResponseProfileSummaryMax = 200;
@@ -853,11 +867,12 @@ export const ArchiveWorkspaceTutorResponse = zod.object({
 /**
  * @summary Restore an archived tutor profile
  */
+export const restoreWorkspaceTutorPathIdMin = 1;
 
 
 
 export const RestoreWorkspaceTutorParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(restoreWorkspaceTutorPathIdMin)
 })
 
 export const restoreWorkspaceTutorResponseProfileSummaryMax = 200;
@@ -916,11 +931,12 @@ export const RestoreWorkspaceTutorResponse = zod.object({
 /**
  * @summary Permanently delete a tutor profile (exceptional)
  */
+export const deleteWorkspaceTutorPathIdMin = 1;
 
 
 
 export const DeleteWorkspaceTutorParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(deleteWorkspaceTutorPathIdMin)
 })
 
 export const DeleteWorkspaceTutorResponse = zod.void()
@@ -944,11 +960,12 @@ export const ListWorkspaceAccountsResponse = zod.array(ListWorkspaceAccountsResp
 /**
  * @summary Delete a workspace account
  */
+export const deleteWorkspaceAccountPathIdMin = 1;
 
 
 
 export const DeleteWorkspaceAccountParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(deleteWorkspaceAccountPathIdMin)
 })
 
 export const DeleteWorkspaceAccountResponse = zod.void()
@@ -957,11 +974,12 @@ export const DeleteWorkspaceAccountResponse = zod.void()
 /**
  * @summary Approve, assign, or revoke a workspace account
  */
+export const updateWorkspaceAccountPathIdMin = 1;
 
 
 
 export const UpdateWorkspaceAccountParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(updateWorkspaceAccountPathIdMin)
 })
 
 export const UpdateWorkspaceAccountBody = zod.object({
