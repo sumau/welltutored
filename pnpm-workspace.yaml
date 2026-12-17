@@ -50,7 +50,7 @@ catalog:
   tailwind-merge: ^3.7.0
   tailwindcss: ^4.3.3
   tsx: ^4.23.15
-  vite: ^8.3.3
+  vite: ^8.4.4
   wouter: ^3.3.5
   zod: ^4.6.5
 
@@ -126,6 +126,8 @@ overrides:
   "rolldown>@rolldown/binding-openharmony-arm64": "-"
   "rolldown>@rolldown/binding-win32-arm64-msvc": "-"
   "rolldown>@rolldown/binding-win32-x64-msvc": "-"
+  "rolldown>@rolldown/binding-wasm32-wasi": "-"
+  "vite>napi-windows-process-start-time": "-"
   "typescript>@typescript/typescript-aix-ppc64": "-"
   "typescript>@typescript/typescript-darwin-arm64": "-"
   "typescript>@typescript/typescript-darwin-x64": "-"
