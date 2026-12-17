@@ -2,7 +2,7 @@
 
 > Skill config for the mattpocock-skills plugin, written from the
 > `/setup-matt-pocock-skills` template. No skill names this file; skills reach
-> it through the Agent skills block in `CLAUDE.md`, and the ones that explore
+> it through the Agent skills block in `AGENTS.md`, and the ones that explore
 > the codebase (`/grill-with-docs`, `/improve-codebase-architecture`,
 > `/domain-modeling`, `/tdd`, `/diagnosing-bugs`, `/triage`, `/pr`) read
 > `GLOSSARY.md` and `docs/adr/` as it describes. Before removing a section,

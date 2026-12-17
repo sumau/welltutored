@@ -1,14 +1,14 @@
-# CLAUDE.md
+# AGENTS.md
 
 ## Read this first
 
 [README.md](README.md) covers the project: stack, commands, layout, and which
 doc to read for each task. [CONTRIBUTING.md](CONTRIBUTING.md) covers how a
-change is made, checked, merged and shipped, and it applies to Claude as much
-as to anyone. Read both before making changes.
+change is made, checked, merged and shipped, and it applies to coding agents as
+much as to anyone. Read both before making changes.
 
 Keep it that way. Facts about the project go in those two files, not here. This
-file covers only what differs when working through Claude Code.
+file covers only what differs when working through a coding agent.
 
 ## Running things here
 
