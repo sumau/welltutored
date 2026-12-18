@@ -3,6 +3,7 @@ import { useListTutors } from "@/client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
+import { kinds } from "@/prototype/fixture";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
@@ -30,7 +31,11 @@ export default function Enquiry() {
   // The link names the chosen tutor: one from her profile starts with her
   // chosen, and choosing in the form rewrites it in place, so a reload or a
   // copied link keeps her and Back still leaves the page.
-  const chosenSlug = new URLSearchParams(useSearch()).get("tutor") ?? "";
+  const search = new URLSearchParams(useSearch());
+  const chosenSlug = search.get("tutor") ?? "";
+  // PROTOTYPE (#176): "Ask about this" on a one-to-one or pair note adds
+  // ?kind=, so the message names the kind of lessons.
+  const chosenKind = search.get("kind");
   const [location, navigate] = useLocation();
   const chooseTutor = React.useCallback((slug: string) => {
     if (slug === chosenSlug) return;
@@ -114,6 +119,9 @@ export default function Enquiry() {
               initialTutorSlug={chosenTutor ? chosenSlug : ""}
               onTutorChange={chooseTutor}
               onDirtyChange={setFormDirty}
+              initialMessage={chosenTutor && (chosenKind === "one-to-one" || chosenKind === "pair")
+                ? `Hi ${chosenTutor.firstName},\nI'd like to find out more about ${kinds[chosenKind].plural.toLowerCase()} with you.`
+                : undefined}
             />
           </div>
         </div>

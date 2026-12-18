@@ -322,6 +322,21 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   320ms. One that isn't (her approach card, her "Learning with" notes) stays at
   rest, so it doesn't look pressable.
 
+### Session card (prototype: calendar leaf)
+A dated Session, distinct from a tutor's note but on the same paper.
+- **Shape:** a straight white `.note-card` (`--tint: white`, no `--rest`)
+  with a 10% indigo edge. It is unruled, so it reads as an event, not a
+  person.
+- **Top:** a block of the tutor's tint at full strength holding the date
+  (large and bold: "Tue 12" under a month heading, "Tue 12 Jan" elsewhere,
+  "From …" with the number of evenings for a course) with the time beside it.
+  The places pill sits on the top edge like her intake pill: white with a
+  green or amber dot, or Full Pale for "No places left".
+- **Body:** the title with an arrow, the kind and who runs it with the
+  level, two lines of description, then the length and price over a 20%
+  rule. A past Session is the same card, not a link, without the arrow, and
+  its pill says how many came.
+
 ### Tutor card
 - **Background:** the tutor's tint.
 - **Content:** rules 26px apart: her name, her subject, and her university

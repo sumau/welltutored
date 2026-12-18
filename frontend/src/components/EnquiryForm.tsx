@@ -13,16 +13,22 @@ interface EnquiryFormProps {
   // Whether anything has been typed or picked beyond the tutor, so the page
   // can warn before leaving it.
   onDirtyChange?: (dirty: boolean) => void;
+  // PROTOTYPE: asking for a place on a dated Session through the enquiry
+  // form, which starts with the Session filled in.
+  initialMessage?: string;
+  initialSubjectLevel?: string;
+  submitLabel?: string;
 }
 
 // The message starts as a short note to the chosen tutor, ready to send or
 // to change, and follows the tutor until it is edited.
-function startingMessage(tutors: Tutor[], tutorSlug: string) {
+function startingMessage(tutors: Tutor[], tutorSlug: string, override?: string) {
+  if (override) return override;
   const firstName = tutors.find((tutor) => tutor.slug === tutorSlug)?.firstName;
   return `Hi ${firstName || "there"},\nI'd like to find out more about lessons with you and how you work.`;
 }
 
-export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange }: EnquiryFormProps) {
+export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange, initialMessage, initialSubjectLevel = "", submitLabel = "Send enquiry" }: EnquiryFormProps) {
   const createEnquiry = useCreateEnquiry();
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
   const [submitError, setSubmitError] = useState("");
@@ -41,8 +47,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     tutorSlug: initialTutorSlug,
     studentName: "",
     studentAge: "",
-    subjectLevel: "",
-    message: startingMessage(tutors, initialTutorSlug)
+    subjectLevel: initialSubjectLevel,
+    message: startingMessage(tutors, initialTutorSlug, initialMessage)
   });
 
   // Tell the page which tutor is chosen, so it can show her card.
@@ -50,8 +56,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     onTutorChange?.(form.tutorSlug);
   }, [form.tutorSlug, onTutorChange]);
 
-  const messageEdited = form.message.trim() !== "" && form.message !== startingMessage(tutors, form.tutorSlug);
-  const isDirty = !receipt && ([form.name, form.email, form.studentName, form.studentAge, form.subjectLevel]
+  const messageEdited = form.message.trim() !== "" && form.message !== startingMessage(tutors, form.tutorSlug, initialMessage);
+  const isDirty = !receipt && ([form.name, form.email, form.studentName, form.studentAge, form.subjectLevel === initialSubjectLevel ? "" : form.subjectLevel]
     .some((value) => value.trim() !== "") || messageEdited);
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -60,8 +66,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   const update = (key: keyof typeof form, value: string) => {
     setForm(prev => {
       const next = { ...prev, [key]: value };
-      if (key === "tutorSlug" && prev.message === startingMessage(tutors, prev.tutorSlug)) {
-        next.message = startingMessage(tutors, value);
+      if (key === "tutorSlug" && prev.message === startingMessage(tutors, prev.tutorSlug, initialMessage)) {
+        next.message = startingMessage(tutors, value, initialMessage);
       }
       return next;
     });
@@ -140,8 +146,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           tutorSlug: initialTutorSlug,
           studentName: "",
           studentAge: "",
-          subjectLevel: "",
-          message: startingMessage(tutors, initialTutorSlug)
+          subjectLevel: initialSubjectLevel,
+          message: startingMessage(tutors, initialTutorSlug, initialMessage)
         });
         setAttemptedSubmit(false);
         setTouched({});
@@ -371,7 +377,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
             className="shrink-0 rounded-full bg-primary text-primary-foreground text-[16px] font-semibold px-7 py-3.5 hover:bg-primary-border transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="button-submit-enquiry"
           >
-            {isSubmitting ? 'Sending...' : 'Send enquiry'}
+            {isSubmitting ? 'Sending...' : submitLabel}
           </button>
           <SafeguardingNote className="sm:border-t-0 sm:pt-0 sm:border-l sm:pl-5" />
         </div>
