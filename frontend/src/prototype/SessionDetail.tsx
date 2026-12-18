@@ -2,7 +2,6 @@ import * as React from "react";
 import { Link, useParams } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { addMinutes, format, parseISO } from "date-fns";
-import { CARD_REST } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
 import { SessionCard } from "./SessionCard";
 import { firstName, formatLength, formatPrice, kindLabel, sessions, upcomingSessions, viewSession } from "./fixture";
@@ -123,7 +122,7 @@ export default function SessionDetail() {
             <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]">
               {others.map((s, i) => (
                 <li key={s.id} className="flex">
-                  <SessionCard session={s} rest={CARD_REST[i % CARD_REST.length]} showTutor={false} className="w-full" />
+                  <SessionCard session={s} showTutor={false} className="w-full" />
                 </li>
               ))}
             </ul>

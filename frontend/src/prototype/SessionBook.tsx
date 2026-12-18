@@ -62,7 +62,7 @@ export default function SessionBook() {
               Book a place
             </h1>
             <EnquiryStepList steps={steps} className="lg:gap-[12px] lg:mb-[12px]" />
-            <SessionCard session={session} rest="1.5deg" showTutor className="hidden lg:flex lg:mt-auto max-w-[400px]" />
+            <SessionCard session={session} showTutor className="hidden lg:flex lg:mt-auto max-w-[400px]" />
           </div>
 
           <div className="paper-sheet p-6 md:p-8">

@@ -146,6 +146,13 @@ export const sessions: Session[] = [
   { id: "s9", offeringId: "clara-group", startsAt: "2027-02-23T17:30:00", placesTaken: 2 },
   { id: "s10", offeringId: "maya-mock", startsAt: "2027-03-07T10:00:00", placesTaken: 5 },
   { id: "s11", offeringId: "amina-course", startsAt: "2027-03-29T18:00:00", placesTaken: 6 },
+  // Already run: these show under "Past classes".
+  { id: "p1", offeringId: "maya-mock", startsAt: "2026-12-06T10:00:00", placesTaken: 28 },
+  { id: "p2", offeringId: "sophie-group", startsAt: "2026-12-01T17:00:00", placesTaken: 6 },
+  { id: "p3", offeringId: "clara-debate", startsAt: "2026-11-24T18:00:00", placesTaken: 9 },
+  { id: "p4", offeringId: "amina-workshop", startsAt: "2026-11-12T18:00:00", placesTaken: 12 },
+  { id: "p5", offeringId: "nora-mock", startsAt: "2026-11-01T10:00:00", placesTaken: 37 },
+  { id: "p6", offeringId: "maya-workshop", startsAt: "2026-10-15T18:00:00", placesTaken: 16 },
 ];
 
 export type SessionView = Session & { offering: Offering; tutor: ProtoTutor; placesLeft: number };
@@ -156,8 +163,15 @@ export function viewSession(session: Session): SessionView {
   return { ...session, offering, tutor, placesLeft: Math.max(0, (offering.places ?? 0) - session.placesTaken) };
 }
 
+export const isPast = (s: Session) => new Date(s.startsAt).getTime() <= Date.now();
+
+// Soonest first.
 export const upcomingSessions = () =>
-  sessions.map(viewSession).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  sessions.filter((s) => !isPast(s)).map(viewSession).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+// Most recent first.
+export const pastSessions = () =>
+  sessions.filter(isPast).map(viewSession).sort((a, b) => b.startsAt.localeCompare(a.startsAt));
 
 export function formatPrice(price: number | null) {
   return price === null ? "Free" : `£${price}`;

@@ -102,7 +102,7 @@ export type RouteMetadata = {
 const defaultRouteMetadata: RouteMetadata = {
   title: "Well Tutored | Personalised tutoring for young women",
   description:
-    "Personalised tutoring to help young women grow, from a select community of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+    "Personalised tutoring to help young women do well and grow, from a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
 };
 
 function humanizeSlug(value: string) {

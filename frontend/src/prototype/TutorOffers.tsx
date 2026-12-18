@@ -88,7 +88,7 @@ export default function TutorOffers() {
             <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]">
               {dates.map((s, i) => (
                 <li key={s.id} className="flex">
-                  <SessionCard session={s} rest={CARD_REST[(i + 2) % CARD_REST.length]} showTutor={false} className="w-full" />
+                  <SessionCard session={s} showTutor={false} className="w-full" />
                 </li>
               ))}
             </ul>
