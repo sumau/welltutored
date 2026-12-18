@@ -50,9 +50,9 @@ catalog:
   tailwind-merge: ^3.7.0
   tailwindcss: ^4.3.3
   tsx: ^4.23.15
-  vite: ^8.3.3
+  vite: ^8.4.4
   wouter: ^3.3.5
-  zod: ^4.6.5
+  zod: ^4.6.7
 
 autoInstallPeers: false
 
@@ -126,6 +126,26 @@ overrides:
   "rolldown>@rolldown/binding-openharmony-arm64": "-"
   "rolldown>@rolldown/binding-win32-arm64-msvc": "-"
   "rolldown>@rolldown/binding-win32-x64-msvc": "-"
+  "rolldown>@rolldown/binding-wasm32-wasi": "-"
+  "vite>napi-windows-process-start-time": "-"
+  "oxc-parser>@oxc-parser/binding-android-arm-eabi": "-"
+  "oxc-parser>@oxc-parser/binding-android-arm64": "-"
+  "oxc-parser>@oxc-parser/binding-darwin-arm64": "-"
+  "oxc-parser>@oxc-parser/binding-darwin-x64": "-"
+  "oxc-parser>@oxc-parser/binding-freebsd-x64": "-"
+  "oxc-parser>@oxc-parser/binding-linux-arm-gnueabihf": "-"
+  "oxc-parser>@oxc-parser/binding-linux-arm-musleabihf": "-"
+  "oxc-parser>@oxc-parser/binding-linux-arm64-gnu": "-"
+  "oxc-parser>@oxc-parser/binding-linux-arm64-musl": "-"
+  "oxc-parser>@oxc-parser/binding-linux-ppc64-gnu": "-"
+  "oxc-parser>@oxc-parser/binding-linux-riscv64-gnu": "-"
+  "oxc-parser>@oxc-parser/binding-linux-riscv64-musl": "-"
+  "oxc-parser>@oxc-parser/binding-linux-s390x-gnu": "-"
+  "oxc-parser>@oxc-parser/binding-linux-x64-musl": "-"
+  "oxc-parser>@oxc-parser/binding-openharmony-arm64": "-"
+  "oxc-parser>@oxc-parser/binding-win32-arm64-msvc": "-"
+  "oxc-parser>@oxc-parser/binding-win32-ia32-msvc": "-"
+  "oxc-parser>@oxc-parser/binding-win32-x64-msvc": "-"
   "typescript>@typescript/typescript-aix-ppc64": "-"
   "typescript>@typescript/typescript-darwin-arm64": "-"
   "typescript>@typescript/typescript-darwin-x64": "-"

@@ -444,16 +444,14 @@ export type UnauthorizedResponse = Error;
 export type ForbiddenResponse = Error;
 
 export type ListResourcesParams = {
-subject?: string;
-query?: string;
-/**
- * @minimum 1
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 24
- */
-pageSize?: number;
+  subject?: string;
+  query?: string;
+  /** @minimum 1 */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 24
+   */
+  pageSize?: number;
 };
 

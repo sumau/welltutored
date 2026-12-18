@@ -21,7 +21,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
-    "orval": "^8.41.0",
+    "orval": "^8.53.0",
     "tsx": "catalog:"
   },
   "dependencies": {
