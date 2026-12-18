@@ -89,7 +89,10 @@ export default defineConfig({
     port,
     strictPort: true,
     host: '0.0.0.0',
-    allowedHosts: true,
+    // Vite always accepts localhost and IP addresses. `web` is the compose
+    // service name the local Public Site Smoke uses (docs/smoke-checks.md).
+    // Any other Host header is refused, which blocks DNS rebinding.
+    allowedHosts: ['web'],
     proxy: {
       // changeOrigin stays false so the browser's Origin header reaches the
       // API unchanged; the API only trusts the frontend's own origin.
@@ -105,6 +108,6 @@ export default defineConfig({
   preview: {
     port,
     host: '0.0.0.0',
-    allowedHosts: true,
+    allowedHosts: ['web'],
   },
 });
