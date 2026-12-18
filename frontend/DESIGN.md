@@ -346,6 +346,47 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   flash up first. "Loading tutors..." is for screen
   readers only.
 
+### Class card (calendar leaf)
+A dated Class, distinct from a tutor's note but on the same paper, so the
+two sit side by side without clashing.
+- **Shape:** a straight white `.note-card` (`--tint: white`, no `--rest`)
+  with a 10% indigo edge. It is unruled, so it reads as a date, not a person.
+  Landscape, like the tutor card, and a little taller.
+- **Top:** a block of the tutor's tint at full strength holding the date,
+  large and bold, with the UK time beside it on one line: "Tue 12" under a
+  month heading, "Tue 12 Jan" elsewhere. A Class of more than one meeting
+  reads "From Mon 29" with "4 lessons, 18:00–19:30".
+- **Places pill:** on the leaf's top edge at the right, half on and half off,
+  like a tutor card's intake pill, in the Intake pill styles: "Places
+  available" (green dot), "Few places left" (amber) or "Full" (Full Pale).
+- **Body:** on white, the title with an arrow; the way-to-learn label, who runs it
+  (left out on her own profile) and the level; two lines of description;
+  then the length (with "each" for several meetings) and price, or "Free",
+  over a 20% rule.
+- **Under way:** a Class that has started but not ended still links, with a
+  grey-dot "Under way" pill; its page has no "Book a place".
+- **Past:** under Past classes, the same card, not a link, without the
+  arrow, with a grey-dot "Took place" pill.
+- **Grid:** one, two, then three columns, 28px apart across and 44px down,
+  under month headings on What's on.
+
+### Way-to-learn label
+A way to learn's name in its card's or page's text, never a badge or a coloured tag:
+"Workshop with Sophie · GCSE" on a Class card. On a Class page it links to the
+way to learn's section on Ways to learn (`/ways-to-learn#<slug>`).
+
+### Ways to learn with her name
+On a tutor's profile, a compact list under her intro rather than a section of
+cards, since Ways to learn already explains each one. A bold 22px heading
+with a "What each one is like" link level with it, then one row per way to
+learn she offers, those arranged by Enquiry first, between Hairline rules.
+Each row has its plural name, bold and underlined, linking to its Ways to learn
+section; then, for one arranged by Enquiry, her length and price ("1 hr ·
+£45 a lesson") with "Ask about this" at the right, or "Full for now" if she
+is full; for a dated one, "2 coming up" linking to Coming up with her name,
+or "Nothing scheduled just now" in Quiet Ink. Her note follows in Quiet Ink
+only if she wrote one: no fallback text.
+
 ### Paper notes
 White note cards on a tutor's tint section, for her teaching points under
 "Learning with her name": a title over the 2px rule, then ruled body text,
