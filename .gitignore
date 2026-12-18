@@ -55,5 +55,15 @@ Thumbs.db
 # shares a filesystem with node_modules and can hardlink into it.
 .pnpm-store/
 
-# Impeccable design-tool cache, generated from frontend/DESIGN.md
-frontend/.impeccable/
+# Impeccable keeps its working state in frontend/.impeccable/. Commit only the
+# shared settings its setup guide names; the rest is per-machine. design.json
+# stays out until /impeccable document regenerates it from DESIGN.md.
+frontend/.impeccable/*
+!frontend/.impeccable/config.json
+!frontend/.impeccable/surfaces/
+!frontend/.impeccable/critique/
+frontend/.impeccable/critique/*
+!frontend/.impeccable/critique/ignore.md
+!frontend/.impeccable/live/
+frontend/.impeccable/live/*
+!frontend/.impeccable/live/config.json
