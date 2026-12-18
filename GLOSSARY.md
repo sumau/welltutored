@@ -15,7 +15,9 @@ _Avoid_: Teacher, instructor, coach
 
 **Tutor Profile Draft**:
 Unpublished edits to a Tutor's profile, held separately from the published
-profile so that editing never changes what visitors see.
+profile so that editing never changes what visitors see. A Tutor's Services
+and Classes sit outside it: they go live as soon as she saves them, and show
+publicly only while she is published.
 _Avoid_: Revision, pending profile, version
 
 **Directory**:
@@ -33,6 +35,29 @@ a visitor does, and the only way an unauthenticated person writes to the
 system.
 _Avoid_: Contact, lead, message, request
 
+**Kind**:
+One of six fixed ways to learn: one-to-one, pair, topic block (a short run of
+group lessons on one topic), walking-talking mock (the Tutor works through an
+exam paper live while students follow along), workshop and revision course.
+Each kind is described once for the whole site. One-to-one and pair are
+Enquiry kinds, arranged by Enquiry; the other four are dated kinds, run as
+Classes.
+_Avoid_: Session type, format, product
+
+**Service**:
+A Tutor offering a Kind. She has at most one Service of each Kind, with an
+optional short note in her own words. A one-to-one or pair Service also
+carries her length and price.
+_Avoid_: Session, Offering, package
+
+**Class**:
+One specific, dated run of a dated Kind on one topic, belonging to one of a
+Tutor's Services, with its own title, details, start and optional end. Its
+places are `accepting`, `limited` or `full`, like Intake, with no count. A
+visitor books a place by sending an Enquiry that names the Class in its
+message; the Tutor confirms the place herself.
+_Avoid_: Session, event
+
 **Intake**:
 Whether a Tutor is taking new students: `accepting`, `limited` or `full`. A
 `full` Tutor cannot receive Enquiries. Distinct from whether their profile is
@@ -40,7 +65,7 @@ published.
 _Avoid_: Availability, status
 
 **Availability**:
-When a Tutor teaches — the days and times they offer sessions, in the Tutor's
+When a Tutor teaches — the days and times they teach, in the Tutor's
 own words. Not whether they are taking new students; that is Intake.
 _Avoid_: Schedule, hours
 
