@@ -1,16 +1,14 @@
-import * as React from "react";
 import { Link, useParams } from "wouter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { CARD_REST } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
-import { SessionCard } from "./SessionCard";
-import { firstName, formatLength, formatPrice, isDated, kindLabel, offerings, tutorBySlug, upcomingSessions, type Offering } from "./fixture";
+import { ClassCard } from "./ClassCard";
+import { firstName, formatLength, formatPrice, isDatedKind, kinds, servicesFor, tutorBySlug, upcomingClasses, waysToLearnHref, type Service } from "./fixture";
 
-// PROTOTYPE: the top of a tutor's profile with a new "What she offers"
-// section: everything she teaches, in her own words, as white notes on her
-// tint, then her dated Sessions as cards in her tint. The rest of the profile
-// (About, Background, Learning with her) would follow unchanged.
+// PROTOTYPE: the top of a tutor's profile with a compact "Ways to learn with
+// <name>" list under her intro: one row per kind she has ticked, Enquiry kinds
+// first. Ways to learn explains each kind, so a row only adds what's hers.
+// Then her upcoming Classes. The rest of the profile would follow unchanged.
 export default function TutorOffers() {
   const { slug } = useParams<{ slug: string }>();
   const tutor = tutorBySlug(slug);
@@ -18,10 +16,8 @@ export default function TutorOffers() {
 
   const name = firstName(tutor.name);
   const isFull = tutor.intake === "full";
-  const hers = offerings.filter((o) => o.tutorSlug === tutor.slug);
-  const dates = upcomingSessions().filter((s) => s.tutor.slug === tutor.slug);
-  // Arranged by Enquiry first, then the dated kinds.
-  const ordered = [...hers].sort((a, b) => Number(isDated(a)) - Number(isDated(b)));
+  const hers = servicesFor(tutor.slug);
+  const dates = upcomingClasses().filter((c) => c.tutor.slug === tutor.slug);
 
   return (
     <main className="flex-1" data-testid={`page-tutor-offers-${tutor.slug}`}>
@@ -29,7 +25,7 @@ export default function TutorOffers() {
         <Link href="/" className="inline-flex items-center gap-2 hover:text-foreground transition-colors">
           <ArrowLeft size={15} /> All tutors
         </Link>
-        <a href="#offers" className="hidden sm:inline hover:text-foreground">What she offers</a>
+        <a href="#offers" className="hidden sm:inline hover:text-foreground">Ways to learn with her</a>
       </div>
 
       <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pt-[36px] md:pt-[56px] pb-[56px] md:pb-[72px]">
@@ -40,37 +36,29 @@ export default function TutorOffers() {
           {intakeLabels[tutor.intake]}
         </p>
         <p className="max-w-[36em] text-muted-foreground text-[18px] leading-[1.6] m-0">{tutor.summary}</p>
-        <div className="mt-[28px] flex flex-wrap items-center gap-x-[24px] gap-y-[14px]">
-          {!isFull && (
-            <Link href={`/enquire?tutor=${tutor.slug}`} className="rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit">
-              Ask about lessons with {name}
-            </Link>
-          )}
-          {dates.length > 0 && (
-            <a href="#dates" className="inline-flex items-center gap-2 text-[17px] font-semibold underline-offset-4 hover:underline">
-              {dates.length === 1 ? "1 class coming up" : `${dates.length} classes coming up`} <ArrowRight size={16} />
-            </a>
-          )}
-        </div>
-      </section>
+        {!isFull && (
+          <Link href={`/enquire?tutor=${tutor.slug}`} className="mt-[28px] rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit">
+            Ask about lessons with {name}
+          </Link>
+        )}
 
-      <section id="offers" className="px-6 md:px-[30px] py-[60px] md:py-[88px] scroll-mt-[24px]" style={{ backgroundColor: tutor.tint }}>
-        <div className="max-w-[1150px] mx-auto">
-          <h2 className="text-[clamp(32px,3.8vw,48px)] leading-[1.05] tracking-[-0.03em] font-bold m-0 mb-[12px]">
-            What {name} offers
-          </h2>
-          <p className="m-0 mb-[40px] max-w-[40em] text-[17px] leading-[1.6] text-foreground/85">
-            {isFull
-              ? `${name} isn't taking new one-to-one students just now, but her classes are open to book.`
-              : `Lessons are arranged with ${name} by enquiry. Classes and mocks have set dates you can book.`}
-          </p>
-          <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[28px]">
-            {ordered.map((offering, i) => (
-              <li key={offering.id} className="flex">
-                <OfferNote offering={offering} rest={CARD_REST[i % CARD_REST.length]} tutorFull={isFull} dateCount={dates.filter((d) => d.offering.id === offering.id).length} />
+        <div id="offers" className="mt-[48px] max-w-[52rem] scroll-mt-[24px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-[24px] gap-y-[6px] mb-[14px]">
+            <h2 className="text-[22px] leading-[1.2] tracking-[-0.02em] font-bold m-0">Ways to learn with {name}</h2>
+            <Link href="/prototype/ways-to-learn" className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline">
+              What each kind is like <ArrowRight size={15} />
+            </Link>
+          </div>
+          <ul role="list" className="list-none m-0 p-0 border-b border-border">
+            {hers.map((service) => (
+              <li key={service.kind} className="border-t border-border">
+                <ServiceLine service={service} tutorFull={isFull} dateCount={dates.filter((d) => d.kind === service.kind).length} />
               </li>
             ))}
           </ul>
+          {isFull && (
+            <p className="m-0 mt-[12px] text-[15px] text-muted-foreground">{name} is full for now, so she isn't taking enquiries for lessons or classes.</p>
+          )}
         </div>
       </section>
 
@@ -79,16 +67,16 @@ export default function TutorOffers() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-[16px] mb-[44px]">
             <h2 className="text-[clamp(30px,3.4vw,40px)] leading-[1.1] tracking-[-0.03em] font-bold m-0">Coming up with {name}</h2>
             <Link href="/prototype/sessions" className="inline-flex items-center gap-2 text-[16px] font-semibold underline-offset-4 hover:underline w-fit">
-              Every tutor's classes <ArrowRight size={16} />
+              See what's on <ArrowRight size={16} />
             </Link>
           </div>
           {dates.length === 0 ? (
             <p className="m-0 text-muted-foreground text-[17px]">No classes on the calendar just now.</p>
           ) : (
             <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]">
-              {dates.map((s, i) => (
-                <li key={s.id} className="flex">
-                  <SessionCard session={s} showTutor={false} className="w-full" />
+              {dates.map((c) => (
+                <li key={c.id} className="flex">
+                  <ClassCard item={c} showTutor={false} className="w-full" />
                 </li>
               ))}
             </ul>
@@ -102,43 +90,51 @@ export default function TutorOffers() {
   );
 }
 
-export function OfferNote({ offering, rest, tutorFull, dateCount }: { offering: Offering; rest: string; tutorFull: boolean; dateCount: number }) {
-  const dated = isDated(offering);
+// One row of "Ways to learn with <name>": the kind (linking to its section
+// on Ways to learn), her length and price for one-to-one and pair, how many
+// dates are coming up for a dated kind, her note if she wrote one, and for an
+// Enquiry kind a pre-filled "Ask about this".
+export function ServiceLine({
+  service,
+  tutorFull,
+  dateCount,
+  preview = false,
+}: {
+  service: Service;
+  tutorFull: boolean;
+  dateCount: number;
+  preview?: boolean;
+}) {
+  const kind = kinds[service.kind];
+  const dated = isDatedKind(service.kind);
   return (
-    <article
-      className="note-card relative w-full flex flex-col px-[22px] pt-[24px] pb-[18px]"
-      style={{ "--tint": "hsl(var(--card))", "--rest": rest } as React.CSSProperties}
-    >
-      <span className="absolute top-[-13px] left-[18px] inline-flex items-center rounded-full h-[26px] px-[11px] text-[14px] font-semibold leading-none border-[1.5px] border-foreground/15 bg-white text-foreground">
-        {kindLabel(offering)}
-      </span>
-      <h3 className="note-card-head text-[22px] leading-[1.15] tracking-[-0.02em] font-bold m-0 pb-[10px]">{offering.title}</h3>
-      <div className="note-card-body flex-1 text-[15px] [--rule:26px]">
-        <p className="m-0 line-clamp-4">{offering.description}</p>
-        <span className="block font-semibold">
-          {formatLength(offering.minutes)}{offering.meetings ? ` × ${offering.meetings}` : ""} · {formatPrice(offering.price)}
-          {!dated && offering.price !== null ? " a lesson" : ""}
-          {dated && offering.places ? ` · ${offering.places} places` : ""}
-        </span>
-        <span className="block">{offering.level}</span>
-      </div>
-      <div className="pt-[14px]">
-        {dated ? (
-          dateCount > 0 ? (
-            <a href="#dates" className="inline-flex items-center gap-2 text-[15px] font-semibold underline underline-offset-4">
-              {dateCount === 1 ? "1 date coming up" : `${dateCount} dates coming up`} <ArrowRight size={14} />
-            </a>
-          ) : (
-            <span className="text-[15px] text-muted-foreground">No dates yet</span>
-          )
-        ) : tutorFull ? (
-          <span className="text-[15px] text-muted-foreground">Full for now</span>
-        ) : (
-          <Link href={`/enquire?tutor=${offering.tutorSlug}`} className="inline-flex items-center gap-2 text-[15px] font-semibold underline underline-offset-4">
-            Ask about this <ArrowRight size={14} />
+    <div className="grid grid-cols-1 sm:grid-cols-[180px_minmax(0,1fr)_auto] gap-x-[22px] gap-y-[4px] py-[14px] items-baseline">
+      <b className="text-[17px] font-bold">
+        {preview ? kind.plural : (
+          <Link href={waysToLearnHref(service.kind)} className="underline-offset-4 decoration-2 decoration-foreground/25 underline hover:decoration-foreground">
+            {kind.plural}
           </Link>
         )}
+      </b>
+      <div className="min-w-0 text-[15px] leading-[1.55]">
+        <span className="font-semibold">
+          {dated
+            ? dateCount > 0
+              ? (preview ? `${dateCount} coming up` : <a href="#dates" className="underline underline-offset-4">{dateCount} coming up</a>)
+              : <span className="text-muted-foreground font-normal">Nothing scheduled just now</span>
+            : `${formatLength(service.minutes ?? 60)} · ${formatPrice(service.price ?? null)}${service.price != null ? " a lesson" : ""}`}
+        </span>
+        {service.note && <span className="block text-muted-foreground">{service.note}</span>}
       </div>
-    </article>
+      <div className="text-[15px]">
+        {!dated && !preview && (tutorFull ? (
+          <span className="text-muted-foreground">Full for now</span>
+        ) : (
+          <Link href={`/enquire?tutor=${service.tutorSlug}&kind=${service.kind}`} className="inline-flex items-center gap-2 font-semibold underline underline-offset-4 whitespace-nowrap">
+            Ask about this <ArrowRight size={14} />
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

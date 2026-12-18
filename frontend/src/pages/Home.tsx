@@ -62,7 +62,7 @@ export default function Home() {
             </p>
           ) : (
             // One centred column below md, then two, then three from lg,
-            // spaced like the Classes and mocks grid.
+            // spaced like the What's on grid.
             <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 justify-items-center md:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]" aria-label="The tutors" data-testid="tutor-grid">
               {listedTutors.map((tutor, index) => (
                 <li key={tutor.id} className="deal-in flex w-full sm:max-w-[440px] md:max-w-none" style={{ "--delay": `${index * 90}ms` } as React.CSSProperties}>
@@ -109,7 +109,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The other way in, answering Classes and mocks' "Rather learn
+      {/* The other way in, answering What's on's "Rather learn
           one-to-one?" band. */}
       <section className="px-6 md:px-[30px] py-[56px] md:py-[80px] border-t border-border" aria-labelledby="home-classes-title">
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px] gap-y-[18px]">
@@ -117,10 +117,10 @@ export default function Home() {
             Rather learn in a small class?
           </h2>
           <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6]">
-            Our tutors also run small classes, workshops and walking-talking mocks, each on a set date with a few places to book.
+            Our tutors also run topic blocks, workshops and walking-talking mocks, each on a set date with a few places to book.
           </p>
           <Link href="/prototype/sessions" className="md:col-start-2 md:row-start-1 rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit" data-testid="button-home-classes">
-            See classes and mocks
+            See what's on
           </Link>
         </div>
       </section>
