@@ -68,6 +68,7 @@ export function Shell({
         
         {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-7 text-[14px] font-semibold">
+          <Link href="/prototype/sessions" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-sessions">Classes and mocks</Link>
           {PUBLIC_RESOURCES_ENABLED && (
             <Link href="/resources" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-resources">Insights & resources</Link>
           )}
@@ -95,6 +96,7 @@ export function Shell({
       {/* Mobile Menu Dropdown */}
       {menuOpen && (
         <div id="nav-mobile-menu" className="md:hidden absolute top-[82px] left-4 right-4 rounded-[20px] bg-card z-30 px-6 py-6 border border-border flex flex-col gap-4 text-[16px] font-medium" data-testid="nav-mobile-menu">
+          <Link href="/prototype/sessions" onClick={closeMenu}>Classes and mocks</Link>
           {PUBLIC_RESOURCES_ENABLED && (
             <Link href="/resources" onClick={closeMenu} data-testid="nav-mobile-resources">Insights & resources</Link>
           )}
