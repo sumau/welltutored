@@ -1,5 +1,15 @@
 {
+  "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable",
+        "ref": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca"
+      }
+    }
+  },
   "enabledPlugins": {
-    "mattpocock-skills@claude-plugins-official": true
+    "mattpocock-skills@claude-plugins-official": true,
+    "impeccable@impeccable": true
   }
 }

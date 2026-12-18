@@ -25,6 +25,11 @@ Issues live in `sumau/welltutored` on GitHub.
   which [.claude/settings.json](.claude/settings.json) enables. It records the
   terms it settles in [GLOSSARY.md](GLOSSARY.md) and its decisions as ADRs.
   Its config is in [docs/agents/](docs/agents/).
+- Design work uses `/impeccable`. The same settings file enables it and pins
+  it to one commit, so everyone runs the same version; to upgrade, change the
+  commit in a pull request. Install it once per clone with
+  `claude plugin install impeccable@impeccable --scope project`. Its shared
+  settings are in `frontend/.impeccable/`.
 - Triage uses the labels `needs-triage`, `needs-info`, `ready-for-agent`,
   `ready-for-human` and `wontfix`.
 
