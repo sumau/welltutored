@@ -35,23 +35,22 @@ a visitor does, and the only way an unauthenticated person writes to the
 system.
 _Avoid_: Contact, lead, message, request
 
-**Kind**:
-One of six fixed ways to learn: one-to-one, pair, topic block (a short run of
+**Way to learn**:
+One of six fixed forms of tuition: one-to-one, pair, topic block (a short run of
 group lessons on one topic), walking-talking mock (the Tutor works through an
 exam paper live while students follow along), workshop and revision course.
-Each kind is described once for the whole site. One-to-one and pair are
-Enquiry kinds, arranged by Enquiry; the other four are dated kinds, run as
-Classes.
-_Avoid_: Session type, format, product
+Each Way to learn is described once for the whole site. One-to-one and pair
+are arranged by Enquiry; the other four are dated, run as Classes.
+_Avoid_: Kind, Session type, format, product
 
 **Service**:
-A Tutor offering a Kind. She has at most one Service of each Kind, with an
+A Tutor offering a Way to learn. She has at most one Service for each, with an
 optional short note in her own words. A one-to-one or pair Service also
 carries her length and price.
 _Avoid_: Session, Offering, package
 
 **Class**:
-One specific, dated run of a dated Kind on one topic, belonging to one of a
+One specific run of a dated Way to learn on one topic, belonging to one of a
 Tutor's Services, with its own title, details, start and optional end. Its
 places are `accepting`, `limited` or `full`, like Intake, with no count. A
 visitor books a place by sending an Enquiry that names the Class in its
