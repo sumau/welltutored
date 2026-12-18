@@ -20,14 +20,10 @@ web
 ## Product Purpose
 
 Well Tutored helps families find women tutors and learn with them in the way
-that suits them. Each Tutor ticks the ways to learn she offers, from six online
-ones described once for the whole site:
-
-- **One-to-one** and **pair** lessons, arranged through an Enquiry to the
-  named Tutor, who replies herself.
-- **Topic blocks** (a short run of group lessons on one topic), **workshops**,
-  **walking-talking mocks** (the Tutor works through an exam paper live while
-  students follow along) and **revision courses**, run as dated Classes.
+that suits them. Each Tutor ticks the ways to learn she offers from a
+list described once for the whole site. Some, like one-to-one lessons, are
+arranged through an Enquiry to the named Tutor, who replies herself; others,
+like workshops, run as dated Classes.
 
 Success is a visitor finding a Tutor and a way to learn that fit, then
 sending an Enquiry, whether about lessons or for a place on a Class. The

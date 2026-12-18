@@ -379,9 +379,9 @@ way to learn's section on Ways to learn (`/ways-to-learn#<slug>`).
 On a tutor's profile, a compact list under her intro rather than a section of
 cards, since Ways to learn already explains each one. A bold 22px heading
 with a "What each one is like" link level with it, then one row per way to
-learn she offers, one-to-one and pair first, between Hairline rules. Each row
-has its plural name, bold and underlined, linking to its Ways to learn
-section; then, for one-to-one and pair, her length and price ("1 hr ·
+learn she offers, those arranged by Enquiry first, between Hairline rules.
+Each row has its plural name, bold and underlined, linking to its Ways to learn
+section; then, for one arranged by Enquiry, her length and price ("1 hr ·
 £45 a lesson") with "Ask about this" at the right, or "Full for now" if she
 is full; for a dated one, "2 coming up" linking to Coming up with her name,
 or "Nothing scheduled just now" in Quiet Ink. Her note follows in Quiet Ink

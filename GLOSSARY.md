@@ -36,17 +36,17 @@ system.
 _Avoid_: Contact, lead, message, request
 
 **Way to learn**:
-One of six fixed forms of tuition: one-to-one, pair, topic block (a short run of
-group lessons on one topic), walking-talking mock (the Tutor works through an
-exam paper live while students follow along), workshop and revision course.
-Each Way to learn is described once for the whole site. One-to-one and pair
-are arranged by Enquiry; the other four are dated, run as Classes.
+A form of tuition the site offers, such as one-to-one lessons or a workshop,
+with one label and description for the whole site. Each is either arranged by
+Enquiry, where a Tutor's Service carries her length and price, or dated, run
+as Classes. The list lives in code beside the `way_to_learn` enum and nowhere
+else, so the docs never list or count them.
 _Avoid_: Kind, Session type, format, product
 
 **Service**:
 A Tutor offering a Way to learn. She has at most one Service for each, with an
-optional short note in her own words. A one-to-one or pair Service also
-carries her length and price.
+optional short note in her own words. A Service for a Way to learn arranged
+by Enquiry also carries her length and price.
 _Avoid_: Session, Offering, package
 
 **Class**:
