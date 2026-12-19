@@ -24,7 +24,7 @@ export default function WaysToLearn() {
           <h1 className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 max-w-[14ch]">Ways to learn</h1>
           <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[40rem] text-foreground/80 [text-wrap:pretty]">
             <strong className="font-semibold text-foreground">
-              Every tutor teaches one-to-one. Many also teach pairs, small groups and live mocks.
+              Our tutors teach one-to-one, in pairs and small groups, and run live mocks.
             </strong>{" "}
             Here's what each is like, and who offers it.{" "}
             <Link href="/whats-on" className="font-semibold text-foreground underline underline-offset-4">

@@ -91,7 +91,7 @@ export function YourServices() {
           </div>
           <h3 className="text-lg font-serif mb-2">No Services yet</h3>
           <p className="text-sm text-muted-foreground max-w-sm">
-            Add your one-to-one lessons first, then anything else you offer.
+            Add each thing you offer: one-to-one lessons, a class on set dates, a mock.
           </p>
         </div>
       )}
