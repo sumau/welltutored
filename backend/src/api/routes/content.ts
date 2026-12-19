@@ -20,8 +20,14 @@ import {
   listRelatedResources,
   searchPublishedResources,
 } from "../../crud/resources";
+import { listPublishedServices, listUpcomingClasses } from "../../crud/classes";
 import { setPublicTutorCacheHeaders } from "../public-cache";
 import { toResourceSummary } from "../presenters/resource-presenter";
+import {
+  byWayOrder,
+  toPublicClass,
+  toPublicService,
+} from "../presenters/class-presenter";
 
 const router: IRouter = Router();
 
@@ -32,10 +38,29 @@ function toResource(row: {
   return toResourceSummary(row.resource, row.tutor);
 }
 
+/** Each Tutor's Services and upcoming Classes, by Tutor id. */
+async function servicesAndClasses(tutorIds?: number[]) {
+  const [services, classes] = await Promise.all([
+    listPublishedServices(tutorIds),
+    listUpcomingClasses(new Date(), tutorIds),
+  ]);
+  return (tutorId: number) => ({
+    services: byWayOrder(
+      services
+        .filter((row) => row.service.tutorId === tutorId)
+        .map((row) => toPublicService(row.service)),
+    ),
+    classes: classes
+      .filter((row) => row.tutor.id === tutorId)
+      .map(toPublicClass),
+  });
+}
+
 router.get("/tutors", async (_req, res): Promise<void> => {
-  const [tutors, resources] = await Promise.all([
+  const [tutors, resources, offers] = await Promise.all([
     listPublishedTutors(),
     listPublishedResources(),
+    servicesAndClasses(),
   ]);
 
   const payload = tutors.map((tutor) => ({
@@ -60,6 +85,7 @@ router.get("/tutors", async (_req, res): Promise<void> => {
     resources: resources
       .filter((row) => row.resource.tutorId === tutor.id)
       .map(toResource),
+    ...offers(tutor.id),
   }));
 
   setPublicTutorCacheHeaders(res);
@@ -80,7 +106,10 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
     return;
   }
 
-  const resources = await listPublishedResources();
+  const [resources, offers] = await Promise.all([
+    listPublishedResources(),
+    servicesAndClasses([tutor.id]),
+  ]);
   setPublicTutorCacheHeaders(res);
   res.json(
     GetTutorResponse.parse({
@@ -101,10 +130,11 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
       rate: Number(tutor.rate),
       availability: tutor.availability,
       intake: tutor.intake,
-       tint: normalizeTutorTint(tutor.tint),
+      tint: normalizeTutorTint(tutor.tint),
       resources: resources
         .filter((row) => row.resource.tutorId === tutor.id)
         .map(toResource),
+      ...offers(tutor.id),
     }),
   );
 });

@@ -39,8 +39,9 @@ _Avoid_: Contact, lead, message, request
 A form of tuition the site offers, such as one-to-one lessons or a workshop,
 with one label and description for the whole site. Each is either arranged by
 Enquiry, where a Tutor's Service carries her length and price, or dated, run
-as Classes. The list lives in code beside the `way_to_learn` enum and nowhere
-else, so the docs never list or count them.
+as Classes. The list lives in `backend/src/domain/ways-to-learn.ts`, beside
+the `way_to_learn` enum, and nowhere else, so the docs never list or count
+them.
 _Avoid_: Kind, Session type, format, product
 
 **Service**:

@@ -6,7 +6,6 @@ import {
   useDiscardWorkspaceProfileDraft,
   getGetWorkspaceSessionQueryKey,
   useGetTutor,
-  getGetTutorQueryKey,
   type WorkspaceTutor,
 } from "@/client";
 import { useForm } from "react-hook-form";
@@ -314,10 +313,7 @@ export default function WorkspaceProfile() {
         queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), (old: any) =>
           old ? { ...old, tutor: publishedTutor } : old,
         );
-        queryClient.setQueryData(
-          getGetTutorQueryKey(publishedTutor.slug),
-          publishedTutor,
-        );
+        invalidatePublicTutorQueries(queryClient, publishedTutor.slug);
         form.reset(profileFormValues(publishedTutor));
         setSaveFeedback(null);
         setSaveMessage("");

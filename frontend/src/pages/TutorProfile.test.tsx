@@ -28,6 +28,8 @@ const fullTutor: Tutor = {
   intake: "full",
   tint: "#123456",
   resources: [],
+  services: [],
+  classes: [],
 };
 
 test("full tutor profiles explain the enquiry restriction without rendering a form", () => {

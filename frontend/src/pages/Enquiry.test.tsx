@@ -29,6 +29,8 @@ const alice: Tutor = {
   intake: "accepting",
   tint: "#123456",
   resources: [],
+  services: [],
+  classes: [],
 };
 const bea: Tutor = { ...alice, id: 2, slug: "bea-jones", name: "Bea Jones", firstName: "Bea", lastName: "Jones" };
 

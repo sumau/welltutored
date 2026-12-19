@@ -29,6 +29,8 @@ const tutor: Tutor = {
   intake: "accepting",
   tint: "#123456",
   resources: [],
+  services: [],
+  classes: [],
 };
 
 type RenderedForm = {
