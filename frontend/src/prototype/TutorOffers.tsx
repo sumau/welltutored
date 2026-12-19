@@ -3,12 +3,13 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { EmptyPage } from "@/pages/not-found";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import { ServiceCard } from "./ServiceCard";
-import { currentServicesFor, firstName, tutorBySlug, viewService } from "./fixture";
+import { currentServicesFor, firstName, pastServices, services, tutorBySlug, viewService } from "./fixture";
 
 // PROTOTYPE (#182): the top of a tutor's profile with "Ways to learn with
 // <name>" under her intro: each of her current Services as its own card, the
 // same card as What's on without her name, grouped by Way to learn, undated
-// first, then dated by start. No "Coming up" section.
+// first, then dated by start. No "Coming up" section. Under them, Past: her 6
+// most recently ended Services, the same grey "Took place" cards as What's on.
 export default function TutorOffers() {
   const { slug } = useParams<{ slug: string }>();
   const tutor = tutorBySlug(slug);
@@ -17,6 +18,7 @@ export default function TutorOffers() {
   const name = firstName(tutor.name);
   const isFull = tutor.intake === "full";
   const current = currentServicesFor(tutor.slug);
+  const past = pastServices(services.filter((s) => s.tutorSlug === tutor.slug));
 
   return (
     <main className="flex-1" data-testid={`page-tutor-offers-${tutor.slug}`}>
@@ -59,6 +61,22 @@ export default function TutorOffers() {
           )}
         </div>
       </section>
+
+      {past.length > 0 && (
+        <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" aria-labelledby="past">
+          <h2 id="past" className="text-[22px] leading-[1.2] tracking-[-0.02em] font-bold m-0 mb-[6px] pb-[12px] border-b-2 border-foreground/30 text-foreground/70">
+            Past
+          </h2>
+          <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">What {name} has run lately. Most come round again.</p>
+          <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]">
+            {past.map((c) => (
+              <li key={c.id} className="flex">
+                <ServiceCard item={c} showTutor={false} className="w-full" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="max-w-[1150px] mx-auto px-6 md:px-[30px] pb-[56px]">
         <p className="m-0 pt-[18px] border-t border-dashed border-foreground/30 text-[14px] text-muted-foreground">
