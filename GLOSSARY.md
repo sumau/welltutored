@@ -45,20 +45,21 @@ _Avoid_: Kind, Session type, format, product
 
 **Service**:
 One offer by a Tutor, under one Way to learn, with an optional title, short
-and long description, subject, level, price, length, places and dates. A
+and long description, subject, level, price, length, Intake and dates. A
 Service is dated if it has a start: undated, it is ongoing and asked about by
 Enquiry; with a start only, it is a one-off on that day; with a start and an
 end, it is a run. A Tutor can have several Services under the same Way to
-learn. Its places are `accepting`, `limited` or `full`, like Intake, with no
-count. A visitor books a place on a dated Service by sending an Enquiry; the
+learn. Its Intake is its own, separate from the Tutor's, and is not a count of
+places. A visitor books a place on a dated Service by sending an Enquiry; the
 Tutor confirms the place herself.
 _Avoid_: Class, Session, Offering, package, event
 
 **Intake**:
-Whether a Tutor is taking new students: `accepting`, `limited` or `full`. A
-`full` Tutor cannot receive Enquiries. Distinct from whether their profile is
+Whether a Tutor, or one of their Services, is taking new students:
+`accepting`, `limited` or `full`. A `full` Tutor cannot receive Enquiries, even
+for a Service that is not `full`. Distinct from whether their profile is
 published.
-_Avoid_: Availability, status
+_Avoid_: Availability, status, places
 
 **Availability**:
 When a Tutor teaches — the days and times they teach, in the Tutor's
