@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { intakePillDotClasses } from "@/lib/intake";
 import { ServiceCard } from "./ServiceCard";
-import { ServiceLine } from "./TutorOffers";
 import {
   hasEnded,
   isDated,
@@ -309,18 +308,10 @@ function ServiceForm({
       </div>
 
       <div>
-        <p className="m-0 mb-[10px] text-[13px] font-semibold text-muted-foreground">On your profile</p>
-        <div className="rounded-[10px] bg-white border border-border px-[16px] mb-[24px]">
-          <ServiceLine service={item} tutorFull={false} preview />
+        <p className="m-0 mb-[22px] text-[13px] font-semibold text-muted-foreground">{dated ? "On your profile and What's on" : "On your profile"}</p>
+        <div className="p-[22px] pt-[30px] rounded-[3px] bg-secondary/40" style={{ outline: `2px solid ${tint}`, outlineOffset: "-2px" }}>
+          <ServiceCard item={{ ...item, tutor }} showTutor={false} preview className="w-full" />
         </div>
-        {dated && (
-          <>
-            <p className="m-0 mb-[22px] text-[13px] font-semibold text-muted-foreground">On What's on</p>
-            <div className="p-[22px] pt-[30px] rounded-[3px] bg-secondary/40" style={{ outline: `2px solid ${tint}`, outlineOffset: "-2px" }}>
-              <ServiceCard item={{ ...item, tutor }} preview className="w-full" />
-            </div>
-          </>
-        )}
       </div>
     </div>
   );

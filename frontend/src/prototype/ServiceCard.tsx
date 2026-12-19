@@ -5,11 +5,12 @@ import { addMinutes, format, parseISO } from "date-fns";
 import { intakePillClasses, intakePillDotClasses } from "@/lib/intake";
 import { enquireHref, formatLength, formatPrice, hasEnded, isUnderWay, placesLabels, titleOf, ways, type ServiceView } from "./fixture";
 
-// PROTOTYPE (#182): a dated Service as a calendar leaf, carried over from the
-// #176 Class card. Straight white paper, a block of the Tutor's tint at full
-// strength holding the date and time, the places pill on its top edge; then
-// the title (or the Way to learn's name), the Way to learn and who runs it,
-// her note, and the length and price.
+// PROTOTYPE (#182): a Service as a calendar leaf, carried over from the #176
+// Class card. Straight white paper, a block of the Tutor's tint at full
+// strength holding the date and time ("Times to suit you" when undated), the
+// places pill on its top edge; then the title (or the Way to learn's name),
+// the Way to learn and who runs it, her note, and the length and price. Used
+// on What's on and, for every Service, on the Tutor's profile.
 //
 // It links straight to "Book a place" (/enquire?tutor=…&service=…) while it
 // can be booked. It's not a link once it has started ("Under way"), ended
@@ -49,6 +50,11 @@ export function ServiceCard({
   const length = item.minutes ? formatLength(item.minutes) : "";
   const shape = item.meetings && item.meetings > 1 ? `${item.meetings} × ${length || "lessons"}` : length;
 
+  // Under an untitled Service the title is already the Way to learn's name,
+  // so on the profile (no Tutor to name) the Way isn't repeated.
+  const wayLine = showTutor ? `${ways[item.way].label} with ${tutor.name}` : item.title ? ways[item.way].label : "";
+  const sub = [wayLine, item.level].filter(Boolean) as string[];
+
   const body = (
     <>
       <span className={`absolute top-[-13px] right-[18px] z-10 inline-flex items-center gap-[8px] rounded-full h-[26px] px-[11px] text-[14px] font-semibold leading-none ${pill} ${grey ? "text-foreground/70" : ""}`}>
@@ -67,7 +73,7 @@ export function ServiceCard({
             </span>
           </>
         ) : (
-          <span className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold">Date to come</span>
+          <span className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold">Times to suit you</span>
         )}
       </div>
 
@@ -76,10 +82,13 @@ export function ServiceCard({
           <span className="flex-1 [text-wrap:balance]">{titleOf(item)}</span>
           {bookable && <ArrowRight className="shrink-0 mt-0.5" size={22} strokeWidth={3} aria-hidden="true" />}
         </h3>
-        <p className="text-[15px] font-semibold text-foreground m-0 mb-[10px]">
-          {ways[item.way].label}{showTutor ? ` with ${tutor.name}` : ""}
-          {item.level && <> · <span className="whitespace-nowrap">{item.level}</span></>}
-        </p>
+        {sub.length > 0 && (
+          <p className="text-[15px] font-semibold text-foreground m-0 mb-[10px]">
+            {sub.map((part, i) => (
+              <span key={i}>{i > 0 && " · "}<span className={i > 0 ? "whitespace-nowrap" : ""}>{part}</span></span>
+            ))}
+          </p>
+        )}
         {item.note && (
           <p className="text-[15px] text-foreground/75 leading-[1.55] m-0 mb-[14px] line-clamp-2">{item.note}</p>
         )}
