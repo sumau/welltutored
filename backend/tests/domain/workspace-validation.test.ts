@@ -60,15 +60,34 @@ test("accepts a complete tutor profile for publishing", () => {
   assert.equal(isPublishableProfile(validProfile), true);
 });
 
-test("rejects a profile with the wrong number of teaching points", () => {
+test("accepts a profile with no teaching points, or with some left blank", () => {
+  assert.equal(isPublishableProfile({ ...validProfile, teachingPoints: [] }), true);
   assert.equal(
     isPublishableProfile({
       ...validProfile,
-      teachingPoints: validProfile.teachingPoints.slice(0, 2),
+      teachingPoints: [validProfile.teachingPoints[0], { title: " ", body: "" }],
+    }),
+    true,
+  );
+});
+
+test("rejects a half-written teaching point, or more than three", () => {
+  assert.equal(
+    isPublishableProfile({
+      ...validProfile,
+      teachingPoints: [{ title: "Clarity", body: "" }],
+    }),
+    false,
+  );
+  assert.equal(
+    isPublishableProfile({
+      ...validProfile,
+      teachingPoints: [...validProfile.teachingPoints, validProfile.teachingPoints[0]],
     }),
     false,
   );
 });
+
 test("accepts a profile without experience or education", () => {
   assert.equal(
     isPublishableProfile({ ...validProfile, experience: "", education: "" }),

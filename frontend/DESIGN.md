@@ -222,7 +222,7 @@ for names and the hero, 600 for section headings and labels, 400 for reading.
 - **Tutor name** (700, clamp 26–30px on her card, wrapping rather than cut short, 1.0, -0.04em; clamp 44–68px
   on her profile): the largest thing on her card.
 - **Headline** (600–700, clamp 32–48px, 1.05, -0.03em): section headings
-  ("How an enquiry works", "Learning with her name", the enquiry page's
+  ("How an enquiry works", "How her name teaches", the enquiry page's
   title). "About her name" on a profile is a step smaller (clamp 30–40px).
 - **Lead** (400, 18px, 1.5–1.6): a tutor's summary under her name on her
   profile, and Home's tagline under the headline: its first clause
@@ -319,7 +319,7 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   of text is one rule tall (`.note-card-body`, `--rule` to change the
   spacing).
 - **Hover / Focus:** a card that is a link lifts 6px and straightens over
-  320ms. One that isn't (her approach card, her "Learning with" notes) stays at
+  320ms. One that isn't (her approach card, her "How she teaches" notes) stays at
   rest, so it doesn't look pressable.
 
 ### Tutor card
@@ -382,12 +382,12 @@ A way to learn's name in its card's or page's text, never a badge or a coloured 
 "Learning with her name", straight under her intro: each of her current
 Services as its own Service card, without her name, grouped by way to learn
 in the site's order, undated first, then dated by start. Her 6 most recently
-ended follow under Past. While Services are hidden from visitors, the
-heading stays with her teaching points (Paper notes, below).
+ended follow under Past.
 
 ### Paper notes
 White note cards on a tutor's tint section, for her teaching points under
-"Learning with her name": a title over the 2px rule, then ruled body text,
+"How her name teaches", below About: only the points she has written, and
+no section when she has none. A title over the 2px rule, then ruled body text,
 each at a slight tilt because the words are hers. No white note in Well
 Tutored's own voice is in use now; if one returns, the White Paper Rule
 keeps it straight.

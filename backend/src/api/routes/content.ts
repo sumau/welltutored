@@ -9,6 +9,7 @@ import {
   ListTutorsResponse,
 } from "../schemas";
 import type { resourcesTable, tutorsTable } from "../../models";
+import { completeTeachingPoints } from "../../domain/teaching-points";
 import { truncateAtWordBoundary } from "../../domain/text";
 import { tutorNameFields } from "../../domain/tutor-names";
 import { publicTutorSlug } from "../../domain/tutor-slugs";
@@ -55,7 +56,7 @@ router.get("/tutors", async (_req, res): Promise<void> => {
     experience: tutor.experience,
     education: tutor.education,
     teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
-    teachingPoints: tutor.teachingPoints,
+    teachingPoints: completeTeachingPoints(tutor.teachingPoints),
     rate: Number(tutor.rate),
     availability: tutor.availability,
     intake: tutor.intake,
@@ -105,7 +106,7 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
       experience: tutor.experience,
       education: tutor.education,
       teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
-      teachingPoints: tutor.teachingPoints,
+      teachingPoints: completeTeachingPoints(tutor.teachingPoints),
       rate: Number(tutor.rate),
       availability: tutor.availability,
       intake: tutor.intake,

@@ -19,6 +19,8 @@ test("keeps public pages on their expected route map", () => {
       ["/", "Home"],
       ["/tutors/:slug", "TutorProfile"],
       ["/enquire", "Enquiry"],
+      ["/whats-on", "WhatsOn"],
+      ["/ways-to-learn", "WaysToLearn"],
     ],
   );
 
@@ -41,10 +43,9 @@ test("hides resource pages from visitors while public resources are off", () => 
   });
 });
 
-// Invert at launch: see PUBLIC_SERVICES_ENABLED.
-test("hides What's on and Ways to learn from visitors while public Services are off", () => {
-  assert.deepEqual(resolveRoute("/whats-on"), { kind: "page", page: "NotFound" });
-  assert.deepEqual(resolveRoute("/ways-to-learn"), { kind: "page", page: "NotFound" });
+test("opens What's on and Ways to learn for visitors", () => {
+  assert.deepEqual(resolveRoute("/whats-on"), { kind: "page", page: "WhatsOn" });
+  assert.deepEqual(resolveRoute("/ways-to-learn"), { kind: "page", page: "WaysToLearn" });
 });
 
 test("opens the Service editor for a new Service and for an existing one", () => {
@@ -87,6 +88,18 @@ test("keeps page metadata aligned with public and workspace routes", () => {
       title: "Make an Enquiry | Well Tutored",
       description:
         "Tell Well Tutored which tutor you are interested in and what support would help.",
+    },
+    {
+      path: "/whats-on",
+      title: "What's on | Well Tutored",
+      description:
+        "Workshops, live mocks, topic blocks and courses on set dates, each run by a Well Tutored tutor.",
+    },
+    {
+      path: "/ways-to-learn",
+      title: "Ways to learn | Well Tutored",
+      description:
+        "One-to-one, pair and group lessons, workshops, mocks and courses: what each is like, and which tutors offer it.",
     },
     {
       path: "/workspace/resources/42",

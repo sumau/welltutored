@@ -1,3 +1,8 @@
+import {
+  isBlankTeachingPoint,
+  isCompleteTeachingPoint,
+  MAX_TEACHING_POINTS,
+} from "./teaching-points";
 import { APPROVED_TUTOR_ACCENTS } from "./tutor-accents";
 
 export function isPublishableResource(resource: {
@@ -55,11 +60,9 @@ export function isPublishableProfile(profile: {
     profile.bio.trim().length >= 20 &&
     profile.teachingIntro.trim().length >= 20 &&
     profile.teachingIntro.trim().length <= 200 &&
-    profile.teachingPoints.length === 3 &&
+    profile.teachingPoints.length <= MAX_TEACHING_POINTS &&
     profile.teachingPoints.every(
-      (point) =>
-        point.title.trim().length >= 2 &&
-        point.body.trim().length >= 10,
+      (point) => isBlankTeachingPoint(point) || isCompleteTeachingPoint(point),
     ) &&
     profile.rate >= 0 &&
     profile.experience.trim().length <= 4000 &&

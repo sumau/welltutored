@@ -4,7 +4,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import type { Service, Tutor, TutorProfile } from "@/client";
-import { backgroundEntries, TutorAbout, TutorAvailability, TutorBackground, TutorEnquiry, TutorPastServices, TutorResources, TutorServices, TutorTeachingPoints } from "./TutorProfile";
+import { backgroundEntries, TutorBackground, TutorEnquiry, TutorPastServices, TutorResources, TutorServices, TutorTeachingPoints } from "./TutorProfile";
 
 const fullTutor: Tutor = {
   id: 2,
@@ -58,22 +58,6 @@ test("an accepting tutor's profile ends with a link to /enquire with her chosen,
   assert.doesNotMatch(markup, /<form/);
   assert.doesNotMatch(markup, /data-testid="tutor-enquiry-unavailable"/);
 });
-test("tutor profiles show availability when the tutor has given it", () => {
-  const markup = renderToStaticMarkup(<TutorAvailability tutor={fullTutor} />);
-
-  assert.match(markup, /data-testid="tutor-availability"/);
-  assert.match(markup, /Availability/);
-  assert.match(markup, /Weekday evenings after 4pm/);
-});
-
-test("tutor profiles hide the availability row when it is empty", () => {
-  const markup = renderToStaticMarkup(
-    <TutorAvailability tutor={{ ...fullTutor, availability: "" }} />,
-  );
-
-  assert.equal(markup, "");
-});
-
 test("tutor profiles show experience and education when the tutor has given them", () => {
   const markup = renderToStaticMarkup(<TutorBackground tutor={fullTutor} />);
 
@@ -218,20 +202,14 @@ test("teaching points show only those filled in, and none hides the section", ()
       { title: "", body: "" },
     ],
   };
-  const markup = render(<TutorTeachingPoints tutor={tutor} heading="How Maya teaches" />);
+  const markup = render(<TutorTeachingPoints tutor={tutor} />);
   assert.match(markup, /How Maya teaches/);
   assert.equal((markup.match(/<article/g) ?? []).length, 1);
-  assert.equal(render(<TutorTeachingPoints tutor={{ ...fullTutor, teachingPoints: [] }} heading="How Maya teaches" />), "");
+  assert.equal(render(<TutorTeachingPoints tutor={{ ...fullTutor, teachingPoints: [] }} />), "");
 });
 
-test("About can be headed, for when it's only her Experience and Education", () => {
-  const markup = render(<TutorBackground tutor={fullTutor} heading="About Maya" />);
+test("About is headed with her name, over her Experience and Education", () => {
+  const markup = render(<TutorBackground tutor={fullTutor} />);
   assert.match(markup, /About Maya/);
   assert.match(markup, /Maths teacher/);
-});
-
-test("today's About keeps the Session rate row", () => {
-  const markup = render(<TutorAbout tutor={fullTutor} />);
-  assert.match(markup, /Session rate/);
-  assert.match(markup, /University of Cambridge/);
 });

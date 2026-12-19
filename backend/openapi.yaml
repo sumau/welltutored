@@ -721,7 +721,7 @@ components:
         teachingIntro: { type: string }
         teachingPoints:
           type: array
-          minItems: 1
+          maxItems: 3
           items:
             $ref: "#/components/schemas/TeachingPoint"
         rate: { type: number }
