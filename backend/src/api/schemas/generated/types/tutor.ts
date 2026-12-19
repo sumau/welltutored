@@ -5,7 +5,9 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { Class } from './class';
 import type { Resource } from './resource';
+import type { Service } from './service';
 import type { TeachingPoint } from './teachingPoint';
 import type { TutorIntake } from './tutorIntake';
 
@@ -36,4 +38,8 @@ export interface Tutor {
   intake: TutorIntake;
   tint: string;
   resources: Resource[];
+  /** Her Services, in the site's order of ways to learn. */
+  services: Service[];
+  /** Her upcoming Classes, soonest first. */
+  classes: Class[];
 }

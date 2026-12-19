@@ -59,6 +59,78 @@ export interface Resource {
   tint: string;
 }
 
+export type WayToLearn = typeof WayToLearn[keyof typeof WayToLearn];
+
+
+export const WayToLearn = {
+  'one-to-one': 'one-to-one',
+  pair: 'pair',
+  'topic-block': 'topic-block',
+  'walking-talking-mock': 'walking-talking-mock',
+  workshop: 'workshop',
+  'revision-course': 'revision-course',
+} as const;
+
+export interface Service {
+  way: WayToLearn;
+  note: string;
+  /**
+     * Set only for a way arranged by Enquiry.
+     * @nullable
+     */
+  minutes: number | null;
+  /**
+     * Null means free, or a dated way.
+     * @nullable
+     */
+  pricePence: number | null;
+}
+
+/**
+ * A Class's places, shown like a Tutor's Intake.
+ */
+export type Places = typeof Places[keyof typeof Places];
+
+
+export const Places = {
+  accepting: 'accepting',
+  limited: 'limited',
+  full: 'full',
+} as const;
+
+export type ClassTutorIntake = typeof ClassTutorIntake[keyof typeof ClassTutorIntake];
+
+
+export const ClassTutorIntake = {
+  accepting: 'accepting',
+  limited: 'limited',
+  full: 'full',
+} as const;
+
+export interface Class {
+  id: number;
+  way: WayToLearn;
+  title: string;
+  description: string;
+  subject: string;
+  level: string;
+  minutes: number;
+  meetings: number;
+  /**
+     * Null means free.
+     * @nullable
+     */
+  pricePence: number | null;
+  startsAt: string;
+  /** @nullable */
+  endsAt: string | null;
+  places: Places;
+  tutorName: string;
+  tutorSlug: string;
+  tutorTint: string;
+  tutorIntake: ClassTutorIntake;
+}
+
 export interface Tutor {
   id: number;
   slug: string;
@@ -86,6 +158,10 @@ export interface Tutor {
   intake: TutorIntake;
   tint: string;
   resources: Resource[];
+  /** Her Services, in the site's order of ways to learn. */
+  services: Service[];
+  /** Her upcoming Classes, soonest first. */
+  classes: Class[];
 }
 
 export type WorkspaceTutorProfileStatus = typeof WorkspaceTutorProfileStatus[keyof typeof WorkspaceTutorProfileStatus];
@@ -422,6 +498,143 @@ export interface WorkspaceEnquiry {
   message: string;
   deliveryStatus: EnquiryDeliveryStatus;
   createdAt: string;
+}
+
+/**
+ * A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.
+ * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+ */
+export type UkLocalTime = string;
+
+export interface ClassList {
+  upcoming: Class[];
+  past: Class[];
+}
+
+export type WayToLearnInfoBooking = typeof WayToLearnInfoBooking[keyof typeof WayToLearnInfoBooking];
+
+
+export const WayToLearnInfoBooking = {
+  enquiry: 'enquiry',
+  dated: 'dated',
+} as const;
+
+export interface TutorLink {
+  name: string;
+  slug: string;
+  tint: string;
+}
+
+export interface WayToLearnInfo {
+  way: WayToLearn;
+  label: string;
+  plural: string;
+  booking: WayToLearnInfoBooking;
+  /** Its section's id on the Ways to learn page. */
+  anchor: string;
+  description: string;
+  tutors: TutorLink[];
+}
+
+export interface WorkspaceClass {
+  id: number;
+  way: WayToLearn;
+  title: string;
+  description: string;
+  subject: string;
+  level: string;
+  minutes: number;
+  meetings: number;
+  /** @nullable */
+  pricePence: number | null;
+  startsAt: UkLocalTime;
+  endsAt: UkLocalTime | null;
+  places: Places;
+}
+
+export interface WorkspaceService {
+  id: number;
+  way: WayToLearn;
+  note: string;
+  /** @nullable */
+  minutes: number | null;
+  /** @nullable */
+  pricePence: number | null;
+  /** Every one of its Classes, past included, by start. */
+  classes: WorkspaceClass[];
+}
+
+export interface WorkspaceServiceInput {
+  /** @maxLength 200 */
+  note?: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  minutes?: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  pricePence?: number | null;
+}
+
+export interface WorkspaceClassInput {
+  way: WayToLearn;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  description: string;
+  /** @minLength 1 */
+  subject: string;
+  /** @minLength 1 */
+  level: string;
+  /** @minimum 1 */
+  minutes: number;
+  /** @minimum 1 */
+  meetings?: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  pricePence?: number | null;
+  startsAt: UkLocalTime;
+  endsAt?: UkLocalTime | null;
+}
+
+export interface WorkspaceClassUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title?: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  description?: string;
+  /** @minLength 1 */
+  subject?: string;
+  /** @minLength 1 */
+  level?: string;
+  /** @minimum 1 */
+  minutes?: number;
+  /** @minimum 1 */
+  meetings?: number;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  pricePence?: number | null;
+  startsAt?: UkLocalTime;
+  endsAt?: UkLocalTime | null;
+  places?: Places;
 }
 
 export interface Error {
