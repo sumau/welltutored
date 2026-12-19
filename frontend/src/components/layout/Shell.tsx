@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Menu, X, ShieldCheck, PenTool } from "lucide-react";
 import { useState } from "react";
-import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
+import { PUBLIC_RESOURCES_ENABLED, PUBLIC_SERVICES_ENABLED } from "@/lib/features";
 import { onOpenPolicy, type Policy } from "@/lib/policy-dialog";
 
 export function Shell({
@@ -68,6 +68,12 @@ export function Shell({
         
         {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-7 text-[14px] font-semibold">
+          {PUBLIC_SERVICES_ENABLED && (
+            <>
+              <Link href="/ways-to-learn" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-ways-to-learn">Ways to learn</Link>
+              <Link href="/whats-on" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-whats-on">What's on</Link>
+            </>
+          )}
           {PUBLIC_RESOURCES_ENABLED && (
             <Link href="/resources" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-resources">Insights & resources</Link>
           )}
@@ -95,6 +101,12 @@ export function Shell({
       {/* Mobile Menu Dropdown */}
       {menuOpen && (
         <div id="nav-mobile-menu" className="md:hidden absolute top-[82px] left-4 right-4 rounded-[20px] bg-card z-30 px-6 py-6 border border-border flex flex-col gap-4 text-[16px] font-medium" data-testid="nav-mobile-menu">
+          {PUBLIC_SERVICES_ENABLED && (
+            <>
+              <Link href="/ways-to-learn" onClick={closeMenu} data-testid="nav-mobile-ways-to-learn">Ways to learn</Link>
+              <Link href="/whats-on" onClick={closeMenu} data-testid="nav-mobile-whats-on">What's on</Link>
+            </>
+          )}
           {PUBLIC_RESOURCES_ENABLED && (
             <Link href="/resources" onClick={closeMenu} data-testid="nav-mobile-resources">Insights & resources</Link>
           )}
@@ -128,6 +140,9 @@ export function Shell({
           </div>
           
           <div className="md:col-span-3 flex flex-col gap-3 items-start text-background/90">
+            {PUBLIC_SERVICES_ENABLED && (
+              <Link href="/whats-on" className="underline-offset-4 hover:underline" data-testid="footer-whats-on">What's on</Link>
+            )}
             {PUBLIC_RESOURCES_ENABLED && (
               <Link href="/resources" className="underline-offset-4 hover:underline" data-testid="footer-resources">Insights & resources</Link>
             )}

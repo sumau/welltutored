@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { WorkspaceService } from "@/client";
+import type { Service, WorkspaceService } from "@/client";
 import {
+  formatDay,
+  formatLength,
+  formatMaxStudents,
+  formatMonth,
+  formatServicePrice,
+  formatShape,
+  formatWhen,
+  publicServiceState,
+  serviceEnquiryMessage,
+  serviceEnquirySubject,
   duplicateServiceForm,
   formToServiceInput,
   newServiceForm,
@@ -109,4 +119,86 @@ test("the Workspace list says Took place, then Under way, then the Service's Int
 test("ukNow reads the UK clock, an hour ahead of UTC in summer", () => {
   assert.equal(ukNow(new Date("2027-07-01T12:05:00Z")), "2027-07-01T13:05");
   assert.equal(ukNow(new Date("2027-01-01T12:05:00Z")), "2027-01-01T12:05");
+});
+
+const ways = [
+  { way: "workshop" as const, label: "Workshop", plural: "Workshops" },
+  { way: "pair" as const, label: "Pair", plural: "Pair lessons" },
+];
+
+const publicWorkshop: Service = {
+  ...workshop,
+  // 18:00 on the UK clock in January (GMT).
+  startsAt: "2027-01-12T18:00:00.000Z",
+  endsAt: null,
+};
+
+test("prices read per lesson, in total, free, or ask", () => {
+  assert.equal(formatServicePrice({ pricePence: 4500, priceUnit: "per-lesson" }), "£45 per lesson");
+  assert.equal(formatServicePrice({ pricePence: 4550, priceUnit: "total" }), "£45.50 in total");
+  assert.equal(formatServicePrice({ pricePence: 0, priceUnit: null }), "Free");
+  assert.equal(formatServicePrice({ pricePence: null, priceUnit: null }), "Ask about price");
+});
+
+test("lengths, meeting counts and most students read plainly", () => {
+  assert.equal(formatLength(45), "45 min");
+  assert.equal(formatLength(60), "1 hr");
+  assert.equal(formatLength(90), "1 hr 30 min");
+  assert.equal(formatShape({ minutes: 90, meetings: 4 }), "4 × 1 hr 30 min");
+  assert.equal(formatShape({ minutes: null, meetings: 3 }), "3 × lessons");
+  assert.equal(formatShape({ minutes: 60, meetings: 1 }), "1 hr");
+  assert.equal(formatMaxStudents({ maxStudents: 6 }), "Up to 6 students");
+  assert.equal(formatMaxStudents({ maxStudents: 1 }), "1 student");
+  assert.equal(formatMaxStudents({ maxStudents: null }), "");
+});
+
+test("public dates show on the UK clock, summer time included", () => {
+  assert.equal(formatDay(publicWorkshop.startsAt!), "Tue 12 Jan");
+  assert.equal(formatDay(publicWorkshop.startsAt!, false), "Tue 12");
+  assert.equal(formatMonth(publicWorkshop.startsAt!), "January 2027");
+  assert.equal(formatWhen(publicWorkshop), "18:00–19:30");
+  // 23:30 UTC on 31 May is 00:30 on 1 June in London.
+  assert.equal(formatDay("2027-05-31T23:30:00.000Z"), "Tue 1 Jun");
+  assert.equal(formatWhen({ startsAt: "2027-05-31T23:30:00.000Z", endsAt: null, minutes: null, schedule: null }), "00:30");
+  assert.equal(
+    formatWhen({ startsAt: "2027-03-02T18:00:00.000Z", endsAt: "2027-03-23T19:30:00.000Z", minutes: 90, schedule: null }),
+    "until Tue 23 Mar",
+  );
+  assert.equal(
+    formatWhen({ startsAt: "2027-03-02T18:00:00.000Z", endsAt: "2027-03-23T19:30:00.000Z", minutes: 90, schedule: "Tuesdays 18:00" }),
+    "Tuesdays 18:00",
+  );
+});
+
+test("a public card's state: took place, under way, full, then its own Intake", () => {
+  const before = new Date("2027-01-01T00:00:00Z");
+  const during = new Date("2027-01-20T00:00:00Z");
+  const after = new Date("2027-03-01T00:00:00Z");
+  const run = { startsAt: "2027-01-12T18:00:00Z", endsAt: "2027-02-02T19:30:00Z", intake: "full" as const };
+  assert.equal(publicServiceState(run, "accepting", after), "took-place");
+  assert.equal(publicServiceState(run, "accepting", during), "under-way");
+  assert.equal(publicServiceState(run, "accepting", before), "full");
+  assert.equal(publicServiceState({ ...run, intake: "limited" }, "full", before), "full");
+  assert.equal(publicServiceState({ ...run, intake: "limited" }, "accepting", before), "limited");
+  // A one-off ends at its start, so it never shows as under way.
+  assert.equal(publicServiceState({ ...run, endsAt: null }, "accepting", during), "took-place");
+  assert.equal(publicServiceState({ startsAt: null, endsAt: null, intake: "accepting" }, "limited", after), "accepting");
+});
+
+test("the enquiry about a Service names it, its dates, and a subject that's never blank", () => {
+  assert.equal(
+    serviceEnquiryMessage(publicWorkshop, "Maya", ways),
+    'Hi Maya,\nI\'d like to book a place on "Essay writing" (workshop) on Tuesday 12 January at 18:00.',
+  );
+  assert.equal(
+    serviceEnquiryMessage({ ...publicWorkshop, endsAt: "2027-02-02T19:30:00Z" }, "Maya", ways),
+    'Hi Maya,\nI\'d like to book a place on "Essay writing" (workshop) starting Tuesday 12 January.',
+  );
+  assert.equal(
+    serviceEnquiryMessage({ ...publicWorkshop, way: "pair", title: null, startsAt: null }, "Maya", ways),
+    "Hi Maya,\nI'd like to find out more about pair lessons with you.",
+  );
+  assert.equal(serviceEnquirySubject(publicWorkshop, ways), "GCSE English");
+  assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: null, subject: null }, ways), "Essay writing");
+  assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, ways), "Workshops");
 });

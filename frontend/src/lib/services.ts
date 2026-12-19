@@ -1,4 +1,5 @@
 import type {
+  Service,
   ServiceIntake,
   ServicePriceUnit,
   WayToLearn,
@@ -183,4 +184,184 @@ export function formToServiceInput(values: ServiceFormValues): WorkspaceServiceI
     meetings: values.dated ? wholeOrNull(values.meetings) : null,
     schedule: values.dated ? blankToNull(values.schedule) : null,
   };
+}
+
+// ---------------------------------------------------------------------------
+// The public site: cards, the enquiry page's summary, and the pre-filled
+// enquiry. Public Services carry their dates as instants; they're shown on
+// the UK clock wherever the visitor is.
+
+type PublicFields = Pick<
+  Service,
+  | "id"
+  | "way"
+  | "title"
+  | "subject"
+  | "level"
+  | "pricePence"
+  | "priceUnit"
+  | "minutes"
+  | "intake"
+  | "maxStudents"
+  | "startsAt"
+  | "endsAt"
+  | "meetings"
+  | "schedule"
+>;
+
+/** "£45 per lesson", "£80 in total", "Free", or "Ask about price". */
+export function formatServicePrice(service: Pick<Service, "pricePence" | "priceUnit">) {
+  if (service.pricePence == null) return "Ask about price";
+  if (service.pricePence === 0) return "Free";
+  const unit =
+    service.priceUnit === "per-lesson"
+      ? " per lesson"
+      : service.priceUnit === "total"
+        ? " in total"
+        : "";
+  return `£${pounds(service.pricePence)}${unit}`;
+}
+
+/** "45 min", "1 hr", "1 hr 30 min". */
+export function formatLength(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} hr` : `${hours} hr ${rest} min`;
+}
+
+/** "Up to 6 students", "1 student", or "" when not set. */
+export function formatMaxStudents(service: Pick<Service, "maxStudents">) {
+  if (!service.maxStudents) return "";
+  return service.maxStudents === 1 ? "1 student" : `Up to ${service.maxStudents} students`;
+}
+
+/** "4 × 90 min", "90 min", "4 × lessons", or "". */
+export function formatShape(service: Pick<Service, "minutes" | "meetings">) {
+  const length = service.minutes ? formatLength(service.minutes) : "";
+  return service.meetings && service.meetings > 1
+    ? `${service.meetings} × ${length || "lessons"}`
+    : length;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** An instant's date and time on the UK clock. */
+export function ukClock(iso: string) {
+  const [date, time] = ukNow(new Date(iso)).split("T");
+  const [year, month, day] = date.split("-").map(Number);
+  // The weekday of a calendar date doesn't depend on the time zone.
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return {
+    year,
+    day,
+    time,
+    weekday: WEEKDAYS[weekday],
+    weekdayLong: WEEKDAYS_LONG[weekday],
+    month: MONTHS[month - 1].slice(0, 3),
+    monthLong: MONTHS[month - 1],
+  };
+}
+
+/** "Tue 4 Mar", or "Tue 4" under a month heading. */
+export function formatDay(iso: string, withMonth = true) {
+  const clock = ukClock(iso);
+  return withMonth ? `${clock.weekday} ${clock.day} ${clock.month}` : `${clock.weekday} ${clock.day}`;
+}
+
+/** "March 2027", for What's on's month headings. */
+export function formatMonth(iso: string) {
+  const clock = ukClock(iso);
+  return `${clock.monthLong} ${clock.year}`;
+}
+
+/**
+ * What follows the date: for a run, its schedule or "until Fri 4 Apr"; for
+ * a one-off, its time, as "18:00–19:30" when its length is known.
+ */
+export function formatWhen(service: Pick<Service, "startsAt" | "endsAt" | "minutes" | "schedule">) {
+  if (!service.startsAt) return "";
+  if (service.endsAt) return service.schedule || `until ${formatDay(service.endsAt)}`;
+  const start = ukClock(service.startsAt).time;
+  if (!service.minutes) return start;
+  const end = new Date(Date.parse(service.startsAt) + service.minutes * 60_000);
+  return `${start}–${ukClock(end.toISOString()).time}`;
+}
+
+export type PublicServiceState = "took-place" | "under-way" | "full" | ServiceIntake;
+
+/**
+ * What a public card's pill says, first match wins: "Took place" once ended,
+ * "Under way" once started, "Full" when the Service or its Tutor is full,
+ * otherwise the Service's own Intake. Only the last two can be booked.
+ */
+export function publicServiceState(
+  service: Pick<Service, "startsAt" | "endsAt" | "intake">,
+  tutorIntake: ServiceIntake,
+  now = new Date(),
+): PublicServiceState {
+  if (service.startsAt) {
+    const end = Date.parse(service.endsAt ?? service.startsAt);
+    if (end < now.getTime()) return "took-place";
+    if (Date.parse(service.startsAt) <= now.getTime()) return "under-way";
+  }
+  if (service.intake === "full" || tutorIntake === "full") return "full";
+  return service.intake;
+}
+
+export const publicServiceStateLabels: Record<PublicServiceState, string> = {
+  "took-place": "Took place",
+  "under-way": "Under way",
+  ...serviceIntakeLabels,
+};
+
+export function isBookable(state: PublicServiceState) {
+  return state === "accepting" || state === "limited";
+}
+
+export function serviceEnquiryHref(tutorSlug: string, serviceId: number) {
+  return `/enquire?tutor=${encodeURIComponent(tutorSlug)}&service=${serviceId}`;
+}
+
+type WayNames = readonly Pick<WayToLearnInfo, "way" | "label" | "plural">[] | undefined;
+
+function wayInfo(way: WayToLearn, ways: WayNames) {
+  const info = ways?.find((entry) => entry.way === way);
+  return { label: info?.label ?? way, plural: info?.plural ?? way };
+}
+
+export function wayLabel(way: WayToLearn, ways: WayNames) {
+  return wayInfo(way, ways).label;
+}
+
+/**
+ * The enquiry's subject when a Service is given: "<level> <subject>", or its
+ * title (or Way to learn's name) when both are blank, so it's never empty.
+ */
+export function serviceEnquirySubject(service: PublicFields, ways: WayNames) {
+  return (
+    [service.level, service.subject].filter((part) => part?.trim()).join(" ") ||
+    serviceTitle(service, ways)
+  );
+}
+
+/** The message the enquiry starts with: the Service's title and dates. */
+export function serviceEnquiryMessage(service: PublicFields, firstName: string, ways: WayNames) {
+  const { label, plural } = wayInfo(service.way, ways);
+  const title = service.title?.trim();
+  const what = title ? `"${title}" (${label.toLowerCase()})` : plural.toLowerCase();
+  if (!service.startsAt) {
+    return `Hi ${firstName},\nI'd like to find out more about ${title ? what : `${what} with you`}.`;
+  }
+  const clock = ukClock(service.startsAt);
+  const date = `${clock.weekdayLong} ${clock.day} ${clock.monthLong}`;
+  const when = service.endsAt ? `starting ${date}` : `on ${date} at ${clock.time}`;
+  return `Hi ${firstName},\nI'd like to book a place on ${what} ${when}.`;
+}
+
+/** Paragraphs of a long description, split on blank lines. */
+export function descriptionParagraphs(text: string) {
+  return text.trim().split(/\n\s*\n/).filter(Boolean);
 }

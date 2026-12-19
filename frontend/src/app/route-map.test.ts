@@ -41,6 +41,12 @@ test("hides resource pages from visitors while public resources are off", () => 
   });
 });
 
+// Invert at launch: see PUBLIC_SERVICES_ENABLED.
+test("hides What's on and Ways to learn from visitors while public Services are off", () => {
+  assert.deepEqual(resolveRoute("/whats-on"), { kind: "page", page: "NotFound" });
+  assert.deepEqual(resolveRoute("/ways-to-learn"), { kind: "page", page: "NotFound" });
+});
+
 test("opens the Service editor for a new Service and for an existing one", () => {
   assert.deepEqual(resolveRoute("/workspace/services/new", true), {
     kind: "page",

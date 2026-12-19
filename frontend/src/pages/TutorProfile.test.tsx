@@ -3,8 +3,8 @@ import test from "node:test";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
-import type { Tutor } from "@/client";
-import { backgroundEntries, TutorAvailability, TutorBackground, TutorEnquiry, TutorResources } from "./TutorProfile";
+import type { Service, Tutor, TutorProfile } from "@/client";
+import { backgroundEntries, TutorAbout, TutorAvailability, TutorBackground, TutorEnquiry, TutorPastServices, TutorResources, TutorServices, TutorTeachingPoints } from "./TutorProfile";
 
 const fullTutor: Tutor = {
   id: 2,
@@ -143,4 +143,95 @@ test("background entries without dates show as written", () => {
   assert.deepEqual(backgroundEntries("Taught for ten years\nin two schools."), [
     { dates: "", title: "", detail: "Taught for ten years\nin two schools." },
   ]);
+});
+
+const oneToOne: Service = {
+  id: 7,
+  way: "one-to-one",
+  title: null,
+  note: "Weekly lessons on your own set texts.",
+  description: null,
+  subject: null,
+  level: "GCSE",
+  pricePence: 4500,
+  priceUnit: "per-lesson",
+  minutes: 60,
+  intake: "accepting",
+  maxStudents: null,
+  startsAt: null,
+  endsAt: null,
+  meetings: null,
+  schedule: null,
+};
+
+const ways = [
+  { way: "one-to-one" as const, label: "One-to-one", plural: "One-to-one lessons", short: "", description: "", tutors: [] },
+  { way: "workshop" as const, label: "Workshop", plural: "Workshops", short: "", description: "", tutors: [] },
+];
+
+const profile: TutorProfile = { ...fullTutor, intake: "accepting", services: [oneToOne], pastServices: [] };
+
+function render(element: React.ReactElement) {
+  return renderToStaticMarkup(<Router ssrPath="/tutors/maya-shah">{element}</Router>);
+}
+
+test("each current Service is a card linking to the enquiry page, with her Availability in place of a date", () => {
+  const markup = render(<TutorServices tutor={profile} ways={ways} />);
+  assert.match(markup, /Learning with Maya/);
+  assert.match(markup, /href="\/enquire\?tutor=maya-shah&amp;service=7"/);
+  assert.match(markup, /One-to-one lessons/);
+  assert.match(markup, /Weekday evenings after 4pm/);
+  assert.doesNotMatch(markup, /Times to suit you/);
+  assert.match(markup, /1 hr · £45 per lesson/);
+  assert.match(markup, /Places available/);
+});
+
+test("an undated card reads Times to suit you when she has no Availability", () => {
+  const markup = render(<TutorServices tutor={{ ...profile, availability: "" }} ways={ways} />);
+  assert.match(markup, /Times to suit you/);
+});
+
+test("a full tutor's cards aren't links and read Full", () => {
+  const markup = render(<TutorServices tutor={{ ...profile, intake: "full" }} ways={ways} />);
+  assert.doesNotMatch(markup, /href="\/enquire/);
+  assert.match(markup, /data-testid="service-card-pill"[^>]*>.*Full</);
+  assert.match(markup, /Maya is full for now/);
+});
+
+test("no current Services hides the section", () => {
+  assert.equal(render(<TutorServices tutor={{ ...profile, services: [] }} ways={ways} />), "");
+});
+
+test("past Services are grey Took place cards that aren't links", () => {
+  const past: Service = { ...oneToOne, id: 9, way: "workshop", title: "Essay planning", startsAt: "2026-01-10T10:00:00Z" };
+  const markup = render(<TutorPastServices tutor={{ ...profile, pastServices: [past] }} ways={ways} />);
+  assert.match(markup, /Took place/);
+  assert.match(markup, /Essay planning/);
+  assert.doesNotMatch(markup, /href="\/enquire/);
+});
+
+test("teaching points show only those filled in, and none hides the section", () => {
+  const tutor = {
+    ...fullTutor,
+    teachingPoints: [
+      { title: "Clarity", body: "Structured lessons." },
+      { title: "", body: "" },
+    ],
+  };
+  const markup = render(<TutorTeachingPoints tutor={tutor} heading="How Maya teaches" />);
+  assert.match(markup, /How Maya teaches/);
+  assert.equal((markup.match(/<article/g) ?? []).length, 1);
+  assert.equal(render(<TutorTeachingPoints tutor={{ ...fullTutor, teachingPoints: [] }} heading="How Maya teaches" />), "");
+});
+
+test("About can be headed, for when it's only her Experience and Education", () => {
+  const markup = render(<TutorBackground tutor={fullTutor} heading="About Maya" />);
+  assert.match(markup, /About Maya/);
+  assert.match(markup, /Maths teacher/);
+});
+
+test("today's About keeps the Session rate row", () => {
+  const markup = render(<TutorAbout tutor={fullTutor} />);
+  assert.match(markup, /Session rate/);
+  assert.match(markup, /University of Cambridge/);
 });

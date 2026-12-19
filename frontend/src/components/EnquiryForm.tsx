@@ -13,16 +13,29 @@ interface EnquiryFormProps {
   // Whether anything has been typed or picked beyond the tutor, so the page
   // can warn before leaving it.
   onDirtyChange?: (dirty: boolean) => void;
+  // Asking about a Service: the page shows it, so the tutor and subject
+  // fields are left out (both still sent), the message names the Service,
+  // and a dated one is booked rather than asked about.
+  service?: ServiceEnquiry;
 }
+
+export type ServiceEnquiry = {
+  message: string;
+  subjectLevel: string;
+  // A dated Service: "Book a place", and a "Request sent" success screen.
+  booking: boolean;
+};
 
 // The message starts as a short note to the chosen tutor, ready to send or
 // to change, and follows the tutor until it is edited.
-function startingMessage(tutors: Tutor[], tutorSlug: string) {
+function startingMessage(tutors: Tutor[], tutorSlug: string, service?: ServiceEnquiry) {
+  if (service) return service.message;
   const firstName = tutors.find((tutor) => tutor.slug === tutorSlug)?.firstName;
   return `Hi ${firstName || "there"},\nI'd like to find out more about lessons with you and how you work.`;
 }
 
-export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange }: EnquiryFormProps) {
+export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange, service }: EnquiryFormProps) {
+  const initialSubjectLevel = service?.subjectLevel ?? "";
   const createEnquiry = useCreateEnquiry();
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
   const [submitError, setSubmitError] = useState("");
@@ -41,8 +54,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     tutorSlug: initialTutorSlug,
     studentName: "",
     studentAge: "",
-    subjectLevel: "",
-    message: startingMessage(tutors, initialTutorSlug)
+    subjectLevel: initialSubjectLevel,
+    message: startingMessage(tutors, initialTutorSlug, service)
   });
 
   // Tell the page which tutor is chosen, so it can show her card.
@@ -50,8 +63,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     onTutorChange?.(form.tutorSlug);
   }, [form.tutorSlug, onTutorChange]);
 
-  const messageEdited = form.message.trim() !== "" && form.message !== startingMessage(tutors, form.tutorSlug);
-  const isDirty = !receipt && ([form.name, form.email, form.studentName, form.studentAge, form.subjectLevel]
+  const messageEdited = form.message.trim() !== "" && form.message !== startingMessage(tutors, form.tutorSlug, service);
+  const isDirty = !receipt && ([form.name, form.email, form.studentName, form.studentAge, form.subjectLevel === initialSubjectLevel ? "" : form.subjectLevel]
     .some((value) => value.trim() !== "") || messageEdited);
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -60,8 +73,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   const update = (key: keyof typeof form, value: string) => {
     setForm(prev => {
       const next = { ...prev, [key]: value };
-      if (key === "tutorSlug" && prev.message === startingMessage(tutors, prev.tutorSlug)) {
-        next.message = startingMessage(tutors, value);
+      if (key === "tutorSlug" && prev.message === startingMessage(tutors, prev.tutorSlug, service)) {
+        next.message = startingMessage(tutors, value, service);
       }
       return next;
     });
@@ -140,8 +153,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           tutorSlug: initialTutorSlug,
           studentName: "",
           studentAge: "",
-          subjectLevel: "",
-          message: startingMessage(tutors, initialTutorSlug)
+          subjectLevel: initialSubjectLevel,
+          message: startingMessage(tutors, initialTutorSlug, service)
         });
         setAttemptedSubmit(false);
         setTouched({});
@@ -168,10 +181,12 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           <Check size={24} />
         </div>
         <h2 className="font-serif text-[30px] md:text-[36px] leading-[1.15] mb-4">
-          {receipt.deliveryStatus === "delivered" ? `Enquiry sent to ${receipt.tutorName}` : receipt.deliveryStatus === "failed" ? `Enquiry recorded for ${receipt.tutorName}, delivery needs attention` : `Enquiry recorded for ${receipt.tutorName}`}
+          {service?.booking && receipt.deliveryStatus !== "failed" ? `Request sent to ${receipt.tutorName}` : receipt.deliveryStatus === "delivered" ? `Enquiry sent to ${receipt.tutorName}` : receipt.deliveryStatus === "failed" ? `Enquiry recorded for ${receipt.tutorName}, delivery needs attention` : `Enquiry recorded for ${receipt.tutorName}`}
         </h2>
         <p className="text-muted-foreground text-[16px] leading-[1.6] max-w-[360px] mx-auto mb-8">
-          {receipt.message}
+          {service?.booking && receipt.deliveryStatus !== "failed"
+            ? `${tutors.find((tutor) => tutor.slug === initialTutorSlug)?.firstName ?? receipt.tutorName} will confirm your place by email.`
+            : receipt.message}
         </p>
         <button
           type="button"
@@ -236,6 +251,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         </div>
 
         {/* Tutor and subject, side by side so the form fits a laptop screen */}
+        {!service && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {tutors.length > 0 && (
             <label htmlFor="enquiry-tutor" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
@@ -283,6 +299,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
             {showError("subjectLevel") && <span id="enquiry-subject-level-error" className="font-normal text-destructive" role="alert">{errors.subjectLevel}</span>}
           </label>
         </div>
+        )}
 
         {/* Student Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -371,7 +388,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
             className="shrink-0 rounded-full bg-primary text-primary-foreground text-[16px] font-semibold px-7 py-3.5 hover:bg-primary-border transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             data-testid="button-submit-enquiry"
           >
-            {isSubmitting ? 'Sending...' : 'Send enquiry'}
+            {isSubmitting ? 'Sending...' : service?.booking ? 'Book a place' : 'Send enquiry'}
           </button>
           <SafeguardingNote className="sm:border-t-0 sm:pt-0 sm:border-l sm:pl-5" />
         </div>
