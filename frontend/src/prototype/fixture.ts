@@ -97,30 +97,30 @@ export const ways: Record<Way, WayInfo> = {
   pair: {
     label: "Pair",
     plural: "Pair lessons",
-    short: "Two students at the same level, sharing a lesson and the cost.",
+    short: "Two students at a similar level, sharing a lesson and the cost.",
     description:
       "Two students at a similar level, often friends or siblings, sharing one lesson and splitting the cost. It works best when both are working towards the same exam.",
   },
   group: {
     label: "Group",
     plural: "Group lessons",
-    short: "Regular lessons for a small group at the same level.",
+    short: "Regular lessons for a small group at a similar level.",
     description:
-      "Regular lessons for a small group of students at a similar level, usually three to six, working through the course together. Usually weekly and ongoing, and cheaper per student than one-to-one.",
+      "Regular lessons for a small group of students at a similar level, usually three to six, working through the course together. Usually weekly and ongoing, and often cheaper per student than one-to-one.",
   },
   "topic-block": {
     label: "Topic block",
     plural: "Topic blocks",
     short: "A short run of small-group lessons on one topic.",
     description:
-      "A short run of small-group lessons, usually two to four, on one topic that students often find hard. Booked as a whole, with a few places each time.",
+      "A short run of small-group lessons, usually two to four, on one topic that students often find hard. Booked as a whole, usually with only a few places each time.",
   },
   mock: {
     label: "Walking-talking mock",
     plural: "Walking-talking mocks",
     short: "A real exam paper, worked through live while students follow along.",
     description:
-      "The tutor sits a real past paper live on screen and talks through every decision as she makes it: how she reads the question, plans, and manages the clock. Students watch, try the same question alongside her if they like, and ask questions in the chat. Cameras stay off for students.",
+      "The tutor sits a real past paper live on screen and talks through every decision as she makes it: how she reads the question, plans, and manages the clock. Students watch, try the same question alongside her if they like, and ask questions as she goes.",
   },
   workshop: {
     label: "Workshop",
@@ -134,7 +134,7 @@ export const ways: Record<Way, WayInfo> = {
     plural: "Revision courses",
     short: "Several linked sessions before an exam, booked as one.",
     description:
-      "Several linked sessions, usually over a holiday, that cover a whole paper or year of content before the exam. Booked as one course, with exam questions done together along the way.",
+      "Several linked sessions, usually over a holiday, that often cover a whole paper or a year of content before the exam. Booked as one course, with exam questions done together along the way.",
   },
 };
 
