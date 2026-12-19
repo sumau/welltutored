@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PublicResourcesNotice } from "@/components/workspace/PublicResourcesNotice";
+import { YourServices } from "@/components/workspace/YourServices";
 import { FileText, Trash2, Edit } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -81,10 +82,12 @@ export default function WorkspaceDashboard() {
           <p className="text-muted-foreground text-sm">
             {session?.role === "owner" 
               ? "Manage tutors and review content across the agency." 
-              : "Manage your profile and publish resources"}
+              : "Manage your profile, Services and resources."}
           </p>
         </div>
       </div>
+
+      {hasTutorProfile && <YourServices />}
 
       <div className="mb-8">
         <h2 className="text-xl font-serif">Your Resources</h2>

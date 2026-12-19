@@ -20,6 +20,7 @@ const WorkspaceEnquiries = lazy(() => import("@/pages/workspace/enquiries"));
 const WorkspaceAccounts = lazy(() => import("@/pages/workspace/accounts"));
 const WorkspaceTutorProfiles = lazy(() => import("@/pages/workspace/tutor-profiles"));
 const WorkspaceResourceEditor = lazy(() => import("@/pages/workspace/resource-editor"));
+const WorkspaceServiceEditor = lazy(() => import("@/pages/workspace/service-editor"));
 const WorkspaceProfile = lazy(() => import("@/pages/workspace/profile"));
 
 function RouteLoading({ message }: { message: string }) {
@@ -46,6 +47,8 @@ function WorkspaceRoutes() {
                 <Route path={routePaths.workspace.accounts} component={WorkspaceAccounts} />
                 <Route path={routePaths.workspace.tutors} component={WorkspaceTutorProfiles} />
                 <Route path={routePaths.workspace.profile} component={WorkspaceProfile} />
+                <Route path={routePaths.workspace.serviceNew} component={WorkspaceServiceEditor} />
+                <Route path={routePaths.workspace.service} component={WorkspaceServiceEditor} />
                 <Route path={routePaths.workspace.resourceNew} component={WorkspaceResourceEditor} />
                 <Route path={routePaths.workspace.resource} component={WorkspaceResourceEditor} />
                 <Route path={routePaths.workspace.legacyResourceNew} component={LegacyWorkspaceResourceRedirect} />
