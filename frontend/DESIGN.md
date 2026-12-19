@@ -346,46 +346,44 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   flash up first. "Loading tutors..." is for screen
   readers only.
 
-### Class card (calendar leaf)
-A dated Class, distinct from a tutor's note but on the same paper, so the
-two sit side by side without clashing.
+### Service card (calendar leaf)
+A Service, distinct from a tutor's note but on the same paper, so the two sit
+side by side without clashing. The same card on What's on and on her profile.
 - **Shape:** a straight white `.note-card` (`--tint: white`, no `--rest`)
   with a 10% indigo edge. It is unruled, so it reads as a date, not a person.
   Landscape, like the tutor card, and a little taller.
-- **Top:** a block of the tutor's tint at full strength holding the date,
-  large and bold, with the UK time beside it on one line: "Tue 12" under a
-  month heading, "Tue 12 Jan" elsewhere. A Class of more than one meeting
-  reads "From Mon 29" with "4 lessons, 18:00–19:30".
+- **Top:** a block of the tutor's tint at full strength. A dated Service
+  holds its date, large and bold, with the UK time beside it on one line:
+  "Tue 12" under a month heading, "Tue 12 Jan" elsewhere. A run reads "From
+  Mon 29" with its schedule ("Tuesdays 18:00–19:30") beside it. An undated
+  Service on her profile holds her Availability instead, bold at 20px since
+  it can run long, or "Times to suit you" at date size when she has none.
 - **Places pill:** on the leaf's top edge at the right, half on and half off,
   like a tutor card's intake pill, in the Intake pill styles: "Places
   available" (green dot), "Few places left" (amber) or "Full" (Full Pale).
-- **Body:** on white, the title with an arrow; the way-to-learn label, who runs it
-  (left out on her own profile) and the level; two lines of description;
-  then the length (with "each" for several meetings) and price, or "Free",
-  over a 20% rule.
-- **Under way:** a Class that has started but not ended still links, with a
-  grey-dot "Under way" pill; its page has no "Book a place".
-- **Past:** under Past classes, the same card, not a link, without the
-  arrow, with a grey-dot "Took place" pill.
+- **Body:** on white, the title (or the way to learn's name when it has
+  none) with an arrow; the way-to-learn label, who runs it (left out on her
+  own profile) and the level; her short description in full, never cut off;
+  then the length ("4 × 90 min" for several meetings) and price, "Free", or
+  "Ask about price", over a 20% rule.
+- **Link:** it opens the enquiry page for that Service. It isn't a link and
+  has no arrow when it can't be booked, and its pill says why, first match
+  wins: grey-dot "Took place" once it has ended, grey-dot "Under way" once it
+  has started, then "Full" when it or its tutor is full.
+- **Past:** under Past, the same "Took place" card.
 - **Grid:** one, two, then three columns, 28px apart across and 44px down,
   under month headings on What's on.
 
 ### Way-to-learn label
 A way to learn's name in its card's or page's text, never a badge or a coloured tag:
-"Workshop with Sophie · GCSE" on a Class card. On a Class page it links to the
-way to learn's section on Ways to learn (`/ways-to-learn#<slug>`).
+"Workshop with Sophie · GCSE" on a Service card.
 
-### Ways to learn with her name
-On a tutor's profile, a compact list under her intro rather than a section of
-cards, since Ways to learn already explains each one. A bold 22px heading
-with a "What each one is like" link level with it, then one row per way to
-learn she offers, those arranged by Enquiry first, between Hairline rules.
-Each row has its plural name, bold and underlined, linking to its Ways to learn
-section; then, for one arranged by Enquiry, her length and price ("1 hr ·
-£45 a lesson") with "Ask about this" at the right, or "Full for now" if she
-is full; for a dated one, "2 coming up" linking to Coming up with her name,
-or "Nothing scheduled just now" in Quiet Ink. Her note follows in Quiet Ink
-only if she wrote one: no fallback text.
+### Services on her profile
+"Learning with her name", straight under her intro: each of her current
+Services as its own Service card, without her name, grouped by way to learn
+in the site's order, undated first, then dated by start. Her 6 most recently
+ended follow under Past. While Services are hidden from visitors, the
+heading stays with her teaching points (Paper notes, below).
 
 ### Paper notes
 White note cards on a tutor's tint section, for her teaching points under
