@@ -82,7 +82,6 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
   }
 
   const {
-    rate,
     name: legacyName,
     firstName: requestedFirstName,
     lastName: requestedLastName,
@@ -104,12 +103,10 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     profileSummary: body.data.profileSummary ?? editableTutor.profileSummary,
     university: body.data.university ?? editableTutor.university,
     qualification: body.data.qualification ?? editableTutor.qualification,
-    bio: body.data.bio ?? editableTutor.bio,
     experience: (body.data.experience ?? editableTutor.experience).trim(),
     education: (body.data.education ?? editableTutor.education).trim(),
     teachingIntro: body.data.teachingIntro ?? editableTutor.teachingIntro,
     teachingPoints: body.data.teachingPoints ?? editableTutor.teachingPoints,
-    rate: rate == null ? Number(editableTutor.rate) : rate,
     availability: (body.data.availability ?? editableTutor.availability).trim(),
     intake: body.data.intake ?? editableTutor.intake,
     tint: body.data.tint ?? normalizeTutorTint(editableTutor.tint),
@@ -130,22 +127,19 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     lastName: nextLastName,
     initials: publishableProfile.initials,
     subject: publishableProfile.subject,
-    support: body.data.support ?? editableTutor.support,
     profileSummary: publishableProfile.profileSummary,
     university: publishableProfile.university,
     qualification: publishableProfile.qualification,
-    bio: publishableProfile.bio,
     experience: publishableProfile.experience,
     education: publishableProfile.education,
     teachingIntro: truncateAtWordBoundary(publishableProfile.teachingIntro, 200),
     teachingPoints: publishableProfile.teachingPoints,
-    rate: publishableProfile.rate,
     availability: publishableProfile.availability,
     intake: publishableProfile.intake,
     tint: publishableProfile.tint,
   };
 
-  const profileValues = { ...nextProfile, rate: String(nextProfile.rate) };
+  const profileValues = nextProfile;
   let tutor: Tutor;
   try {
     if (nextProfileStatus === "draft") {

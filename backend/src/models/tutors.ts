@@ -1,7 +1,6 @@
 import {
   integer,
   jsonb,
-  numeric,
   pgEnum,
   pgTable,
   serial,
@@ -40,11 +39,9 @@ export const tutorsTable = pgTable("tutors", {
   lastName: text("last_name").notNull().default(""),
   initials: text("initials").notNull(),
   subject: text("subject").notNull(),
-  support: text("support").notNull().default(""),
   profileSummary: text("profile_summary").notNull().default(""),
   university: text("university").notNull(),
   qualification: text("qualification").notNull(),
-  bio: text("bio").notNull(),
   experience: text("experience").notNull().default(""),
   education: text("education").notNull().default(""),
   teachingIntro: text("teaching_intro").notNull().default(""),
@@ -52,7 +49,6 @@ export const tutorsTable = pgTable("tutors", {
     .$type<TeachingPoint[]>()
     .notNull()
     .default([]),
-  rate: numeric("rate", { precision: 8, scale: 2 }).notNull(),
   availability: text("availability").notNull().default(""),
   intake: tutorIntake("intake").notNull().default("accepting"),
   tint: text("tint").notNull(),

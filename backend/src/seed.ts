@@ -17,7 +17,6 @@ const tutorSeeds = [
     subject: "English Literature & essay writing",
     university: "University of Cambridge",
     qualification: "First-class BA (Hons), English",
-    bio: "A Cambridge-educated English tutor who helps students turn half-formed thoughts into arguments they can stand behind.",
     experience: [
       "Sep 2021 – Present | Private English tutor",
       "GCSE and A-level English Literature and Language, with a focus on essay writing.",
@@ -54,7 +53,6 @@ const tutorSeeds = [
         body: "Feedback is specific and usable: one sentence, one choice, one small next step at a time.",
       },
     ],
-    rate: "45",
     availability: "Weekday evenings after 4pm and Saturday mornings",
     intake: "accepting" as const,
     tint: "#D98F7F",
@@ -69,7 +67,6 @@ const tutorSeeds = [
     subject: "Mathematics & Chemistry",
     university: "University of Oxford",
     qualification: "MChem, Chemistry",
-    bio: "An Oxford-educated tutor who makes difficult problems feel structured, patient and possible.",
     experience: [
       "Sep 2020 – Present | Private maths and chemistry tutor",
       "GCSE and A-level students, including exam preparation and Oxbridge interview practice.",
@@ -97,7 +94,6 @@ const tutorSeeds = [
         body: "Each example has a job: strengthen a foundation, expose a gap, or prepare you for the next challenge.",
       },
     ],
-    rate: "50",
     availability: "Tuesday to Thursday, 5pm to 8pm",
     intake: "limited" as const,
     tint: "#D8B267",
@@ -112,7 +108,6 @@ const tutorSeeds = [
     subject: "Biology & Psychology",
     university: "University of Edinburgh",
     qualification: "BSc (Hons), Neuroscience",
-    bio: "An Edinburgh-educated tutor who helps students connect the detail of science with the bigger picture.",
     profileSummary:
       "Amina helps GCSE and A-level students connect complex biology and psychology ideas through clear explanations and memorable examples.",
     teachingIntro:
@@ -131,7 +126,6 @@ const tutorSeeds = [
         body: "Revision becomes more memorable when examples, processes and vocabulary are connected rather than learned in isolation.",
       },
     ],
-    rate: "48",
     availability: "Weekends, plus Monday and Wednesday after school",
     intake: "accepting" as const,
     tint: "#B5A1CC",
@@ -146,7 +140,6 @@ const tutorSeeds = [
     subject: "History & Politics",
     university: "London School of Economics",
     qualification: "BA (Hons), History",
-    bio: "An LSE-educated tutor who helps students build confident arguments from careful reading and lively discussion.",
     profileSummary:
       "Clara helps GCSE and A-level students turn detailed reading into confident arguments, with structure that makes complex ideas feel manageable.",
     teachingIntro:
@@ -165,7 +158,6 @@ const tutorSeeds = [
         body: "Talking through an idea often reveals the argument hiding inside it. Clara uses discussion to help you find your clearest phrasing.",
       },
     ],
-    rate: "52",
     availability: "Weekday afternoons from 3:30pm, and some Sunday mornings",
     intake: "limited" as const,
     tint: "#83B7B0",
@@ -180,7 +172,6 @@ const tutorSeeds = [
     subject: "Physics & Mathematics",
     university: "University of Bristol",
     qualification: "BSc (Hons), Physics",
-    bio: "A physics tutor who helps students make sense of challenging ideas through clear explanations and patient problem-solving.",
     profileSummary:
       "Nora helps GCSE and A-level students make difficult physics and mathematics ideas feel clear, connected and manageable.",
     teachingIntro:
@@ -199,7 +190,6 @@ const tutorSeeds = [
         body: "Practice focuses on the next useful challenge, helping students recognise their progress as well as their gaps.",
       },
     ],
-    rate: "50",
     intake: "full" as const,
     profileStatus: "published" as const,
     tint: "#C7A6A0",

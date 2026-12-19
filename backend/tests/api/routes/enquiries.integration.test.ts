@@ -140,11 +140,9 @@ function tutorRow(
     subject: "History",
     university: "University of Bristol",
     qualification: "First-class BA (Hons), History",
-    bio: "A history tutor for this isolated enquiries run.",
     teachingPoints: [
       { title: "Clarity", body: "We make difficult sources easier to understand." },
     ],
-    rate: "40",
     availability: "Weekday evenings after 4pm",
     intake: "accepting",
     tint: `#${runId.slice(index, index + 6)}`,

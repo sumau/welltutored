@@ -38,12 +38,10 @@ export function isPublishableProfile(profile: {
   profileSummary: string;
   university: string;
   qualification: string;
-  bio: string;
   experience: string;
   education: string;
   teachingIntro: string;
   teachingPoints: Array<{ title: string; body: string }>;
-  rate: number;
   availability: string;
   intake: string;
   tint: string;
@@ -57,14 +55,12 @@ export function isPublishableProfile(profile: {
     profile.profileSummary.trim().length <= 200 &&
     profile.university.trim().length >= 2 &&
     profile.qualification.trim().length >= 2 &&
-    profile.bio.trim().length >= 20 &&
     profile.teachingIntro.trim().length >= 20 &&
     profile.teachingIntro.trim().length <= 200 &&
     profile.teachingPoints.length <= MAX_TEACHING_POINTS &&
     profile.teachingPoints.every(
       (point) => isBlankTeachingPoint(point) || isCompleteTeachingPoint(point),
     ) &&
-    profile.rate >= 0 &&
     profile.experience.trim().length <= 4000 &&
     profile.education.trim().length <= 4000 &&
     profile.availability.trim().length <= 120 &&

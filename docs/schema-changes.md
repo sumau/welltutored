@@ -99,6 +99,27 @@ Record each new kind of prompt here, with what you answered
 A new table, with new enums, prompts nothing: adding `services` (issue #182)
 went straight to `Changes applied`.
 
+Dropping columns prompts once, after listing a data-loss line for each dropped
+column that still holds rows. Dropping `support`, `bio` and `rate` from `tutors`
+and `tutor_profile_drafts` (issue #182) showed:
+
+```
+ Warning  Found data-loss statements:
+· You're about to delete support column in tutors table with 5 items
+· You're about to delete bio column in tutors table with 5 items
+· You're about to delete rate column in tutors table with 5 items
+THIS ACTION WILL CAUSE DATA LOSS AND CANNOT BE REVERTED
+Do you still want to push changes?
+❯ No, abort
+  Yes, I want to remove 3 columns,
+```
+
+The default is `No, abort`. Move down to `Yes` only when every listed column is
+one the change removes. The count covers only columns that hold rows: an empty
+`tutor_profile_drafts` adds no lines, but its columns are still dropped. Add
+`--verbose` to the push command to see the statements first. This change
+printed six `ALTER TABLE ... DROP COLUMN` statements and nothing else.
+
 Against an empty database there is nothing to drop, so a *truncate* prompt there
 means the connection string isn't pointing where you think it is. When you are
 unsure what a push will do to existing rows, run it on a copy first. See

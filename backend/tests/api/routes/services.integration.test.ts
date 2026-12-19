@@ -118,9 +118,7 @@ before(async () => {
     subject: "Maths",
     university: "University of Leeds",
     qualification: "MMath",
-    bio: "A maths tutor for this isolated services run.",
     teachingPoints: [{ title: "Clarity", body: "We make every step of the method visible." }],
-    rate: "40",
     availability: "Weekday evenings",
   };
   const rows = await db

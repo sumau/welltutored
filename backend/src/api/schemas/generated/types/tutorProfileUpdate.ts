@@ -17,12 +17,10 @@ export interface TutorProfileUpdate {
   /** @maxLength 4 */
   initials?: string;
   subject?: string;
-  support?: string;
   /** @maxLength 200 */
   profileSummary?: string;
   university?: string;
   qualification?: string;
-  bio?: string;
   /** @maxLength 4000 */
   experience?: string;
   /** @maxLength 4000 */
@@ -31,8 +29,6 @@ export interface TutorProfileUpdate {
   teachingIntro?: string;
   /** @maxItems 3 */
   teachingPoints?: WorkspaceTeachingPoint[];
-  /** @minimum 0 */
-  rate?: number;
   /** @maxLength 120 */
   availability?: string;
   intake?: TutorProfileUpdateIntake;

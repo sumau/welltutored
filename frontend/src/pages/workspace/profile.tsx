@@ -57,16 +57,13 @@ const profileSchema = z.object({
   lastName: z.string().min(1, "Last name is required"),
   initials: z.string().min(1, "Initials are required").max(4, "Too long"),
   subject: z.string().min(2, "Subject expertise is required"),
-  support: z.string(),
   profileSummary: z.string().max(200, "Profile summary must be 200 characters or fewer"),
   university: z.string().min(2, "University is required"),
   qualification: z.string().min(2, "Qualification is required"),
-  bio: z.string().min(20, "Bio should be at least 20 characters"),
   experience: z.string().max(4000, "Experience must be 4,000 characters or fewer"),
   education: z.string().max(4000, "Education must be 4,000 characters or fewer"),
   teachingIntro: z.string().min(20, "Teaching introduction should be at least 20 characters").max(200, "Teaching approach must be 200 characters or fewer"),
   teachingPoints: z.array(teachingPointSchema).max(3),
-  rate: z.coerce.number<number>().min(0, "Rate must be positive"),
   availability: z.string().max(120, "Availability must be 120 characters or fewer"),
   intake: z.enum([
     TutorProfileUpdateIntake.accepting,
@@ -98,11 +95,9 @@ function profileFormValues(tutor: WorkspaceTutor): ProfileFormValues {
     lastName: tutor.lastName,
     initials: tutor.initials,
     subject: tutor.subject,
-    support: tutor.support,
     profileSummary: tutor.profileSummary,
     university: tutor.university,
     qualification: tutor.qualification,
-    bio: tutor.bio,
     experience: tutor.experience,
     education: tutor.education,
     teachingIntro: tutor.teachingIntro,
@@ -110,7 +105,6 @@ function profileFormValues(tutor: WorkspaceTutor): ProfileFormValues {
       ...tutor.teachingPoints,
       ...Array.from({ length: 3 }, () => ({ title: "", body: "" })),
     ].slice(0, 3),
-    rate: tutor.rate,
     availability: tutor.availability,
     intake: tutor.intake as TutorProfileUpdateIntake,
     tint: normalizeTutorAccent(tutor.tint),
@@ -135,11 +129,9 @@ export default function WorkspaceProfile() {
       lastName: "",
       initials: "",
       subject: "",
-      support: "",
       profileSummary: "",
       university: "",
       qualification: "",
-      bio: "",
       experience: "",
       education: "",
         teachingIntro: "",
@@ -148,7 +140,6 @@ export default function WorkspaceProfile() {
           { title: "", body: "" },
           { title: "", body: "" },
         ],
-      rate: 0,
       availability: "",
       intake: TutorProfileUpdateIntake.accepting,
       tint: "#8EA8CE",
@@ -192,7 +183,6 @@ export default function WorkspaceProfile() {
       {
         data: {
           ...data,
-          rate: Number(data.rate) || 0,
           status: statusOverride,
         },
       },
@@ -271,9 +261,7 @@ export default function WorkspaceProfile() {
         subject: "a subject",
         university: "a university",
         qualification: "a qualification",
-        bio: "a biography of at least 20 characters",
         teachingIntro: "a teaching approach of at least 20 characters",
-        rate: "a valid hourly rate",
       };
       const missingFields = Array.from(
         new Set(
@@ -586,19 +574,6 @@ export default function WorkspaceProfile() {
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="rate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Hourly Rate (£)</FormLabel>
-                        <FormControl>
-                          <Input type="number" {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
                 </div>
               </div>
 
@@ -643,21 +618,6 @@ export default function WorkspaceProfile() {
                   <FormDescription className="text-xs">The subjects and levels you teach.</FormDescription>
                     <FormControl>
                       <Input {...field} placeholder="e.g. A-level Mathematics & Physics" className="rounded-none border-border bg-transparent shadow-none h-10" />
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="support"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Support</FormLabel>
-                    <FormDescription className="text-xs">A short description of the support you offer.</FormDescription>
-                    <FormControl>
-                      <Input {...field} placeholder="e.g. Exam confidence & revision" className="rounded-none border-border bg-transparent shadow-none h-10" />
                     </FormControl>
                     <FormMessage className="text-xs" />
                   </FormItem>
@@ -746,7 +706,7 @@ export default function WorkspaceProfile() {
                     <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Availability</FormLabel>
                     <span className="text-xs text-muted-foreground">{field.value.length}/120</span>
                   </div>
-                  <FormDescription className="text-xs">When you teach, shown under your session rate. Leave blank to hide it.</FormDescription>
+                  <FormDescription className="text-xs">When you teach, shown on your Services that don't run on set dates. Leave blank to hide it.</FormDescription>
                   <FormControl>
                     <Input {...field} maxLength={120} placeholder="e.g. Weekday evenings after 4pm and Saturday mornings" className="rounded-none border-border bg-transparent shadow-none h-10" />
                   </FormControl>
@@ -829,21 +789,6 @@ export default function WorkspaceProfile() {
                   ))}
                 </div>
               </div>
-
-              <FormField
-                control={form.control}
-                name="bio"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Biography</FormLabel>
-                    <FormDescription className="text-xs">A short introduction in your own words. If you'd like to list your working history or education, there are optional Experience and Education fields below.</FormDescription>
-                    <FormControl>
-                      <Textarea {...field} className="min-h-[150px] rounded-none border-border bg-transparent shadow-none resize-y" />
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
 
               {cvFields.map(({ name, label, description, placeholder }) => (
                 <FormField
