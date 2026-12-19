@@ -17,11 +17,14 @@ export type ProtoTutor = {
   tint: string;
   intake: Intake;
   summary: string;
+  // From the seed, for when a local database has hers blank.
+  availability?: string;
 };
 
 export const tutors: ProtoTutor[] = [
   {
     slug: "maya-shah",
+    availability: "Weekday evenings after 4pm and Saturday mornings",
     name: "Maya Shah",
     subject: "English Literature & essay writing",
     tint: "#D98F7F",
@@ -30,6 +33,7 @@ export const tutors: ProtoTutor[] = [
   },
   {
     slug: "sophie-williams",
+    availability: "Tuesday to Thursday, 5pm to 8pm",
     name: "Sophie Williams",
     subject: "Mathematics & Chemistry",
     tint: "#D8B267",
@@ -38,6 +42,7 @@ export const tutors: ProtoTutor[] = [
   },
   {
     slug: "amina-patel",
+    availability: "Weekends, plus Monday and Wednesday after school",
     name: "Amina Patel",
     subject: "Biology & Psychology",
     tint: "#B5A1CC",
@@ -46,6 +51,7 @@ export const tutors: ProtoTutor[] = [
   },
   {
     slug: "clara-montgomery-abernethy",
+    availability: "Weekday afternoons from 3:30pm, and some Sunday mornings",
     name: "Clara Montgomery-Abernethy",
     subject: "History & Politics",
     tint: "#83B7B0",

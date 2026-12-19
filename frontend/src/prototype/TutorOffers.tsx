@@ -5,7 +5,7 @@ import { useGetTutor, getGetTutorQueryKey } from "@/client";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { EmptyPage } from "@/pages/not-found";
-import { TutorAvailability, TutorBackground, TutorEnquiry, TutorResources } from "@/pages/TutorProfile";
+import { TutorBackground, TutorEnquiry, TutorResources } from "@/pages/TutorProfile";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import { publicTutorQueryOptions, publicTutorRequestOptions } from "@/lib/public-tutor-query";
 import { ServiceCard } from "./ServiceCard";
@@ -17,7 +17,7 @@ import { currentServicesFor, pastServices, services, tutorBySlug, viewService } 
 // its own card (the same card as What's on, without her name), grouped by Way
 // to learn, undated first, then dated by start, then Past: her 6 most recently
 // ended Services as grey "Took place" cards. It replaces today's teaching
-// points section of that name, and the Session rate row is gone from About.
+// points section of that name. About is only her Experience and Education.
 // The Services come from the fixture.
 
 export default function TutorOffers() {
@@ -84,7 +84,7 @@ export default function TutorOffers() {
         <ul role="list" className={cardGrid}>
           {current.map((service) => (
             <li key={service.id} className="flex">
-              <ServiceCard item={viewService(service)} showTutor={false} className="w-full" />
+              <ServiceCard item={viewService(service)} showTutor={false} availability={tutor.availability || tutorBySlug(slug)?.availability} className="w-full" />
             </li>
           ))}
         </ul>
@@ -109,35 +109,12 @@ export default function TutorOffers() {
         </section>
       )}
 
-      {/* About, as today but without the Session rate row */}
-      <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto mb-[64px]" id="about">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-[40px] md:gap-[86px]">
-          <div>
-            <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] mb-[18px]">About {name}</h2>
-            <div className="text-muted-foreground text-[17px] leading-[1.7] max-w-[34em] space-y-4 whitespace-pre-wrap">{tutor.bio}</div>
-          </div>
-          <div>
-            <div className="border-t border-border mt-2 md:mt-[6px]">
-              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                <b className="font-semibold text-foreground">University</b>
-                <span className="text-muted-foreground">{tutor.university}</span>
-              </div>
-              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                <b className="font-semibold text-foreground">Qualification</b>
-                <span className="text-muted-foreground">{tutor.qualification}</span>
-              </div>
-              {tutor.support && (
-                <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                  <b className="font-semibold text-foreground">Support</b>
-                  <span className="text-muted-foreground">{tutor.support}</span>
-                </div>
-              )}
-              <TutorAvailability tutor={tutor} />
-            </div>
-          </div>
-        </div>
+      {/* About: only her Experience and Education. Bio and Support are gone,
+          University and Qualification stay on her Home card, and Availability
+          sits on her undated cards. */}
+      <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto" aria-labelledby="about">
+        <h2 id="about" className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] m-0 mb-[24px]">About {name}</h2>
       </section>
-
       <TutorBackground tutor={tutor} />
       <TutorResources tutor={tutor} />
       <TutorEnquiry tutor={tutor} />

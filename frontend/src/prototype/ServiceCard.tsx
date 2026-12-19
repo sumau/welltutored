@@ -7,7 +7,8 @@ import { enquireHref, formatLength, formatPrice, hasEnded, isUnderWay, placesLab
 
 // PROTOTYPE (#182): a Service as a calendar leaf, carried over from the #176
 // Class card. Straight white paper, a block of the Tutor's tint at full
-// strength holding the date and time ("Times to suit you" when undated), the
+// strength holding the date and time ("Times to suit you" when undated, over
+// her Availability when the page has it), the
 // places pill on its top edge; then the title (or the Way to learn's name),
 // the Way to learn and who runs it, her note, and the length and price. Used
 // on What's on and, for every Service, on the Tutor's profile.
@@ -20,6 +21,7 @@ export function ServiceCard({
   showTutor = true,
   underMonth = false,
   preview = false,
+  availability,
   className = "",
 }: {
   item: ServiceView;
@@ -28,6 +30,9 @@ export function ServiceCard({
   underMonth?: boolean;
   // In the Workspace editor or beside the form: not a link.
   preview?: boolean;
+  // Her Availability, in her words, under "Times to suit you" on an undated
+  // card. Only the profile passes it.
+  availability?: string;
   className?: string;
 }) {
   const { tutor } = item;
@@ -73,7 +78,10 @@ export function ServiceCard({
             </span>
           </>
         ) : (
-          <span className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold">Times to suit you</span>
+          <>
+            <span className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold">Times to suit you</span>
+            {availability && <span className="basis-full text-[15px] font-semibold leading-[1.35]">{availability}</span>}
+          </>
         )}
       </div>
 
