@@ -19,6 +19,8 @@ export type ProtoTutor = {
   summary: string;
   // From the seed, for when a local database has hers blank.
   availability?: string;
+  // Shows her profile without "How <name> teaches", as if she left it blank.
+  noTeachingPoints?: boolean;
 };
 
 export const tutors: ProtoTutor[] = [
@@ -51,6 +53,7 @@ export const tutors: ProtoTutor[] = [
   },
   {
     slug: "clara-montgomery-abernethy",
+    noTeachingPoints: true,
     availability: "Weekday afternoons from 3:30pm, and some Sunday mornings",
     name: "Clara Montgomery-Abernethy",
     subject: "History & Politics",

@@ -5,6 +5,7 @@ import { useGetTutor, getGetTutorQueryKey } from "@/client";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { EmptyPage } from "@/pages/not-found";
+import { CARD_REST } from "@/components/TutorCard";
 import { TutorBackground, TutorEnquiry, TutorResources } from "@/pages/TutorProfile";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import { publicTutorQueryOptions, publicTutorRequestOptions } from "@/lib/public-tutor-query";
@@ -18,7 +19,9 @@ import { currentServicesFor, pastServices, services, tutorBySlug, viewService } 
 // to learn, undated first, then dated by start, then Past: her 6 most recently
 // ended Services as grey "Took place" cards. It replaces today's teaching
 // points section of that name. About is only her Experience and Education.
-// The Services come from the fixture.
+// Under About, "How <name> teaches" brings the teaching points back, now
+// optional: it shows only the points she has filled in, and not at all if
+// none. The Services come from the fixture.
 
 export default function TutorOffers() {
   const { slug } = useParams<{ slug: string }>();
@@ -36,6 +39,11 @@ export default function TutorOffers() {
   // The fixture is keyed by the URL's slug: a local tutor may have been renamed.
   const current = currentServicesFor(slug);
   const past = pastServices(services.filter((s) => s.tutorSlug === slug));
+  // Optional now: only the points she has filled in. The fixture can blank
+  // them to show a profile without the section.
+  const teachingPoints = tutorBySlug(slug)?.noTeachingPoints
+    ? []
+    : tutor.teachingPoints.filter((p) => p.title.trim() && p.body.trim());
   const cardGrid = "list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]";
 
   return (
@@ -116,6 +124,30 @@ export default function TutorOffers() {
         <h2 id="about" className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] m-0 mb-[24px]">About {name}</h2>
       </section>
       <TutorBackground tutor={tutor} />
+
+      {/* Optional: today's "Learning with <name>" teaching points, renamed and
+          moved under About. Hidden when she has none. */}
+      {teachingPoints.length > 0 && (
+        <section className="px-6 md:px-[30px] py-[60px] md:py-[88px]" style={{ backgroundColor: tutor.tint }} aria-labelledby="teaching">
+          <div className="max-w-[1150px] mx-auto">
+            <h2 id="teaching" className="font-serif font-bold tracking-[-0.03em] text-[clamp(32px,3.8vw,48px)] leading-[1.05] m-0 mb-[36px]">
+              How {name} teaches
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
+              {teachingPoints.map((point, index) => (
+                <article
+                  key={`${point.title}-${index}`}
+                  className="note-card px-[22px] pt-[20px] pb-[18px]"
+                  style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
+                >
+                  <h3 className="note-card-head font-serif font-bold text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">{point.title}</h3>
+                  <p className="note-card-body text-[16px] m-0">{point.body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
       <TutorResources tutor={tutor} />
       <TutorEnquiry tutor={tutor} />
     </main>
