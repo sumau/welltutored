@@ -411,7 +411,7 @@ an enquiry works"), one line saying she replies herself, and a "Make an
 enquiry" pill to `/enquire` with her chosen, like the hero's button and the
 header's. From `md` the pill sits level with the heading, as on Home; on a
 phone it follows the line, so the line isn't stranded under the button. The
-Safeguarding note closes the section, as under Home's steps. A full tutor's
+Safeguarding note closes the section. A full tutor's
 ending says she is full for now, links to the other tutors, and has no note.
 
 ### Enquiry steps
@@ -422,8 +422,8 @@ with a quiet "Step 1" label, a 20px title and muted text. Beside the form on
 title bold and the text muted on the same line.
 
 ### Safeguarding note
-One fixed paragraph wherever an enquiry is described or sent: under Home's
-steps, at the end of a tutor's profile, and under the form. A Hairline rule
+One fixed paragraph where an enquiry is about to be made: at the end of a
+tutor's profile and under the form. Home leaves it out. A Hairline rule
 above, an indigo shield icon, 15px muted text short enough to fit one line on
 a laptop, ending in a bold underlined "Read how we keep students safe" that
 opens the Safeguarding dialog and turns Indigo Lift on hover.

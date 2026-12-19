@@ -22,15 +22,6 @@ export default function WaysToLearn() {
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px]">
         <div className="max-w-[1150px] mx-auto">
           <h1 className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 max-w-[14ch]">Ways to learn</h1>
-          <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[40rem] text-foreground/80 [text-wrap:pretty]">
-            <strong className="font-semibold text-foreground">
-              Every tutor teaches one-to-one. Many also teach pairs, small groups and live mocks.
-            </strong>{" "}
-            Here's what each is like, and who offers it.{" "}
-            <Link href="/whats-on" className="font-semibold text-foreground underline underline-offset-4">
-              See what's on
-            </Link>
-          </p>
           <nav aria-label="Ways to learn" className="mt-[28px] flex flex-wrap gap-[8px]">
             {ways.map((info) => (
               <a

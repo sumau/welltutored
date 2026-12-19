@@ -65,10 +65,7 @@ export default function WhatsOn() {
             <strong className="font-semibold text-foreground">
               Workshops, live mocks, topic blocks and courses on set dates, each run by one of our tutors.
             </strong>{" "}
-            Ask for a place with a short form, and the tutor confirms it herself.{" "}
-            <Link href="/ways-to-learn" className="font-semibold text-foreground underline underline-offset-4">
-              What each way to learn is like
-            </Link>
+            Ask for a place, and she confirms it herself.
           </p>
         </div>
       </section>
@@ -79,7 +76,7 @@ export default function WhatsOn() {
             <div className="border-t-2 border-foreground pt-[18px] max-w-[40rem]" data-testid="whats-on-empty">
               <b className="block text-[20px] font-semibold mb-[6px]">Nothing on the calendar just now.</b>
               <p className="m-0 text-muted-foreground text-[16px] leading-[1.55]">
-                New dates go up every few weeks. In the meantime, every tutor teaches one-to-one.
+                New dates go up every few weeks. In the meantime, you can enquire with a tutor directly.
               </p>
             </div>
           ) : (
@@ -119,7 +116,7 @@ export default function WhatsOn() {
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px] gap-y-[18px]">
           <h2 className="text-[clamp(32px,4vw,48px)] leading-[1.05] tracking-[-0.03em] font-bold m-0">Rather learn one-to-one?</h2>
           <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6]">
-            Every tutor also teaches one-to-one, and some teach pairs. Tell her what would help, and she'll reply herself.
+            Many of our tutors also teach one-to-one or in pairs. Tell a tutor what would help, and she'll reply herself.
           </p>
           <Link
             href="/"
