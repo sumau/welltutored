@@ -40,7 +40,7 @@ export function PublicRoutes() {
             <Route path={routePaths.public.enquiry} component={Enquiry} />
             <Route path="/prototype/whats-on" component={ProtoWhatsOn} />
             <Route path="/prototype/tutors/:slug" component={ProtoTutorOffers} />
-            <Route path="/prototype/workspace/offer" component={ProtoOfferEditor} />
+            <Route path="/prototype/workspace/services" component={ProtoOfferEditor} />
             <Route path="/prototype/ways-to-learn" component={ProtoWaysToLearn} />
             <Route component={NotFound} />
           </Switch>
