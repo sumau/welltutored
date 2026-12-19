@@ -3,7 +3,7 @@ import { useListTutors } from "@/client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { enquiryMessage, serviceById, titleOf, viewService } from "@/prototype/fixture";
+import { enquiryMessage, serviceById, titleOf, tutorBySlug, viewService } from "@/prototype/fixture";
 import { ServiceSummary } from "@/prototype/ServiceSummary";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ErrorState } from "@/components/ErrorState";
@@ -100,7 +100,7 @@ export default function Enquiry() {
             </h1>
             {chosenTutor && service ? (
               <div className="flex flex-col gap-[18px] max-w-[420px] lg:mt-[14px]">
-                <ServiceSummary item={viewService(service)} />
+                <ServiceSummary item={viewService(service)} availability={chosenTutor.availability || tutorBySlug(service.tutorSlug)?.availability} />
                 <Link href={`/prototype/tutors/${service.tutorSlug}`} className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline w-fit">
                   More about {chosenTutor.firstName} <ArrowRight size={14} />
                 </Link>

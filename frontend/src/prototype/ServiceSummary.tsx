@@ -9,7 +9,9 @@ import { formatLength, formatPrice, placesLabels, titleOf, ways, type ServiceVie
 // it doesn't compete with the form's paper. Under it, her short description,
 // then her long one, if she wrote one, behind "What happens on the day",
 // closed to start with, so on a phone the form follows straight after.
-export function ServiceSummary({ item, className = "" }: { item: ServiceView; className?: string }) {
+// Undated, the leaf reads "Times to suit you", as on her cards, and her
+// Availability, when she has one, sits on its own line under who runs it.
+export function ServiceSummary({ item, availability, className = "" }: { item: ServiceView; availability?: string; className?: string }) {
   const { tutor } = item;
   const start = item.startsAt ? parseISO(item.startsAt) : null;
   const run = Boolean(item.endsAt);
@@ -25,7 +27,7 @@ export function ServiceSummary({ item, className = "" }: { item: ServiceView; cl
   return (
     <section className={`flex flex-col gap-[14px] ${className}`} aria-label="What you're booking" data-testid="service-summary">
       <div className="flex items-stretch gap-[16px]">
-        {/* The leaf: weekday, a big day number, month; or "Any time". */}
+        {/* The leaf: weekday, a big day number, month; or "Times to suit you". */}
         <div
           className="shrink-0 w-[84px] rounded-[6px] flex flex-col items-center justify-center text-center px-[8px] py-[10px] text-foreground"
           style={{ backgroundColor: tutor.tint }}
@@ -37,7 +39,7 @@ export function ServiceSummary({ item, className = "" }: { item: ServiceView; cl
               <span className="text-[13px] font-semibold uppercase tracking-[0.06em]">{format(start, "MMM")}</span>
             </time>
           ) : (
-            <span className="text-[15px] font-bold leading-[1.15]">Any time</span>
+            <span className="text-[15px] font-bold leading-[1.15]">Times to suit you</span>
           )}
         </div>
 
@@ -46,6 +48,7 @@ export function ServiceSummary({ item, className = "" }: { item: ServiceView; cl
             {titleOf(item)}
           </h2>
           <p className="m-0 text-[15px] font-semibold text-foreground">{who}</p>
+          {!start && availability && <p className="m-0 text-[15px] text-foreground/75">{availability}</p>}
           <p className="m-0 text-[15px] text-foreground/75 tabular-nums">
             {[start ? (run ? item.schedule || `until ${format(parseISO(item.endsAt!), "EEE d MMM")}` : time) : "", facts].filter(Boolean).join(" · ")}
           </p>
