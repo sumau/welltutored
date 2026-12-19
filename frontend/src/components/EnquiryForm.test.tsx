@@ -42,6 +42,7 @@ type RenderedForm = {
 type RenderFormOptions = {
   initialTutorSlug?: string;
   onDirtyChange?: (dirty: boolean) => void;
+  service?: import("./EnquiryForm").ServiceEnquiry;
 };
 
 function installDom() {
@@ -100,6 +101,7 @@ async function renderForm(options: RenderFormOptions = {}): Promise<RenderedForm
           tutors={[tutor]}
           initialTutorSlug={options.initialTutorSlug ?? tutor.slug}
           onDirtyChange={options.onDirtyChange}
+          service={options.service}
         />
       </QueryClientProvider>,
     );
@@ -659,6 +661,33 @@ test("the message starts as a note to the chosen tutor and follows the tutor unt
     });
     assert.equal(message.value, "Help with essays");
     assert.equal(reports.at(-1), true);
+  } finally {
+    await cleanupForm(rendered);
+  }
+});
+
+test("asking about a Service leaves out the tutor and subject fields and starts with its message", async () => {
+  const rendered = await renderForm({
+    service: { message: "Hi Alice,\nI'd like to find out more about pair lessons with you.", subjectLevel: "GCSE English", booking: false },
+  });
+  try {
+    const { container } = rendered;
+    assert.equal(container.querySelector("#enquiry-tutor"), null);
+    assert.equal(container.querySelector('[name="subjectLevel"]'), null);
+    const message = container.querySelector("textarea") as HTMLTextAreaElement;
+    assert.match(message.value, /pair lessons with you/);
+    assert.match(container.querySelector('[data-testid="button-submit-enquiry"]')!.textContent ?? "", /Send enquiry/);
+  } finally {
+    await cleanupForm(rendered);
+  }
+});
+
+test("booking a dated Service reads Book a place on the button", async () => {
+  const rendered = await renderForm({
+    service: { message: "Hi Alice,\nI'd like to book a place.", subjectLevel: "Workshops", booking: true },
+  });
+  try {
+    assert.match(rendered.container.querySelector('[data-testid="button-submit-enquiry"]')!.textContent ?? "", /Book a place/);
   } finally {
     await cleanupForm(rendered);
   }

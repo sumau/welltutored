@@ -1,4 +1,4 @@
-import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
+import { PUBLIC_RESOURCES_ENABLED, PUBLIC_SERVICES_ENABLED } from "@/lib/features";
 
 export const routePaths = {
   public: {
@@ -7,6 +7,8 @@ export const routePaths = {
     resources: "/resources",
     resourceDetail: "/resources/:slug",
     enquiry: "/enquire",
+    whatsOn: "/whats-on",
+    waysToLearn: "/ways-to-learn",
   },
   auth: {
     signIn: "/sign-in/*?",
@@ -29,6 +31,7 @@ export const routePaths = {
 } as const;
 
 const resourcePages: readonly string[] = ["Resources", "ResourceDetail"];
+const servicePages: readonly string[] = ["WhatsOn", "WaysToLearn"];
 
 export const publicRouteDefinitions = [
   { path: routePaths.public.home, page: "Home" },
@@ -36,8 +39,12 @@ export const publicRouteDefinitions = [
   { path: routePaths.public.resources, page: "Resources" },
   { path: routePaths.public.resourceDetail, page: "ResourceDetail" },
   { path: routePaths.public.enquiry, page: "Enquiry" },
+  { path: routePaths.public.whatsOn, page: "WhatsOn" },
+  { path: routePaths.public.waysToLearn, page: "WaysToLearn" },
 ].filter(
-  ({ page }) => PUBLIC_RESOURCES_ENABLED || !resourcePages.includes(page),
+  ({ page }) =>
+    (PUBLIC_RESOURCES_ENABLED || !resourcePages.includes(page)) &&
+    (PUBLIC_SERVICES_ENABLED || !servicePages.includes(page)),
 );
 
 export const authRouteDefinitions = [
@@ -129,6 +136,22 @@ export function routeMetadataForPath(pathname: string): RouteMetadata {
     return {
       title: `${humanizeSlug(pathname.replace("/resources/", ""))} | Well Tutored Resources`,
       description: "Read a tutor-written resource from Well Tutored.",
+    };
+  }
+
+  if (PUBLIC_SERVICES_ENABLED && pathname === routePaths.public.whatsOn) {
+    return {
+      title: "What's on | Well Tutored",
+      description:
+        "Workshops, live mocks, topic blocks and courses on set dates, each run by a Well Tutored tutor.",
+    };
+  }
+
+  if (PUBLIC_SERVICES_ENABLED && pathname === routePaths.public.waysToLearn) {
+    return {
+      title: "Ways to learn | Well Tutored",
+      description:
+        "One-to-one, pair and group lessons, workshops, mocks and courses: what each is like, and which tutors offer it.",
     };
   }
 

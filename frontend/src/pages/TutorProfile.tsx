@@ -1,13 +1,14 @@
 import { useParams } from "wouter";
 import * as React from "react";
-import { useGetTutor, getGetTutorQueryKey, type Tutor } from "@/client";
+import { useGetTutor, getGetTutorQueryKey, useListWaysToLearn, type Tutor, type TutorProfile as TutorProfileData, type WayToLearnInfo } from "@/client";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { CARD_REST } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
-import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
+import { PUBLIC_RESOURCES_ENABLED, PUBLIC_SERVICES_ENABLED } from "@/lib/features";
+import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";
 import { ResourceTypeLabel } from "@/components/ResourceType";
 import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
@@ -76,7 +77,7 @@ export function backgroundEntries(text: string) {
   });
 }
 
-export function TutorBackground({ tutor }: { tutor: Tutor }) {
+export function TutorBackground({ tutor, heading }: { tutor: Tutor; heading?: string }) {
   const rows = [
     { label: "Experience", text: tutor.experience, testId: "tutor-experience" },
     { label: "Education", text: tutor.education, testId: "tutor-education" },
@@ -85,6 +86,9 @@ export function TutorBackground({ tutor }: { tutor: Tutor }) {
 
   return (
     <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto mb-[80px]" id="background">
+      {heading && (
+        <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] m-0 mb-[24px]" data-testid="tutor-about-heading">{heading}</h2>
+      )}
       <div className="border-t border-border">
         {rows.map((row) => (
           <div key={row.label} className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-[12px] md:gap-[22px] py-[28px] border-b border-border">
@@ -167,6 +171,135 @@ export function TutorResources({ tutor }: { tutor: Tutor }) {
   );
 }
 
+// Today's About: her Bio beside University, Qualification, the illustrative
+// Session rate, Support and Availability. Shown only while public Services
+// are off; with them on, About is her Experience and Education alone.
+export function TutorAbout({ tutor }: { tutor: Tutor }) {
+  const firstName = tutor.name.split(' ')[0];
+  return (
+      <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto mb-[64px]" id="about">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[40px] md:gap-[86px]">
+          <div>
+            <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] mb-[18px]">About {firstName}</h2>
+            <div className="text-muted-foreground text-[17px] leading-[1.7] max-w-[34em] space-y-4 whitespace-pre-wrap" data-testid="tutor-bio">
+              {tutor.bio}
+            </div>
+          </div>
+
+          <div>
+            <div className="border-t border-border mt-2 md:mt-[6px]">
+              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
+                <b className="font-semibold text-foreground">University</b>
+                <span className="text-muted-foreground">{tutor.university}</span>
+              </div>
+              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
+                <b className="font-semibold text-foreground">Qualification</b>
+                <span className="text-muted-foreground">{tutor.qualification}</span>
+              </div>
+              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
+                <b className="font-semibold text-foreground">Session rate</b>
+                <span className="text-muted-foreground">Illustrative rate: £{tutor.rate} per 60-minute session</span>
+              </div>
+              {tutor.support && (
+                <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
+                  <b className="font-semibold text-foreground">Support</b>
+                  <span className="text-muted-foreground">{tutor.support}</span>
+                </div>
+              )}
+              <TutorAvailability tutor={tutor} />
+            </div>
+          </div>
+        </div>
+      </section>
+  );
+}
+
+// Her teaching points on her tint, as straight white notes. Only the points
+// she has filled in show, and none at all hides the section. While public
+// Services are off it's "Learning with <name>"; with them on, "How <name>
+// teaches", below About.
+export function TutorTeachingPoints({ tutor, heading }: { tutor: Tutor; heading: string }) {
+  const points = tutor.teachingPoints.filter((point) => point.title.trim() && point.body.trim());
+  if (points.length === 0) return null;
+  return (
+      <section className="px-6 md:px-[30px] py-[60px] md:py-[88px]" data-testid="tutor-teaching-points" style={{ backgroundColor: tutor.tint }}>
+        <div className="max-w-[1150px] mx-auto">
+          <h2 className="font-serif font-bold tracking-[-0.03em] text-[clamp(32px,3.8vw,48px)] leading-[1.05] m-0 mb-[36px]">
+            {heading}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
+            {points.map((point, index) => (
+              <article
+                key={`${point.title}-${index}`}
+                className="note-card px-[22px] pt-[20px] pb-[18px]"
+                style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
+              >
+                <h3 className="note-card-head font-serif font-bold text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
+                  {point.title}
+                </h3>
+                <p className="note-card-body text-[16px] m-0">
+                  {point.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+  );
+}
+
+// "Learning with <name>": each of her current Services as its own card,
+// undated first in the site's order of ways to learn, then dated by start
+// (the API's order). An undated card shows her Availability in place of a
+// date. Hidden when she has none.
+export function TutorServices({ tutor, ways }: { tutor: TutorProfileData; ways: readonly WayToLearnInfo[] | undefined }) {
+  if (tutor.services.length === 0) return null;
+  const firstName = tutor.name.split(' ')[0];
+  return (
+    <section id="services" className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" data-testid="tutor-services">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-[24px] gap-y-[6px] mb-[36px]">
+        <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] m-0">Learning with {firstName}</h2>
+        <Link href="/ways-to-learn" className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline">
+          What each way to learn is like <ArrowRight size={15} />
+        </Link>
+      </div>
+      <ul role="list" className={serviceCardGrid}>
+        {tutor.services.map((service) => (
+          <li key={service.id} className="flex">
+            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} availability={tutor.availability || undefined} className="w-full" />
+          </li>
+        ))}
+      </ul>
+      {tutor.intake === "full" && (
+        <p className="m-0 mt-[28px] text-[15px] text-muted-foreground">
+          {firstName} is full for now, so she isn't taking enquiries for lessons or places.
+        </p>
+      )}
+    </section>
+  );
+}
+
+// Her 6 most recently ended Services, as grey "Took place" cards.
+export function TutorPastServices({ tutor, ways }: { tutor: TutorProfileData; ways: readonly WayToLearnInfo[] | undefined }) {
+  if (tutor.pastServices.length === 0) return null;
+  const firstName = tutor.name.split(' ')[0];
+  return (
+    <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" aria-labelledby="past-services" data-testid="tutor-past-services">
+      <h2 id="past-services" className="text-[22px] leading-[1.2] tracking-[-0.02em] font-bold m-0 mb-[6px] pb-[12px] border-b-2 border-foreground/30 text-foreground/70">
+        Past
+      </h2>
+      <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">What {firstName} has run lately. Most come round again.</p>
+      <ul role="list" className={serviceCardGrid}>
+        {tutor.pastServices.map((service) => (
+          <li key={service.id} className="flex">
+            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} className="w-full" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function TutorProfile() {
   const { slug } = useParams<{ slug: string }>();
   const { data: tutor, isLoading, error, refetch } = useGetTutor(slug as string, {
@@ -175,6 +308,10 @@ export default function TutorProfile() {
       enabled: !!slug,
       queryKey: getGetTutorQueryKey(slug as string),
     },
+    request: publicTutorRequestOptions,
+  });
+  const { data: ways } = useListWaysToLearn({
+    query: { ...publicTutorQueryOptions, enabled: PUBLIC_SERVICES_ENABLED },
     request: publicTutorRequestOptions,
   });
 
@@ -252,68 +389,20 @@ export default function TutorProfile() {
         </figure>
       </section>
 
-      {/* About */}
-      <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto mb-[64px]" id="about">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-[40px] md:gap-[86px]">
-          <div>
-            <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] mb-[18px]">About {firstName}</h2>
-            <div className="text-muted-foreground text-[17px] leading-[1.7] max-w-[34em] space-y-4 whitespace-pre-wrap" data-testid="tutor-bio">
-              {tutor.bio}
-            </div>
-          </div>
-
-          <div>
-            <div className="border-t border-border mt-2 md:mt-[6px]">
-              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                <b className="font-semibold text-foreground">University</b>
-                <span className="text-muted-foreground">{tutor.university}</span>
-              </div>
-              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                <b className="font-semibold text-foreground">Qualification</b>
-                <span className="text-muted-foreground">{tutor.qualification}</span>
-              </div>
-              <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                <b className="font-semibold text-foreground">Session rate</b>
-                <span className="text-muted-foreground">Illustrative rate: £{tutor.rate} per 60-minute session</span>
-              </div>
-              {tutor.support && (
-                <div className="grid grid-cols-[130px_1fr] gap-[22px] py-[17px] border-b border-border text-[15px] leading-[1.55]">
-                  <b className="font-semibold text-foreground">Support</b>
-                  <span className="text-muted-foreground">{tutor.support}</span>
-                </div>
-              )}
-              <TutorAvailability tutor={tutor} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <TutorBackground tutor={tutor} />
-
-      {/* Teaching Style: straight white notes on her own tint, like Home's */}
-      <section className="px-6 md:px-[30px] py-[60px] md:py-[88px]" style={{ backgroundColor: tutor.tint }}>
-        <div className="max-w-[1150px] mx-auto">
-          <h2 className="font-serif font-bold tracking-[-0.03em] text-[clamp(32px,3.8vw,48px)] leading-[1.05] m-0 mb-[36px]">
-            Learning with {firstName}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
-            {tutor.teachingPoints.map((point, index) => (
-              <article
-                key={`${point.title}-${index}`}
-                className="note-card px-[22px] pt-[20px] pb-[18px]"
-                style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
-              >
-                <h3 className="note-card-head font-serif font-bold text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
-                  {point.title}
-                </h3>
-                <p className="note-card-body text-[16px] m-0">
-                  {point.body}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      {PUBLIC_SERVICES_ENABLED ? (
+        <>
+          <TutorServices tutor={tutor} ways={ways} />
+          <TutorPastServices tutor={tutor} ways={ways} />
+          <TutorBackground tutor={tutor} heading={`About ${firstName}`} />
+          <TutorTeachingPoints tutor={tutor} heading={`How ${firstName} teaches`} />
+        </>
+      ) : (
+        <>
+          <TutorAbout tutor={tutor} />
+          <TutorBackground tutor={tutor} />
+          <TutorTeachingPoints tutor={tutor} heading={`Learning with ${firstName}`} />
+        </>
+      )}
 
       <TutorResources tutor={tutor} />
 

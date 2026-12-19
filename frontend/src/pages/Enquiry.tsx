@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useListTutors } from "@/client";
+import { getGetTutorQueryKey, useGetTutor, useListTutors, useListWaysToLearn } from "@/client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
@@ -9,7 +9,14 @@ import { LoadingState } from "@/components/LoadingState";
 import { TutorCard } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
 import { enquirySteps } from "@/lib/enquiry-steps";
-import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
+import { PUBLIC_RESOURCES_ENABLED, PUBLIC_SERVICES_ENABLED } from "@/lib/features";
+import { ServiceSummary } from "@/components/ServiceSummary";
+import {
+  isBookable,
+  publicServiceState,
+  serviceEnquiryMessage,
+  serviceEnquirySubject,
+} from "@/lib/services";
 import {
   publicTutorQueryOptions,
   publicTutorRequestOptions,
@@ -30,7 +37,24 @@ export default function Enquiry() {
   // The link names the chosen tutor: one from her profile starts with her
   // chosen, and choosing in the form rewrites it in place, so a reload or a
   // copied link keeps her and Back still leaves the page.
-  const chosenSlug = new URLSearchParams(useSearch()).get("tutor") ?? "";
+  const search = new URLSearchParams(useSearch());
+  const chosenSlug = search.get("tutor") ?? "";
+  // "Ask about this" and "Book a place" add ?service=<id>. The Service is
+  // found among her current ones in GET /tutors/{slug}; there's no database
+  // link between an Enquiry and a Service.
+  const serviceId = PUBLIC_SERVICES_ENABLED ? Number(search.get("service")) || 0 : 0;
+  const profileQuery = useGetTutor(chosenSlug, {
+    query: {
+      ...publicTutorQueryOptions,
+      enabled: Boolean(serviceId && chosenSlug),
+      queryKey: getGetTutorQueryKey(chosenSlug),
+    },
+    request: publicTutorRequestOptions,
+  });
+  const { data: ways } = useListWaysToLearn({
+    query: { ...publicTutorQueryOptions, enabled: Boolean(serviceId) },
+    request: publicTutorRequestOptions,
+  });
   const [location, navigate] = useLocation();
   const chooseTutor = React.useCallback((slug: string) => {
     if (slug === chosenSlug) return;
@@ -38,7 +62,9 @@ export default function Enquiry() {
   }, [chosenSlug, location, navigate]);
   const [formDirty, setFormDirty] = React.useState(false);
 
-  if (isLoading) return <LoadingState message="Loading enquiry form..." />;
+  if (isLoading || (serviceId && chosenSlug && profileQuery.isLoading)) {
+    return <LoadingState message="Loading enquiry form..." />;
+  }
   if (error) {
     return (
       <ErrorState
@@ -50,6 +76,11 @@ export default function Enquiry() {
 
   const contactableTutors = tutors?.filter((tutor) => tutor.intake !== "full") ?? [];
   const chosenTutor = contactableTutors.find((tutor) => tutor.slug === chosenSlug);
+  // A stale link (started, ended, full, deleted or not hers) isn't an error:
+  // it's the plain form with her chosen, as ?tutor= alone gives.
+  const listed = chosenTutor && profileQuery.data?.services.find((service) => service.id === serviceId);
+  const service = listed && isBookable(publicServiceState(listed, chosenTutor.intake)) ? listed : undefined;
+  const booking = Boolean(service?.startsAt);
 
   // Not an error: every tutor is full for now.
   if (!contactableTutors.length) {
@@ -79,12 +110,28 @@ export default function Enquiry() {
               className="font-serif text-[clamp(34px,4vw,48px)] leading-[1.08] m-0"
               data-testid="enquiry-title"
             >
-              Make an enquiry
+              {booking ? "Book a place" : "Make an enquiry"}
             </h1>
-            <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} className="lg:gap-[12px] lg:mb-[12px]" />
+            {chosenTutor && service ? (
+              <div className="flex flex-col gap-[18px] max-w-[420px] lg:mt-[14px]">
+                <ServiceSummary service={service} tutor={chosenTutor} ways={ways} />
+                <Link
+                  href={`/tutors/${chosenTutor.slug}`}
+                  onClick={(event) => {
+                    if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
+                  }}
+                  className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline w-fit"
+                  data-testid="enquiry-more-about-tutor"
+                >
+                  More about {chosenTutor.firstName} <ArrowRight size={14} />
+                </Link>
+              </div>
+            ) : (
+              <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} className="lg:gap-[12px] lg:mb-[12px]" />
+            )}
             {/* Her card once she's chosen, so it's clear who the enquiry is
                 for, its foot level with the form's. It links back to her profile. */}
-            {chosenTutor && (
+            {chosenTutor && !service && (
               <TutorCard
                 key={chosenTutor.slug}
                 tutor={chosenTutor}
@@ -110,10 +157,20 @@ export default function Enquiry() {
 
           <div className="paper-sheet p-6 md:p-8">
             <EnquiryForm
+              key={service?.id ?? "plain"}
               tutors={contactableTutors}
               initialTutorSlug={chosenTutor ? chosenSlug : ""}
               onTutorChange={chooseTutor}
               onDirtyChange={setFormDirty}
+              service={
+                chosenTutor && service
+                  ? {
+                      message: serviceEnquiryMessage(service, chosenTutor.firstName, ways),
+                      subjectLevel: serviceEnquirySubject(service, ways),
+                      booking,
+                    }
+                  : undefined
+              }
             />
           </div>
         </div>
