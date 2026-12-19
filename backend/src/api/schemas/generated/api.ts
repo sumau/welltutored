@@ -90,19 +90,19 @@ export const GetTutorParams = zod.object({
   "slug": zod.coerce.string().min(getTutorPathSlugMin)
 })
 
-export const getTutorResponseProfileSummaryMax = 200;
+export const getTutorResponseOneProfileSummaryMax = 200;
 
-export const getTutorResponseExperienceMax = 4000;
+export const getTutorResponseOneExperienceMax = 4000;
 
-export const getTutorResponseEducationMax = 4000;
+export const getTutorResponseOneEducationMax = 4000;
 
-export const getTutorResponseTeachingPointsItemTitleMin = 2;
+export const getTutorResponseOneTeachingPointsItemTitleMin = 2;
 
-export const getTutorResponseTeachingPointsItemBodyMin = 10;
+export const getTutorResponseOneTeachingPointsItemBodyMin = 10;
 
-export const getTutorResponseTeachingPointsMin = 1;
+export const getTutorResponseOneTeachingPointsMin = 1;
 
-export const getTutorResponseAvailabilityMax = 120;
+export const getTutorResponseOneAvailabilityMax = 120;
 
 
 
@@ -115,19 +115,19 @@ export const GetTutorResponse = zod.object({
   "initials": zod.string(),
   "subject": zod.string(),
   "support": zod.string(),
-  "profileSummary": zod.string().max(getTutorResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(getTutorResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
   "bio": zod.string(),
-  "experience": zod.string().max(getTutorResponseExperienceMax),
-  "education": zod.string().max(getTutorResponseEducationMax),
+  "experience": zod.string().max(getTutorResponseOneExperienceMax),
+  "education": zod.string().max(getTutorResponseOneEducationMax),
   "teachingIntro": zod.string(),
   "teachingPoints": zod.array(zod.object({
-  "title": zod.string().min(getTutorResponseTeachingPointsItemTitleMin),
-  "body": zod.string().min(getTutorResponseTeachingPointsItemBodyMin)
-})).min(getTutorResponseTeachingPointsMin),
+  "title": zod.string().min(getTutorResponseOneTeachingPointsItemTitleMin),
+  "body": zod.string().min(getTutorResponseOneTeachingPointsItemBodyMin)
+})).min(getTutorResponseOneTeachingPointsMin),
   "rate": zod.number(),
-  "availability": zod.string().max(getTutorResponseAvailabilityMax),
+  "availability": zod.string().max(getTutorResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -145,7 +145,97 @@ export const GetTutorResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
+}).and(zod.object({
+  "services": zod.array(zod.object({
+  "id": zod.int(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullable(),
+  "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
+  "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
+  "subject": zod.string().nullable(),
+  "level": zod.string().nullable(),
+  "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
+  "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
+  "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().nullable().describe('The most students at once.'),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "meetings": zod.int().nullable(),
+  "schedule": zod.string().nullable()
+}).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.')).describe('Her current Services, undated and dated not yet ended. Undated first in the site\'s order of ways to learn, then dated by start.'),
+  "pastServices": zod.array(zod.object({
+  "id": zod.int(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullable(),
+  "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
+  "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
+  "subject": zod.string().nullable(),
+  "level": zod.string().nullable(),
+  "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
+  "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
+  "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().nullable().describe('The most students at once.'),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "meetings": zod.int().nullable(),
+  "schedule": zod.string().nullable()
+}).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.')).describe('Her 6 most recently ended Services, latest first.')
+}))
+
+
+/**
+ * `upcoming`: dated Services that haven't ended, soonest start first. A Service ends at its `endsAt`, or at its `startsAt` when it has none, so a run under way is still listed. `past`: the 6 most recently ended, latest first.
+ * @summary List published Tutors' dated Services, upcoming or recently ended
+ */
+export const ListServicesQueryParams = zod.object({
+  "when": zod.enum(['upcoming', 'past'])
 })
+
+export const ListServicesResponseItem = zod.object({
+  "id": zod.int(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullable(),
+  "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
+  "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
+  "subject": zod.string().nullable(),
+  "level": zod.string().nullable(),
+  "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
+  "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
+  "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().nullable().describe('The most students at once.'),
+  "startsAt": zod.coerce.date().nullable(),
+  "endsAt": zod.coerce.date().nullable(),
+  "meetings": zod.int().nullable(),
+  "schedule": zod.string().nullable()
+}).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.').and(zod.object({
+  "tutorName": zod.string(),
+  "tutorSlug": zod.string(),
+  "tutorTint": zod.string(),
+  "tutorIntake": zod.enum(['accepting', 'limited', 'full'])
+}))
+export const ListServicesResponse = zod.array(ListServicesResponseItem)
+
+
+/**
+ * A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+ * @summary List the ways to learn, each with the published Tutors who offer it
+ */
+export const ListWaysToLearnResponseItem = zod.object({
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "label": zod.string(),
+  "plural": zod.string(),
+  "short": zod.string(),
+  "description": zod.string(),
+  "tutors": zod.array(zod.object({
+  "name": zod.string(),
+  "slug": zod.string(),
+  "tint": zod.string()
+}))
+})
+export const ListWaysToLearnResponse = zod.array(ListWaysToLearnResponseItem)
 
 
 /**
@@ -522,6 +612,180 @@ export const DeleteWorkspaceResourceParams = zod.object({
 })
 
 export const DeleteWorkspaceResourceResponse = zod.void()
+
+
+/**
+ * Undated first, in the site's order of ways to learn, then dated by start.
+ * @summary List the current Tutor's Services, past included
+ */
+export const listWorkspaceServicesResponseStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const listWorkspaceServicesResponseEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+
+
+export const ListWorkspaceServicesResponseItem = zod.object({
+  "id": zod.int(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullable(),
+  "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
+  "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
+  "subject": zod.string().nullable(),
+  "level": zod.string().nullable(),
+  "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
+  "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
+  "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().nullable().describe('The most students at once.'),
+  "startsAt": zod.union([zod.string().regex(listWorkspaceServicesResponseStartsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]),
+  "endsAt": zod.union([zod.string().regex(listWorkspaceServicesResponseEndsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]),
+  "meetings": zod.int().nullable(),
+  "schedule": zod.string().nullable(),
+  "ended": zod.boolean().describe('Dated and past its end, so listed under Past.')
+})
+export const ListWorkspaceServicesResponse = zod.array(ListWorkspaceServicesResponseItem)
+
+
+/**
+ * It goes live straight away while she is published. `meetings` and `schedule` are kept only when it has a start.
+ * @summary Add a Service for the current Tutor
+ */
+export const createWorkspaceServiceBodyNoteMax = 140;
+
+export const createWorkspaceServiceBodyPricePenceMin = 0;
+
+export const createWorkspaceServiceBodyMinutesMin = 1;
+
+export const createWorkspaceServiceBodyMaxStudentsMin = 1;
+
+export const createWorkspaceServiceBodyStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const createWorkspaceServiceBodyEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const createWorkspaceServiceBodyMeetingsMin = 1;
+
+
+
+export const CreateWorkspaceServiceBody = zod.object({
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullish(),
+  "note": zod.string().max(createWorkspaceServiceBodyNoteMax).nullish(),
+  "description": zod.string().nullish(),
+  "subject": zod.string().nullish(),
+  "level": zod.string().nullish(),
+  "pricePence": zod.int().min(createWorkspaceServiceBodyPricePenceMin).nullish(),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]).optional(),
+  "minutes": zod.int().min(createWorkspaceServiceBodyMinutesMin).nullish(),
+  "intake": zod.enum(['accepting', 'limited', 'full']).optional().describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().min(createWorkspaceServiceBodyMaxStudentsMin).nullish(),
+  "startsAt": zod.union([zod.string().regex(createWorkspaceServiceBodyStartsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]).optional(),
+  "endsAt": zod.union([zod.string().regex(createWorkspaceServiceBodyEndsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]).optional(),
+  "meetings": zod.int().min(createWorkspaceServiceBodyMeetingsMin).nullish(),
+  "schedule": zod.string().nullish()
+}).describe('Blank text is stored as null. A `priceUnit` needs a `pricePence`; an `endsAt` needs a `startsAt` and must not be before it.')
+
+export const createWorkspaceServiceResponseStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const createWorkspaceServiceResponseEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+
+
+export const CreateWorkspaceServiceResponse = zod.object({
+  "id": zod.int(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullable(),
+  "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
+  "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
+  "subject": zod.string().nullable(),
+  "level": zod.string().nullable(),
+  "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
+  "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
+  "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().nullable().describe('The most students at once.'),
+  "startsAt": zod.union([zod.string().regex(createWorkspaceServiceResponseStartsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]),
+  "endsAt": zod.union([zod.string().regex(createWorkspaceServiceResponseEndsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]),
+  "meetings": zod.int().nullable(),
+  "schedule": zod.string().nullable(),
+  "ended": zod.boolean().describe('Dated and past its end, so listed under Past.')
+})
+
+
+/**
+ * Fields left out stay as they are; `null` clears one.
+ * @summary Update one of the current Tutor's Services
+ */
+export const updateWorkspaceServicePathIdMin = 1;
+
+
+
+export const UpdateWorkspaceServiceParams = zod.object({
+  "id": zod.coerce.number().int().min(updateWorkspaceServicePathIdMin)
+})
+
+export const updateWorkspaceServiceBodyNoteMax = 140;
+
+export const updateWorkspaceServiceBodyPricePenceMin = 0;
+
+export const updateWorkspaceServiceBodyMinutesMin = 1;
+
+export const updateWorkspaceServiceBodyMaxStudentsMin = 1;
+
+export const updateWorkspaceServiceBodyStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const updateWorkspaceServiceBodyEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const updateWorkspaceServiceBodyMeetingsMin = 1;
+
+
+
+export const UpdateWorkspaceServiceBody = zod.object({
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']).optional(),
+  "title": zod.string().nullish(),
+  "note": zod.string().max(updateWorkspaceServiceBodyNoteMax).nullish(),
+  "description": zod.string().nullish(),
+  "subject": zod.string().nullish(),
+  "level": zod.string().nullish(),
+  "pricePence": zod.int().min(updateWorkspaceServiceBodyPricePenceMin).nullish(),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]).optional(),
+  "minutes": zod.int().min(updateWorkspaceServiceBodyMinutesMin).nullish(),
+  "intake": zod.enum(['accepting', 'limited', 'full']).optional().describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().min(updateWorkspaceServiceBodyMaxStudentsMin).nullish(),
+  "startsAt": zod.union([zod.string().regex(updateWorkspaceServiceBodyStartsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]).optional(),
+  "endsAt": zod.union([zod.string().regex(updateWorkspaceServiceBodyEndsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]).optional(),
+  "meetings": zod.int().min(updateWorkspaceServiceBodyMeetingsMin).nullish(),
+  "schedule": zod.string().nullish()
+})
+
+export const updateWorkspaceServiceResponseStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+export const updateWorkspaceServiceResponseEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$');
+
+
+export const UpdateWorkspaceServiceResponse = zod.object({
+  "id": zod.int(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "title": zod.string().nullable(),
+  "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
+  "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
+  "subject": zod.string().nullable(),
+  "level": zod.string().nullable(),
+  "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
+  "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
+  "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
+  "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
+  "maxStudents": zod.int().nullable().describe('The most students at once.'),
+  "startsAt": zod.union([zod.string().regex(updateWorkspaceServiceResponseStartsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]),
+  "endsAt": zod.union([zod.string().regex(updateWorkspaceServiceResponseEndsAtOneRegExp).describe('A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.'),zod.null()]),
+  "meetings": zod.int().nullable(),
+  "schedule": zod.string().nullable(),
+  "ended": zod.boolean().describe('Dated and past its end, so listed under Past.')
+})
+
+
+/**
+ * @summary Delete one of the current Tutor's Services
+ */
+export const deleteWorkspaceServicePathIdMin = 1;
+
+
+
+export const DeleteWorkspaceServiceParams = zod.object({
+  "id": zod.coerce.number().int().min(deleteWorkspaceServicePathIdMin)
+})
+
+export const DeleteWorkspaceServiceResponse = zod.void()
 
 
 /**

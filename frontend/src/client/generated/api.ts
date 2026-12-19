@@ -31,19 +31,26 @@ import type {
   ForbiddenResponse,
   HealthStatus,
   ListResourcesParams,
+  ListServicesParams,
+  ListedService,
   NotFoundResponse,
   ResourceDetail,
   ResourcePage,
   Tutor,
+  TutorProfile,
   TutorProfileUpdate,
   TutorStubInput,
   UnauthorizedResponse,
+  WayToLearnInfo,
   WorkspaceAccount,
   WorkspaceAccountUpdate,
   WorkspaceEnquiry,
   WorkspaceResource,
   WorkspaceResourceInput,
   WorkspaceResourceUpdate,
+  WorkspaceService,
+  WorkspaceServiceInput,
+  WorkspaceServiceUpdate,
   WorkspaceSession,
   WorkspaceTutor
 } from './api.schemas';
@@ -319,9 +326,9 @@ export const getGetTutorUrl = (slug: string,) => {
 /**
  * @summary Get a tutor profile
  */
-export const getTutor = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<Tutor> => {
+export const getTutor = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<TutorProfile> => {
 
-  return customFetch<Tutor>(getGetTutorUrl(slug),
+  return customFetch<TutorProfile>(getGetTutorUrl(slug),
   {
     ...options,
     method: 'GET'
@@ -400,6 +407,243 @@ export function useGetTutor<TData = Awaited<ReturnType<typeof getTutor>>, TError
   const queryOptions = getGetTutorQueryOptions(slug,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTutor>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListServicesUrl = (params: ListServicesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/services?${stringifiedParams}` : `/api/services`
+}
+
+/**
+ * `upcoming`: dated Services that haven't ended, soonest start first. A Service ends at its `endsAt`, or at its `startsAt` when it has none, so a run under way is still listed. `past`: the 6 most recently ended, latest first.
+ * @summary List published Tutors' dated Services, upcoming or recently ended
+ */
+export const listServices = async (params: ListServicesParams, options?: Parameters<typeof customFetch>[1]): Promise<ListedService[]> => {
+
+  return customFetch<ListedService[]>(getListServicesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListServicesQueryKey = (params?: ListServicesParams,) => {
+    const queryKey = [
+    `/api/services`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listServices>>, ErrorType<Error>>;
+    }
+
+
+export const getListServicesQueryOptions = <TData = Awaited<ReturnType<typeof listServices>>, TError = ErrorType<Error>>(params: ListServicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listServices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListServicesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listServices>>> = ({ signal }) => listServices(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listServices>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listServices>>, TError> }
+}
+
+export type ListServicesQueryResult = NonNullable<Awaited<ReturnType<typeof listServices>>>
+export type ListServicesQueryError = ErrorType<Error>
+
+
+/**
+ * `upcoming`: dated Services that haven't ended, soonest start first. A Service ends at its `endsAt`, or at its `startsAt` when it has none, so a run under way is still listed. `past`: the 6 most recently ended, latest first.
+ * @summary List published Tutors' dated Services, upcoming or recently ended
+ */
+export function useListServices<TData = Awaited<ReturnType<typeof listServices>>, TError = ErrorType<Error>>(
+ params: ListServicesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listServices>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listServices>>,
+          TError,
+          Awaited<ReturnType<typeof listServices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listServices>>, TError> }
+/**
+ * `upcoming`: dated Services that haven't ended, soonest start first. A Service ends at its `endsAt`, or at its `startsAt` when it has none, so a run under way is still listed. `past`: the 6 most recently ended, latest first.
+ * @summary List published Tutors' dated Services, upcoming or recently ended
+ */
+export function useListServices<TData = Awaited<ReturnType<typeof listServices>>, TError = ErrorType<Error>>(
+ params: ListServicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listServices>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listServices>>,
+          TError,
+          Awaited<ReturnType<typeof listServices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listServices>>, TError> }
+/**
+ * `upcoming`: dated Services that haven't ended, soonest start first. A Service ends at its `endsAt`, or at its `startsAt` when it has none, so a run under way is still listed. `past`: the 6 most recently ended, latest first.
+ * @summary List published Tutors' dated Services, upcoming or recently ended
+ */
+export function useListServices<TData = Awaited<ReturnType<typeof listServices>>, TError = ErrorType<Error>>(
+ params: ListServicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listServices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listServices>>, TError> }
+/**
+ * `upcoming`: dated Services that haven't ended, soonest start first. A Service ends at its `endsAt`, or at its `startsAt` when it has none, so a run under way is still listed. `past`: the 6 most recently ended, latest first.
+ * @summary List published Tutors' dated Services, upcoming or recently ended
+ */
+export function useListServices<TData = Awaited<ReturnType<typeof listServices>>, TError = ErrorType<Error>>(
+ params: ListServicesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listServices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listServices>>, TError> } {
+
+  const queryOptions = getListServicesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listServices>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListWaysToLearnUrl = () => {
+
+
+
+
+  return `/api/ways-to-learn`
+}
+
+/**
+ * A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+ * @summary List the ways to learn, each with the published Tutors who offer it
+ */
+export const listWaysToLearn = async ( options?: Parameters<typeof customFetch>[1]): Promise<WayToLearnInfo[]> => {
+
+  return customFetch<WayToLearnInfo[]>(getListWaysToLearnUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListWaysToLearnQueryKey = () => {
+    const queryKey = [
+    `/api/ways-to-learn`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWaysToLearn>>, ErrorType<unknown>>;
+    }
+
+
+export const getListWaysToLearnQueryOptions = <TData = Awaited<ReturnType<typeof listWaysToLearn>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWaysToLearn>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListWaysToLearnQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWaysToLearn>>> = ({ signal }) => listWaysToLearn({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWaysToLearn>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWaysToLearn>>, TError> }
+}
+
+export type ListWaysToLearnQueryResult = NonNullable<Awaited<ReturnType<typeof listWaysToLearn>>>
+export type ListWaysToLearnQueryError = ErrorType<unknown>
+
+
+/**
+ * A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+ * @summary List the ways to learn, each with the published Tutors who offer it
+ */
+export function useListWaysToLearn<TData = Awaited<ReturnType<typeof listWaysToLearn>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWaysToLearn>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWaysToLearn>>,
+          TError,
+          Awaited<ReturnType<typeof listWaysToLearn>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWaysToLearn>>, TError> }
+/**
+ * A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+ * @summary List the ways to learn, each with the published Tutors who offer it
+ */
+export function useListWaysToLearn<TData = Awaited<ReturnType<typeof listWaysToLearn>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWaysToLearn>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWaysToLearn>>,
+          TError,
+          Awaited<ReturnType<typeof listWaysToLearn>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWaysToLearn>>, TError> }
+/**
+ * A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+ * @summary List the ways to learn, each with the published Tutors who offer it
+ */
+export function useListWaysToLearn<TData = Awaited<ReturnType<typeof listWaysToLearn>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWaysToLearn>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWaysToLearn>>, TError> }
+/**
+ * A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+ * @summary List the ways to learn, each with the published Tutors who offer it
+ */
+export function useListWaysToLearn<TData = Awaited<ReturnType<typeof listWaysToLearn>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWaysToLearn>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWaysToLearn>>, TError> } {
+
+  const queryOptions = getListWaysToLearnQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWaysToLearn>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1286,6 +1530,346 @@ export const useDeleteWorkspaceResource = <TError = ErrorType<UnauthorizedRespon
         TContext
       > => {
       return useMutation(getDeleteWorkspaceResourceMutationOptions(options), queryClient);
+    }
+
+export const getListWorkspaceServicesUrl = () => {
+
+
+
+
+  return `/api/workspace/services`
+}
+
+/**
+ * Undated first, in the site's order of ways to learn, then dated by start.
+ * @summary List the current Tutor's Services, past included
+ */
+export const listWorkspaceServices = async ( options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceService[]> => {
+
+  return customFetch<WorkspaceService[]>(getListWorkspaceServicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListWorkspaceServicesQueryKey = () => {
+    const queryKey = [
+    `/api/workspace/services`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, ErrorType<UnauthorizedResponse | ForbiddenResponse>>;
+    }
+
+
+export const getListWorkspaceServicesQueryOptions = <TData = Awaited<ReturnType<typeof listWorkspaceServices>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceServices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListWorkspaceServicesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWorkspaceServices>>> = ({ signal }) => listWorkspaceServices({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceServices>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, TError> }
+}
+
+export type ListWorkspaceServicesQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkspaceServices>>>
+export type ListWorkspaceServicesQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
+
+
+/**
+ * Undated first, in the site's order of ways to learn, then dated by start.
+ * @summary List the current Tutor's Services, past included
+ */
+export function useListWorkspaceServices<TData = Awaited<ReturnType<typeof listWorkspaceServices>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceServices>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWorkspaceServices>>,
+          TError,
+          Awaited<ReturnType<typeof listWorkspaceServices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, TError> }
+/**
+ * Undated first, in the site's order of ways to learn, then dated by start.
+ * @summary List the current Tutor's Services, past included
+ */
+export function useListWorkspaceServices<TData = Awaited<ReturnType<typeof listWorkspaceServices>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceServices>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWorkspaceServices>>,
+          TError,
+          Awaited<ReturnType<typeof listWorkspaceServices>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, TError> }
+/**
+ * Undated first, in the site's order of ways to learn, then dated by start.
+ * @summary List the current Tutor's Services, past included
+ */
+export function useListWorkspaceServices<TData = Awaited<ReturnType<typeof listWorkspaceServices>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceServices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, TError> }
+/**
+ * Undated first, in the site's order of ways to learn, then dated by start.
+ * @summary List the current Tutor's Services, past included
+ */
+export function useListWorkspaceServices<TData = Awaited<ReturnType<typeof listWorkspaceServices>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkspaceServices>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, TError> } {
+
+  const queryOptions = getListWorkspaceServicesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listWorkspaceServices>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateWorkspaceServiceUrl = () => {
+
+
+
+
+  return `/api/workspace/services`
+}
+
+/**
+ * It goes live straight away while she is published. `meetings` and `schedule` are kept only when it has a start.
+ * @summary Add a Service for the current Tutor
+ */
+export const createWorkspaceService = async (workspaceServiceInput: WorkspaceServiceInput, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceService> => {
+
+  return customFetch<WorkspaceService>(getCreateWorkspaceServiceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workspaceServiceInput)
+  }
+);}
+
+
+
+
+
+export const getCreateWorkspaceServiceMutationKey = () => ['createWorkspaceService'] as const;
+
+export const getCreateWorkspaceServiceMutationOptions = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceService>>, TError,CreateWorkspaceServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceService>>, TError,CreateWorkspaceServiceMutationVariables, TContext> => {
+
+const mutationKey = getCreateWorkspaceServiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWorkspaceService>>, CreateWorkspaceServiceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWorkspaceService(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWorkspaceServiceMutationResult = NonNullable<Awaited<ReturnType<typeof createWorkspaceService>>>
+    export type CreateWorkspaceServiceMutationBody = BodyType<WorkspaceServiceInput>
+    export type CreateWorkspaceServiceMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>
+    export type CreateWorkspaceServiceMutationVariables = {data: BodyType<WorkspaceServiceInput>}
+
+    /**
+ * It goes live straight away while she is published. `meetings` and `schedule` are kept only when it has a start.
+ * @summary Add a Service for the current Tutor
+ */
+export const useCreateWorkspaceService = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkspaceService>>, TError,CreateWorkspaceServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createWorkspaceService>>,
+        TError,
+        CreateWorkspaceServiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateWorkspaceServiceMutationOptions(options), queryClient);
+    }
+
+export const getUpdateWorkspaceServiceUrl = (id: number,) => {
+
+
+
+
+  return `/api/workspace/services/${id}`
+}
+
+/**
+ * Fields left out stay as they are; `null` clears one.
+ * @summary Update one of the current Tutor's Services
+ */
+export const updateWorkspaceService = async (id: number,
+    workspaceServiceUpdate: WorkspaceServiceUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WorkspaceService> => {
+
+  return customFetch<WorkspaceService>(getUpdateWorkspaceServiceUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(workspaceServiceUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateWorkspaceServiceMutationKey = () => ['updateWorkspaceService'] as const;
+
+export const getUpdateWorkspaceServiceMutationOptions = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceService>>, TError,UpdateWorkspaceServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceService>>, TError,UpdateWorkspaceServiceMutationVariables, TContext> => {
+
+const mutationKey = getUpdateWorkspaceServiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWorkspaceService>>, UpdateWorkspaceServiceMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateWorkspaceService(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWorkspaceServiceMutationResult = NonNullable<Awaited<ReturnType<typeof updateWorkspaceService>>>
+    export type UpdateWorkspaceServiceMutationBody = BodyType<WorkspaceServiceUpdate>
+    export type UpdateWorkspaceServiceMutationError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
+    export type UpdateWorkspaceServiceMutationVariables = {id: number;data: BodyType<WorkspaceServiceUpdate>}
+
+    /**
+ * Fields left out stay as they are; `null` clears one.
+ * @summary Update one of the current Tutor's Services
+ */
+export const useUpdateWorkspaceService = <TError = ErrorType<Error | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkspaceService>>, TError,UpdateWorkspaceServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWorkspaceService>>,
+        TError,
+        UpdateWorkspaceServiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWorkspaceServiceMutationOptions(options), queryClient);
+    }
+
+export const getDeleteWorkspaceServiceUrl = (id: number,) => {
+
+
+
+
+  return `/api/workspace/services/${id}`
+}
+
+/**
+ * @summary Delete one of the current Tutor's Services
+ */
+export const deleteWorkspaceService = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteWorkspaceServiceUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteWorkspaceServiceMutationKey = () => ['deleteWorkspaceService'] as const;
+
+export const getDeleteWorkspaceServiceMutationOptions = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceService>>, TError,DeleteWorkspaceServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceService>>, TError,DeleteWorkspaceServiceMutationVariables, TContext> => {
+
+const mutationKey = getDeleteWorkspaceServiceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkspaceService>>, DeleteWorkspaceServiceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteWorkspaceService(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkspaceServiceMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkspaceService>>>
+
+    export type DeleteWorkspaceServiceMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
+    export type DeleteWorkspaceServiceMutationVariables = {id: number}
+
+    /** @summary Delete one of the current Tutor's Services */
+export const useDeleteWorkspaceService = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkspaceService>>, TError,DeleteWorkspaceServiceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkspaceService>>,
+        TError,
+        DeleteWorkspaceServiceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWorkspaceServiceMutationOptions(options), queryClient);
     }
 
 export const getUpdateWorkspaceProfileUrl = () => {

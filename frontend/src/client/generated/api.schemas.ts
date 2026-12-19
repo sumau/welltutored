@@ -424,6 +424,267 @@ export interface WorkspaceEnquiry {
   createdAt: string;
 }
 
+export type WayToLearn = typeof WayToLearn[keyof typeof WayToLearn];
+
+
+export const WayToLearn = {
+  'one-to-one': 'one-to-one',
+  pair: 'pair',
+  group: 'group',
+  'topic-block': 'topic-block',
+  'walking-talking-mock': 'walking-talking-mock',
+  workshop: 'workshop',
+  'revision-course': 'revision-course',
+} as const;
+
+export type ServicePriceUnit = typeof ServicePriceUnit[keyof typeof ServicePriceUnit];
+
+
+export const ServicePriceUnit = {
+  'per-lesson': 'per-lesson',
+  total: 'total',
+} as const;
+
+/**
+ * A Service's Intake, the same values as a Tutor's.
+ */
+export type ServiceIntake = typeof ServiceIntake[keyof typeof ServiceIntake];
+
+
+export const ServiceIntake = {
+  accepting: 'accepting',
+  limited: 'limited',
+  full: 'full',
+} as const;
+
+/**
+ * One offer by a Tutor. Dated if and only if it has `startsAt`.
+ */
+export interface Service {
+  id: number;
+  way: WayToLearn;
+  /** @nullable */
+  title: string | null;
+  /**
+     * The short description, shown in full on cards.
+     * @nullable
+     */
+  note: string | null;
+  /**
+     * The long description, paragraphs split on blank lines.
+     * @nullable
+     */
+  description: string | null;
+  /** @nullable */
+  subject: string | null;
+  /** @nullable */
+  level: string | null;
+  /**
+     * 0 is free; null asks about price.
+     * @nullable
+     */
+  pricePence: number | null;
+  priceUnit: ServicePriceUnit | null;
+  /**
+     * The length of one lesson or meeting.
+     * @nullable
+     */
+  minutes: number | null;
+  intake: ServiceIntake;
+  /**
+     * The most students at once.
+     * @nullable
+     */
+  maxStudents: number | null;
+  /** @nullable */
+  startsAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+  /** @nullable */
+  meetings: number | null;
+  /** @nullable */
+  schedule: string | null;
+}
+
+export type TutorProfile = Tutor & {
+  /** Her current Services, undated and dated not yet ended. Undated first in the site's order of ways to learn, then dated by start. */
+  services: Service[];
+  /** Her 6 most recently ended Services, latest first. */
+  pastServices: Service[];
+};
+
+/**
+ * A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.
+ * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+ */
+export type UkLocalTime = string;
+
+export type ListedServiceTutorIntake = typeof ListedServiceTutorIntake[keyof typeof ListedServiceTutorIntake];
+
+
+export const ListedServiceTutorIntake = {
+  accepting: 'accepting',
+  limited: 'limited',
+  full: 'full',
+} as const;
+
+export type ListedService = Service & {
+  tutorName: string;
+  tutorSlug: string;
+  tutorTint: string;
+  tutorIntake: ListedServiceTutorIntake;
+};
+
+export interface TutorLink {
+  name: string;
+  slug: string;
+  tint: string;
+}
+
+export interface WayToLearnInfo {
+  way: WayToLearn;
+  label: string;
+  plural: string;
+  short: string;
+  description: string;
+  tutors: TutorLink[];
+}
+
+export interface WorkspaceService {
+  id: number;
+  way: WayToLearn;
+  /** @nullable */
+  title: string | null;
+  /**
+     * The short description, shown in full on cards.
+     * @nullable
+     */
+  note: string | null;
+  /**
+     * The long description, paragraphs split on blank lines.
+     * @nullable
+     */
+  description: string | null;
+  /** @nullable */
+  subject: string | null;
+  /** @nullable */
+  level: string | null;
+  /**
+     * 0 is free; null asks about price.
+     * @nullable
+     */
+  pricePence: number | null;
+  priceUnit: ServicePriceUnit | null;
+  /**
+     * The length of one lesson or meeting.
+     * @nullable
+     */
+  minutes: number | null;
+  intake: ServiceIntake;
+  /**
+     * The most students at once.
+     * @nullable
+     */
+  maxStudents: number | null;
+  startsAt: UkLocalTime | null;
+  endsAt: UkLocalTime | null;
+  /** @nullable */
+  meetings: number | null;
+  /** @nullable */
+  schedule: string | null;
+  /** Dated and past its end, so listed under Past. */
+  ended: boolean;
+}
+
+/**
+ * Blank text is stored as null. A `priceUnit` needs a `pricePence`; an `endsAt` needs a `startsAt` and must not be before it.
+ */
+export interface WorkspaceServiceInput {
+  way: WayToLearn;
+  /** @nullable */
+  title?: string | null;
+  /**
+     * @maxLength 140
+     * @nullable
+     */
+  note?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  subject?: string | null;
+  /** @nullable */
+  level?: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  pricePence?: number | null;
+  priceUnit?: ServicePriceUnit | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  minutes?: number | null;
+  intake?: ServiceIntake;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  maxStudents?: number | null;
+  startsAt?: UkLocalTime | null;
+  endsAt?: UkLocalTime | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  meetings?: number | null;
+  /** @nullable */
+  schedule?: string | null;
+}
+
+export interface WorkspaceServiceUpdate {
+  way?: WayToLearn;
+  /** @nullable */
+  title?: string | null;
+  /**
+     * @maxLength 140
+     * @nullable
+     */
+  note?: string | null;
+  /** @nullable */
+  description?: string | null;
+  /** @nullable */
+  subject?: string | null;
+  /** @nullable */
+  level?: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  pricePence?: number | null;
+  priceUnit?: ServicePriceUnit | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  minutes?: number | null;
+  intake?: ServiceIntake;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  maxStudents?: number | null;
+  startsAt?: UkLocalTime | null;
+  endsAt?: UkLocalTime | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  meetings?: number | null;
+  /** @nullable */
+  schedule?: string | null;
+}
+
 export interface Error {
   error: string;
 }
@@ -442,6 +703,18 @@ export type UnauthorizedResponse = Error;
  * Insufficient permissions
  */
 export type ForbiddenResponse = Error;
+
+export type ListServicesParams = {
+  when: ListServicesWhen;
+};
+
+export type ListServicesWhen = typeof ListServicesWhen[keyof typeof ListServicesWhen];
+
+
+export const ListServicesWhen = {
+  upcoming: 'upcoming',
+  past: 'past',
+} as const;
 
 export type ListResourcesParams = {
   subject?: string;

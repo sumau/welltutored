@@ -175,10 +175,10 @@ Each part of `backend/src` has one job:
 - `api/middleware` — request origin, Public Origin redirect and the API error
   handler.
 - `api/presenters` — database rows to response bodies.
-- `api/public-cache.ts` — the `Cache-Control` header for public tutor
-  responses.
+- `api/public-cache.ts` — the `Cache-Control` header for public tutor,
+  Service and ways-to-learn responses.
 - `crud` — every database query, one module per area (tutors, resources,
-  enquiries, workspace accounts), including Workspace Account provisioning
+  Services, enquiries, workspace accounts), including Workspace Account provisioning
   from Clerk and tutor assignment.
 - `domain` — rules with no database or HTTP in them, such as
   publishability of resources and tutor profiles, names, slugs and accents.

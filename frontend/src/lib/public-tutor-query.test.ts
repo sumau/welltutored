@@ -5,7 +5,7 @@ import {
   getGetTutorQueryKey,
   getListTutorsQueryKey,
   getListTutorsQueryOptions,
-  type Tutor,
+  type TutorProfile,
 } from "@/client";
 import {
   invalidatePublicTutorQueries,
@@ -75,7 +75,7 @@ test("invalidates the public list and affected tutor profiles after a mutation",
 
   queryClient.setQueryData(listQueryKey, []);
   // Only invalidation is under test, so a partial tutor is enough.
-  queryClient.setQueryData(profileQueryKey, { slug: "alice-smith" } as Tutor);
+  queryClient.setQueryData(profileQueryKey, { slug: "alice-smith" } as TutorProfile);
   invalidatePublicTutorQueries(queryClient, ["alice-smith", "alice-smith"]);
 
   assert.equal(queryClient.getQueryState(listQueryKey)?.isInvalidated, true);

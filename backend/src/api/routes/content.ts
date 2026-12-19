@@ -20,7 +20,10 @@ import {
   listRelatedResources,
   searchPublishedResources,
 } from "../../crud/resources";
+import { listCurrentTutorServices, listPastServices } from "../../crud/services";
+import { PAST_SERVICES_SHOWN } from "../../domain/services";
 import { setPublicTutorCacheHeaders } from "../public-cache";
+import { inServiceOrder, toPublicService } from "../presenters/service-presenter";
 import { toResourceSummary } from "../presenters/resource-presenter";
 
 const router: IRouter = Router();
@@ -80,7 +83,12 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
     return;
   }
 
-  const resources = await listPublishedResources();
+  const now = new Date();
+  const [resources, services, pastServices] = await Promise.all([
+    listPublishedResources(),
+    listCurrentTutorServices(tutor.id, now),
+    listPastServices(now, PAST_SERVICES_SHOWN, tutor.id),
+  ]);
   setPublicTutorCacheHeaders(res);
   res.json(
     GetTutorResponse.parse({
@@ -101,10 +109,12 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
       rate: Number(tutor.rate),
       availability: tutor.availability,
       intake: tutor.intake,
-       tint: normalizeTutorTint(tutor.tint),
+      tint: normalizeTutorTint(tutor.tint),
       resources: resources
         .filter((row) => row.resource.tutorId === tutor.id)
         .map(toResource),
+      services: inServiceOrder(services).map(toPublicService),
+      pastServices: pastServices.map((row) => toPublicService(row.service)),
     }),
   );
 });
