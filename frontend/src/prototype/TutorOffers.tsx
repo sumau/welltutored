@@ -5,8 +5,8 @@ import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import { ServiceCard } from "./ServiceCard";
 import { currentServicesFor, firstName, pastServices, services, tutorBySlug, viewService } from "./fixture";
 
-// PROTOTYPE (#182): the top of a tutor's profile with "Ways to learn with
-// <name>" under her intro: each of her current Services as its own card, the
+// PROTOTYPE (#182): the top of a tutor's profile with "Learning with <name>"
+// under her intro, replacing today's teaching points section of that name: each of her current Services as its own card, the
 // same card as What's on without her name, grouped by Way to learn, undated
 // first, then dated by start. No "Coming up" section. Under them, Past: her 6
 // most recently ended Services, the same grey "Took place" cards as What's on.
@@ -44,7 +44,7 @@ export default function TutorOffers() {
 
         <div id="offers" className="mt-[48px] scroll-mt-[24px]">
           <div className="flex flex-wrap items-baseline justify-between gap-x-[24px] gap-y-[6px] mb-[36px]">
-            <h2 className="text-[22px] leading-[1.2] tracking-[-0.02em] font-bold m-0">Ways to learn with {name}</h2>
+            <h2 className="text-[22px] leading-[1.2] tracking-[-0.02em] font-bold m-0">Learning with {name}</h2>
             <Link href="/prototype/ways-to-learn" className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline">
               What each way to learn is like <ArrowRight size={15} />
             </Link>
@@ -80,7 +80,7 @@ export default function TutorOffers() {
 
       <div className="max-w-[1150px] mx-auto px-6 md:px-[30px] pb-[56px]">
         <p className="m-0 pt-[18px] border-t border-dashed border-foreground/30 text-[14px] text-muted-foreground">
-          Prototype: About, Background, Learning with {name} and the enquiry ending follow here, as on her profile today. The Session rate row is gone: her one-to-one price replaces it.
+          Prototype: About, Background and the enquiry ending follow here, as on her profile today. The old "Learning with {name}" teaching points are gone: this section replaces them, and her approach card already says how she teaches. The Session rate row is gone too: her one-to-one price replaces it.
         </p>
       </div>
     </main>
