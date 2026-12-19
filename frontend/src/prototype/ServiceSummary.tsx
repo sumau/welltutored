@@ -9,8 +9,8 @@ import { formatLength, formatPrice, placesLabels, titleOf, ways, type ServiceVie
 // it doesn't compete with the form's paper. Under it, her short description,
 // then her long one, if she wrote one, behind "What happens on the day",
 // closed to start with, so on a phone the form follows straight after.
-// Undated, the leaf reads "Times to suit you", as on her cards, and her
-// Availability, when she has one, sits on its own line under who runs it.
+// Undated, the leaf reads "Ongoing", and her Availability, when she has one,
+// sits on its own line under who runs it.
 export function ServiceSummary({ item, availability, className = "" }: { item: ServiceView; availability?: string; className?: string }) {
   const { tutor } = item;
   const start = item.startsAt ? parseISO(item.startsAt) : null;
@@ -27,7 +27,7 @@ export function ServiceSummary({ item, availability, className = "" }: { item: S
   return (
     <section className={`flex flex-col gap-[14px] ${className}`} aria-label="What you're booking" data-testid="service-summary">
       <div className="flex items-stretch gap-[16px]">
-        {/* The leaf: weekday, a big day number, month; or "Times to suit you". */}
+        {/* The leaf: weekday, a big day number, month; or "Ongoing". */}
         <div
           className="shrink-0 w-[84px] rounded-[6px] flex flex-col items-center justify-center text-center px-[8px] py-[10px] text-foreground"
           style={{ backgroundColor: tutor.tint }}
@@ -39,7 +39,7 @@ export function ServiceSummary({ item, availability, className = "" }: { item: S
               <span className="text-[13px] font-semibold uppercase tracking-[0.06em]">{format(start, "MMM")}</span>
             </time>
           ) : (
-            <span className="text-[15px] font-bold leading-[1.15]">Times to suit you</span>
+            <span className="text-[15px] font-bold leading-[1.15]">Ongoing</span>
           )}
         </div>
 
