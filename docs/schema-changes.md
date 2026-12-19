@@ -75,8 +75,8 @@ docker compose run --rm -e DATABASE_URL="$DIRECT_DATABASE_URL" --entrypoint bash
   -lc 'psql "$DATABASE_URL" -c "\conninfo" -c "\dt"'
 ```
 
-`tutors`, `resources`, `enquiries` and `workspace_accounts` should all be
-listed.
+`tutors`, `resources`, `enquiries`, `workspace_accounts` and `services` should
+all be listed.
 
 Read the `\conninfo` line first, and read it twice. It names the host you
 actually reached, and it is the only output here that distinguishes the
@@ -95,6 +95,9 @@ There are two ways to be somewhere you didn't intend:
 
 Record each new kind of prompt here, with what you answered
 ([CONTRIBUTING.md](../CONTRIBUTING.md#schema-changes)).
+
+A new table, with new enums, prompts nothing: adding `services` (issue #182)
+went straight to `Changes applied`.
 
 Against an empty database there is nothing to drop, so a *truncate* prompt there
 means the connection string isn't pointing where you think it is. When you are

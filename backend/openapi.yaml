@@ -14,6 +14,8 @@ tags:
     description: Public tutor profiles
   - name: resources
     description: Tutor-written resources
+  - name: services
+    description: Tutors' Services and the ways to learn
   - name: enquiries
     description: Named-tutor enquiries
   - name: workspace
@@ -61,13 +63,60 @@ paths:
         - $ref: "#/components/parameters/Slug"
       responses:
         "200":
-          description: Tutor profile
+          description: Tutor profile, with her current and recently ended Services
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Tutor"
+                $ref: "#/components/schemas/TutorProfile"
         "404":
           $ref: "#/components/responses/NotFound"
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List published Tutors' dated Services, upcoming or recently ended
+      description: >-
+        `upcoming`: dated Services that haven't ended, soonest start first. A
+        Service ends at its `endsAt`, or at its `startsAt` when it has none, so
+        a run under way is still listed. `past`: the 6 most recently ended,
+        latest first.
+      parameters:
+        - name: when
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [upcoming, past]
+      responses:
+        "200":
+          description: Services, each with its Tutor
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListedService"
+        "400":
+          description: Invalid filter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /ways-to-learn:
+    get:
+      operationId: listWaysToLearn
+      tags: [services]
+      summary: List the ways to learn, each with the published Tutors who offer it
+      description: A Tutor is listed under a way to learn when she has at least one current Service of it, dated or not.
+      responses:
+        "200":
+          description: Every way to learn, in the site's order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WayToLearnInfo"
   /resources:
     get:
       operationId: listResources
@@ -286,6 +335,101 @@ paths:
       responses:
         "204":
           description: Resource deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /workspace/services:
+    get:
+      operationId: listWorkspaceServices
+      tags: [workspace]
+      summary: List the current Tutor's Services, past included
+      description: Undated first, in the site's order of ways to learn, then dated by start.
+      responses:
+        "200":
+          description: Services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkspaceService"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createWorkspaceService
+      tags: [workspace]
+      summary: Add a Service for the current Tutor
+      description: It goes live straight away while she is published. `meetings` and `schedule` are kept only when it has a start.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceServiceInput"
+      responses:
+        "201":
+          description: Service created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceService"
+        "400":
+          description: Invalid Service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /workspace/services/{id}:
+    patch:
+      operationId: updateWorkspaceService
+      tags: [workspace]
+      summary: Update one of the current Tutor's Services
+      description: Fields left out stay as they are; `null` clears one.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceServiceUpdate"
+      responses:
+        "200":
+          description: Service updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceService"
+        "400":
+          description: Invalid Service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteWorkspaceService
+      tags: [workspace]
+      summary: Delete one of the current Tutor's Services
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Service deleted
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -845,6 +989,176 @@ components:
         deliveryStatus:
           $ref: "#/components/schemas/EnquiryDeliveryStatus"
         createdAt: { type: string, format: date-time }
+    TutorProfile:
+      allOf:
+        - $ref: "#/components/schemas/Tutor"
+        - type: object
+          required: [services, pastServices]
+          properties:
+            services:
+              description: Her current Services, undated and dated not yet ended. Undated first in the site's order of ways to learn, then dated by start.
+              type: array
+              items:
+                $ref: "#/components/schemas/Service"
+            pastServices:
+              description: Her 6 most recently ended Services, latest first.
+              type: array
+              items:
+                $ref: "#/components/schemas/Service"
+    WayToLearn:
+      type: string
+      enum: [one-to-one, pair, group, topic-block, walking-talking-mock, workshop, revision-course]
+    ServicePriceUnit:
+      type: string
+      enum: [per-lesson, total]
+    ServiceIntake:
+      description: A Service's Intake, the same values as a Tutor's.
+      type: string
+      enum: [accepting, limited, full]
+    UkLocalTime:
+      description: A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.
+      type: string
+      pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+    Service:
+      description: One offer by a Tutor. Dated if and only if it has `startsAt`.
+      type: object
+      required: [id, way, title, note, description, subject, level, pricePence, priceUnit, minutes, intake, maxStudents, startsAt, endsAt, meetings, schedule]
+      properties:
+        id: { type: integer }
+        way: { $ref: "#/components/schemas/WayToLearn" }
+        title: { type: ["string", "null"] }
+        note: { type: ["string", "null"], description: "The short description, shown in full on cards." }
+        description: { type: ["string", "null"], description: "The long description, paragraphs split on blank lines." }
+        subject: { type: ["string", "null"] }
+        level: { type: ["string", "null"] }
+        pricePence: { type: ["integer", "null"], description: "0 is free; null asks about price." }
+        priceUnit:
+          oneOf:
+            - $ref: "#/components/schemas/ServicePriceUnit"
+            - type: "null"
+        minutes: { type: ["integer", "null"], description: "The length of one lesson or meeting." }
+        intake: { $ref: "#/components/schemas/ServiceIntake" }
+        maxStudents: { type: ["integer", "null"], description: "The most students at once." }
+        startsAt: { type: ["string", "null"], format: date-time }
+        endsAt: { type: ["string", "null"], format: date-time }
+        meetings: { type: ["integer", "null"] }
+        schedule: { type: ["string", "null"] }
+    ListedService:
+      allOf:
+        - $ref: "#/components/schemas/Service"
+        - type: object
+          required: [tutorName, tutorSlug, tutorTint, tutorIntake]
+          properties:
+            tutorName: { type: string }
+            tutorSlug: { type: string }
+            tutorTint: { type: string }
+            tutorIntake: { type: string, enum: [accepting, limited, full] }
+    WayToLearnInfo:
+      type: object
+      required: [way, label, plural, short, description, tutors]
+      properties:
+        way: { $ref: "#/components/schemas/WayToLearn" }
+        label: { type: string }
+        plural: { type: string }
+        short: { type: string }
+        description: { type: string }
+        tutors:
+          type: array
+          items:
+            $ref: "#/components/schemas/TutorLink"
+    TutorLink:
+      type: object
+      required: [name, slug, tint]
+      properties:
+        name: { type: string }
+        slug: { type: string }
+        tint: { type: string }
+    WorkspaceService:
+      type: object
+      required: [id, way, title, note, description, subject, level, pricePence, priceUnit, minutes, intake, maxStudents, startsAt, endsAt, meetings, schedule, ended]
+      properties:
+        id: { type: integer }
+        way: { $ref: "#/components/schemas/WayToLearn" }
+        title: { type: ["string", "null"] }
+        note: { type: ["string", "null"], description: "The short description, shown in full on cards." }
+        description: { type: ["string", "null"], description: "The long description, paragraphs split on blank lines." }
+        subject: { type: ["string", "null"] }
+        level: { type: ["string", "null"] }
+        pricePence: { type: ["integer", "null"], description: "0 is free; null asks about price." }
+        priceUnit:
+          oneOf:
+            - $ref: "#/components/schemas/ServicePriceUnit"
+            - type: "null"
+        minutes: { type: ["integer", "null"], description: "The length of one lesson or meeting." }
+        intake: { $ref: "#/components/schemas/ServiceIntake" }
+        maxStudents: { type: ["integer", "null"], description: "The most students at once." }
+        startsAt:
+          oneOf:
+            - $ref: "#/components/schemas/UkLocalTime"
+            - type: "null"
+        endsAt:
+          oneOf:
+            - $ref: "#/components/schemas/UkLocalTime"
+            - type: "null"
+        meetings: { type: ["integer", "null"] }
+        schedule: { type: ["string", "null"] }
+        ended: { type: boolean, description: "Dated and past its end, so listed under Past." }
+    WorkspaceServiceInput:
+      description: Blank text is stored as null. A `priceUnit` needs a `pricePence`; an `endsAt` needs a `startsAt` and must not be before it.
+      type: object
+      required: [way]
+      properties:
+        way: { $ref: "#/components/schemas/WayToLearn" }
+        title: { type: ["string", "null"] }
+        note: { type: ["string", "null"], maxLength: 140 }
+        description: { type: ["string", "null"] }
+        subject: { type: ["string", "null"] }
+        level: { type: ["string", "null"] }
+        pricePence: { type: ["integer", "null"], minimum: 0 }
+        priceUnit:
+          oneOf:
+            - $ref: "#/components/schemas/ServicePriceUnit"
+            - type: "null"
+        minutes: { type: ["integer", "null"], minimum: 1 }
+        intake: { $ref: "#/components/schemas/ServiceIntake" }
+        maxStudents: { type: ["integer", "null"], minimum: 1 }
+        startsAt:
+          oneOf:
+            - $ref: "#/components/schemas/UkLocalTime"
+            - type: "null"
+        endsAt:
+          oneOf:
+            - $ref: "#/components/schemas/UkLocalTime"
+            - type: "null"
+        meetings: { type: ["integer", "null"], minimum: 1 }
+        schedule: { type: ["string", "null"] }
+    WorkspaceServiceUpdate:
+      type: object
+      properties:
+        way: { $ref: "#/components/schemas/WayToLearn" }
+        title: { type: ["string", "null"] }
+        note: { type: ["string", "null"], maxLength: 140 }
+        description: { type: ["string", "null"] }
+        subject: { type: ["string", "null"] }
+        level: { type: ["string", "null"] }
+        pricePence: { type: ["integer", "null"], minimum: 0 }
+        priceUnit:
+          oneOf:
+            - $ref: "#/components/schemas/ServicePriceUnit"
+            - type: "null"
+        minutes: { type: ["integer", "null"], minimum: 1 }
+        intake: { $ref: "#/components/schemas/ServiceIntake" }
+        maxStudents: { type: ["integer", "null"], minimum: 1 }
+        startsAt:
+          oneOf:
+            - $ref: "#/components/schemas/UkLocalTime"
+            - type: "null"
+        endsAt:
+          oneOf:
+            - $ref: "#/components/schemas/UkLocalTime"
+            - type: "null"
+        meetings: { type: ["integer", "null"], minimum: 1 }
+        schedule: { type: ["string", "null"] }
     Error:
       type: object
       required: [error]
