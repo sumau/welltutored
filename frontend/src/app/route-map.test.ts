@@ -41,6 +41,17 @@ test("hides resource pages from visitors while public resources are off", () => 
   });
 });
 
+test("opens the Service editor for a new Service and for an existing one", () => {
+  assert.deepEqual(resolveRoute("/workspace/services/new", true), {
+    kind: "page",
+    page: "WorkspaceServiceEditor",
+  });
+  assert.deepEqual(resolveRoute("/workspace/services/12", true), {
+    kind: "page",
+    page: "WorkspaceServiceEditor",
+  });
+});
+
 test("keeps page metadata aligned with public and workspace routes", () => {
   const expectedMetadata = [
     {
