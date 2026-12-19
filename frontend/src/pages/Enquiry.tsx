@@ -3,7 +3,8 @@ import { useListTutors } from "@/client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { kinds } from "@/prototype/fixture";
+import { enquiryMessage, serviceById, viewService } from "@/prototype/fixture";
+import { ServiceCard } from "@/prototype/ServiceCard";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
@@ -33,14 +34,17 @@ export default function Enquiry() {
   // copied link keeps her and Back still leaves the page.
   const search = new URLSearchParams(useSearch());
   const chosenSlug = search.get("tutor") ?? "";
-  // PROTOTYPE (#176): "Ask about this" on a one-to-one or pair note adds
-  // ?kind=, so the message names the kind of lessons.
-  const chosenKind = search.get("kind");
+  // PROTOTYPE (#182): "Ask about this" and "Book a place" add ?service=, so
+  // the message names the Service and its dates, and its card shows in place
+  // of hers when it's dated. There's no database link to the Service.
+  const chosenService = serviceById(search.get("service") ?? "");
   const [location, navigate] = useLocation();
   const chooseTutor = React.useCallback((slug: string) => {
     if (slug === chosenSlug) return;
-    navigate(slug ? `${location}?tutor=${encodeURIComponent(slug)}` : location, { replace: true });
-  }, [chosenSlug, location, navigate]);
+    // PROTOTYPE: keep ?service= while the tutor stays the Service's.
+    const keep = chosenService && slug.startsWith(chosenService.tutorSlug) ? `&service=${chosenService.id}` : "";
+    navigate(slug ? `${location}?tutor=${encodeURIComponent(slug)}${keep}` : location, { replace: true });
+  }, [chosenSlug, chosenService, location, navigate]);
   const [formDirty, setFormDirty] = React.useState(false);
 
   if (isLoading) return <LoadingState message="Loading enquiry form..." />;
@@ -54,7 +58,11 @@ export default function Enquiry() {
   }
 
   const contactableTutors = tutors?.filter((tutor) => tutor.intake !== "full") ?? [];
-  const chosenTutor = contactableTutors.find((tutor) => tutor.slug === chosenSlug);
+  // PROTOTYPE: local databases sometimes carry edited slugs (maya-shah-test),
+  // so a prototype Service link also matches on how the slug starts.
+  const chosenTutor = contactableTutors.find((tutor) => tutor.slug === chosenSlug)
+    ?? (chosenService ? contactableTutors.find((tutor) => tutor.slug.startsWith(chosenSlug)) : undefined);
+  const service = chosenService && chosenSlug.startsWith(chosenService.tutorSlug) ? chosenService : undefined;
 
   // Not an error: every tutor is full for now.
   if (!contactableTutors.length) {
@@ -89,7 +97,10 @@ export default function Enquiry() {
             <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} className="lg:gap-[12px] lg:mb-[12px]" />
             {/* Her card once she's chosen, so it's clear who the enquiry is
                 for, its foot level with the form's. It links back to her profile. */}
-            {chosenTutor && (
+            {chosenTutor && service?.startsAt && (
+              <ServiceCard item={viewService(service)} preview className="hidden lg:flex lg:mt-auto max-w-[400px]" />
+            )}
+            {chosenTutor && !service?.startsAt && (
               <TutorCard
                 key={chosenTutor.slug}
                 tutor={chosenTutor}
@@ -116,12 +127,11 @@ export default function Enquiry() {
           <div className="paper-sheet p-6 md:p-8">
             <EnquiryForm
               tutors={contactableTutors}
-              initialTutorSlug={chosenTutor ? chosenSlug : ""}
+              initialTutorSlug={chosenTutor ? chosenTutor.slug : ""}
               onTutorChange={chooseTutor}
               onDirtyChange={setFormDirty}
-              initialMessage={chosenTutor && (chosenKind === "one-to-one" || chosenKind === "pair")
-                ? `Hi ${chosenTutor.firstName},\nI'd like to find out more about ${kinds[chosenKind].plural.toLowerCase()} with you.`
-                : undefined}
+              initialMessage={chosenTutor && service ? enquiryMessage(service, chosenTutor.firstName) : undefined}
+              initialSubjectLevel={chosenTutor && service ? [service.level, service.subject].filter(Boolean).join(" ") : undefined}
             />
           </div>
         </div>

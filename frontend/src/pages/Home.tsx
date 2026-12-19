@@ -119,7 +119,7 @@ export default function Home() {
           <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6]">
             Our tutors also run topic blocks, workshops and walking-talking mocks, each on a set date with a few places to book.
           </p>
-          <Link href="/prototype/sessions" className="md:col-start-2 md:row-start-1 rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit" data-testid="button-home-classes">
+          <Link href="/prototype/whats-on" className="md:col-start-2 md:row-start-1 rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit" data-testid="button-home-classes">
             See what's on
           </Link>
         </div>
