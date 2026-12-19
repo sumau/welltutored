@@ -29,7 +29,6 @@ const validProfile = {
   profileSummary: "A thoughtful tutor who makes complex ideas feel manageable.",
   university: "University of Cambridge",
   qualification: "First-class BA (Hons), English",
-  bio: "Maya helps students develop clear, confident arguments through careful discussion and specific feedback.",
   teachingIntro:
     "Sessions are built around conversation, careful questions, and practical next steps that students can use straight away.",
   teachingPoints: [
@@ -37,7 +36,6 @@ const validProfile = {
     { title: "Make it yours", body: "Develop language that sounds natural and confident in your own voice." },
     { title: "Edit kindly", body: "Use specific feedback to make one useful improvement at a time." },
   ],
-  rate: 45,
   experience: "Sep 2018 – Mar 2024 | Maths teacher, Example School",
   education: "Sep 2014 – Jun 2017 | BA Mathematics, University of Oxford",
   availability: "Weekday evenings after 4pm",

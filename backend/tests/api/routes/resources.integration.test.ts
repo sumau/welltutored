@@ -75,11 +75,9 @@ before(async () => {
     subject: "History",
     university: "University of Bristol",
     qualification: "First-class BA (Hons), History",
-    bio: "A history tutor for this isolated resources run.",
     teachingPoints: [
       { title: "Clarity", body: "We make difficult sources easier to understand." },
     ],
-    rate: "40",
     availability: "Weekday evenings after 4pm",
   };
   const [tutor, draftTutor] = await db

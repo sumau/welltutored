@@ -15,7 +15,6 @@ export function toTutorResponse(
     tint: normalizeTutorTint(tutor.tint),
     teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
     slug,
-    rate: Number(tutor.rate),
     resources,
   };
 }
