@@ -74,7 +74,7 @@ export const tutorBySlug = (slug: string) => tutors.find((t) => t.slug === slug)
 // Ways to learn: fixed, and described once for the whole site (the Owner
 // writes these). Only a label: any of them can be dated or not.
 
-export type Way = "one-to-one" | "pair" | "topic-block" | "mock" | "workshop" | "course";
+export type Way = "one-to-one" | "pair" | "group" | "topic-block" | "mock" | "workshop" | "course";
 
 export type WayInfo = {
   label: string;
@@ -97,6 +97,13 @@ export const ways: Record<Way, WayInfo> = {
     short: "Two students at the same level, sharing a lesson and the cost.",
     description:
       "Two students at a similar level, often friends or siblings, sharing one lesson and splitting the cost. It works best when both are working towards the same exam.",
+  },
+  group: {
+    label: "Group",
+    plural: "Group lessons",
+    short: "Regular lessons for a small group at the same level.",
+    description:
+      "Regular lessons for a small group of students at a similar level, usually three to six, working through the course together. Usually weekly and ongoing, and cheaper per student than one-to-one.",
   },
   "topic-block": {
     label: "Topic block",
@@ -128,7 +135,7 @@ export const ways: Record<Way, WayInfo> = {
   },
 };
 
-export const wayOrder: Way[] = ["one-to-one", "pair", "topic-block", "mock", "workshop", "course"];
+export const wayOrder: Way[] = ["one-to-one", "pair", "group", "topic-block", "mock", "workshop", "course"];
 export const waysToLearnHref = (way: Way) => `/prototype/ways-to-learn#${way}`;
 
 // ---------------------------------------------------------------------------
@@ -163,6 +170,8 @@ export const services: Service[] = [
   { id: "w2", tutorSlug: "sophie-williams", way: "one-to-one", title: "Quick check-ins before an exam", minutes: 30, price: 32, priceUnit: "per-lesson", places: "accepting", note: "Half an hour on one question you're stuck on, for students I already teach or have taught." },
   { id: "w3", tutorSlug: "sophie-williams", way: "pair", minutes: 60, price: 35, priceUnit: "per-lesson", places: "accepting" },
   { id: "a1", tutorSlug: "amina-patel", way: "one-to-one", minutes: 60, price: 55, priceUnit: "per-lesson", places: "accepting" },
+  // Ongoing group lessons.
+  { id: "a5", tutorSlug: "amina-patel", way: "group", subject: "Biology", level: "GCSE", minutes: 60, price: 25, priceUnit: "per-lesson", places: "limited", note: "A weekly group of up to five, working through the GCSE course one topic at a time." },
   // An undated workshop: any Way to learn can be ongoing.
   { id: "a2", tutorSlug: "amina-patel", way: "workshop", title: "Research methods for your school group", subject: "Psychology", level: "A-level", minutes: 90, places: "accepting", note: "I run this for a sixth-form class or study group on a date that suits you. Ask about price for your group size.", description: "Designed for groups of 4 to 20, online or in school if you're near Leeds. We cover sampling, experimental design, reliability and validity, and the 12-mark design question, with a short practical the group designs together.\n\nTell me your exam board and when your students sit Paper 2, and I'll fit the examples to it." },
   { id: "c1", tutorSlug: "clara-montgomery-abernethy", way: "one-to-one", minutes: 60, price: 50, priceUnit: "per-lesson", places: "limited", note: "Essay structure, source analysis and the reading that makes an argument stand out." },
