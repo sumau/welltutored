@@ -186,23 +186,14 @@ test("says so when no tutors are listed", async () => {
   await cleanupHome(rendered);
 });
 
-test("the enquiry steps link to safeguarding", async () => {
+test("Home has no safeguarding note", async () => {
   const rendered = await renderHome(async () =>
     new Response(JSON.stringify([tutor]), {
       headers: { "content-type": "application/json" },
     }),
   );
 
-  const safeguarding = rendered.container.querySelector("[data-testid=safeguarding-note]");
-  assert.match(safeguarding?.textContent ?? "", /Under-18s enquire through a parent or guardian/);
-  const { onOpenPolicy } = await import("@/lib/policy-dialog");
-  const opened: string[] = [];
-  const stopListening = onOpenPolicy((policy) => opened.push(policy));
-  await act(async () => {
-    rendered.container.querySelector<HTMLButtonElement>("[data-testid=safeguarding-link]")!.click();
-  });
-  stopListening();
-  assert.deepEqual(opened, ["safeguarding"]);
+  assert.equal(rendered.container.querySelector("[data-testid=safeguarding-note]"), null);
 
   await cleanupHome(rendered);
 });

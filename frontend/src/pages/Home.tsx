@@ -3,7 +3,6 @@ import { useListTutors } from "@/client";
 import { Link } from "wouter";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
-import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { enquirySteps } from "@/lib/enquiry-steps";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
@@ -104,7 +103,6 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <SafeguardingNote className="mt-[40px]" />
         </div>
       </section>
 
