@@ -3,7 +3,7 @@ import { Route, Switch } from "wouter";
 import { Shell } from "@/components/layout/Shell";
 import { LoadingState } from "@/components/LoadingState";
 import NotFound from "@/pages/not-found";
-import { PUBLIC_RESOURCES_ENABLED, PUBLIC_SERVICES_ENABLED } from "@/lib/features";
+import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { RouteMeta } from "./RouteMeta";
 import { routePaths } from "./route-map";
 
@@ -34,12 +34,8 @@ export function PublicRoutes() {
             {PUBLIC_RESOURCES_ENABLED && (
               <Route path={routePaths.public.resourceDetail} component={ResourceDetail} />
             )}
-            {PUBLIC_SERVICES_ENABLED && (
-              <Route path={routePaths.public.whatsOn} component={WhatsOn} />
-            )}
-            {PUBLIC_SERVICES_ENABLED && (
-              <Route path={routePaths.public.waysToLearn} component={WaysToLearn} />
-            )}
+            <Route path={routePaths.public.whatsOn} component={WhatsOn} />
+            <Route path={routePaths.public.waysToLearn} component={WaysToLearn} />
             <Route path={routePaths.public.enquiry} component={Enquiry} />
             <Route component={NotFound} />
           </Switch>

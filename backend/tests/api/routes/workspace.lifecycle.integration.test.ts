@@ -522,7 +522,7 @@ test("owner tutor lifecycle works end to end and remains owner-only", async () =
         teachingPoints: [
           { title: "Clarity", body: "We turn complex topics into clear next steps." },
           { title: "Practice", body: "We use focused questions to build exam confidence." },
-          { title: "Progress", body: "We review progress and adapt each lesson." },
+          { title: "", body: "" },
         ],
         rate: 45,
         availability: "Weekday evenings after 4pm",
@@ -551,6 +551,11 @@ test("owner tutor lifecycle works end to end and remains owner-only", async () =
     "Sep 2018 – Present | History teacher, Example School",
   );
   assert.equal(publicTutorProfile.body.education, "");
+  // A blank teaching point doesn't block publishing, and isn't public.
+  assert.deepEqual(
+    publicTutorProfile.body.teachingPoints.map((point: { title: string }) => point.title),
+    ["Clarity", "Practice"],
+  );
 
   const tooLongAvailability = await request(
     "/api/workspace/profile",

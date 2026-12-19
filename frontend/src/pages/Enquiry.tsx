@@ -9,7 +9,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { TutorCard } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
 import { enquirySteps } from "@/lib/enquiry-steps";
-import { PUBLIC_RESOURCES_ENABLED, PUBLIC_SERVICES_ENABLED } from "@/lib/features";
+import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceSummary } from "@/components/ServiceSummary";
 import {
   isBookable,
@@ -42,7 +42,7 @@ export default function Enquiry() {
   // "Ask about this" and "Book a place" add ?service=<id>. The Service is
   // found among her current ones in GET /tutors/{slug}; there's no database
   // link between an Enquiry and a Service.
-  const serviceId = PUBLIC_SERVICES_ENABLED ? Number(search.get("service")) || 0 : 0;
+  const serviceId = Number(search.get("service")) || 0;
   const profileQuery = useGetTutor(chosenSlug, {
     query: {
       ...publicTutorQueryOptions,

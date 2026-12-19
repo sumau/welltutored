@@ -78,7 +78,7 @@ export interface Tutor {
   /** @maxLength 4000 */
   education: string;
   teachingIntro: string;
-  /** @minItems 1 */
+  /** @maxItems 3 */
   teachingPoints: TeachingPoint[];
   rate: number;
   /** @maxLength 120 */

@@ -39,10 +39,18 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-const teachingPointSchema = z.object({
-  title: z.string().min(2, "Point title is required"),
-  body: z.string().min(10, "Point description should be at least 10 characters"),
-});
+// Teaching points are optional, but each is either blank or complete.
+const teachingPointSchema = z
+  .object({ title: z.string(), body: z.string() })
+  .superRefine((point, ctx) => {
+    if (!point.title.trim() && !point.body.trim()) return;
+    if (point.title.trim().length < 2) {
+      ctx.addIssue({ code: "custom", path: ["title"], message: "Give this point a title, or clear it" });
+    }
+    if (point.body.trim().length < 10) {
+      ctx.addIssue({ code: "custom", path: ["body"], message: "Describe this point in at least 10 characters, or clear it" });
+    }
+  });
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -57,7 +65,7 @@ const profileSchema = z.object({
   experience: z.string().max(4000, "Experience must be 4,000 characters or fewer"),
   education: z.string().max(4000, "Education must be 4,000 characters or fewer"),
   teachingIntro: z.string().min(20, "Teaching introduction should be at least 20 characters").max(200, "Teaching approach must be 200 characters or fewer"),
-  teachingPoints: z.array(teachingPointSchema).length(3),
+  teachingPoints: z.array(teachingPointSchema).max(3),
   rate: z.coerce.number<number>().min(0, "Rate must be positive"),
   availability: z.string().max(120, "Availability must be 120 characters or fewer"),
   intake: z.enum([
@@ -265,7 +273,6 @@ export default function WorkspaceProfile() {
         qualification: "a qualification",
         bio: "a biography of at least 20 characters",
         teachingIntro: "a teaching approach of at least 20 characters",
-        teachingPoints: "three complete teaching principles",
         rate: "a valid hourly rate",
       };
       const missingFields = Array.from(
@@ -787,7 +794,7 @@ export default function WorkspaceProfile() {
               <div className="space-y-5">
                 <div>
                   <h3 className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Teaching Principles</h3>
-                  <p className="mt-2 text-xs text-muted-foreground">Add the three ideas that define your approach.</p>
+                  <p className="mt-2 text-xs text-muted-foreground">Optional: up to three ideas that define your approach, shown on your profile below About. Leave any you don't need blank.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-5">
                   {([0, 1, 2] as const).map((index) => (

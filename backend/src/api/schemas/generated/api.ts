@@ -30,7 +30,7 @@ export const listTutorsResponseTeachingPointsItemTitleMin = 2;
 
 export const listTutorsResponseTeachingPointsItemBodyMin = 10;
 
-export const listTutorsResponseTeachingPointsMin = 1;
+export const listTutorsResponseTeachingPointsMax = 3;
 
 export const listTutorsResponseAvailabilityMax = 120;
 
@@ -55,7 +55,7 @@ export const ListTutorsResponseItem = zod.object({
   "teachingPoints": zod.array(zod.object({
   "title": zod.string().min(listTutorsResponseTeachingPointsItemTitleMin),
   "body": zod.string().min(listTutorsResponseTeachingPointsItemBodyMin)
-})).min(listTutorsResponseTeachingPointsMin),
+})).max(listTutorsResponseTeachingPointsMax),
   "rate": zod.number(),
   "availability": zod.string().max(listTutorsResponseAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']),
@@ -100,7 +100,7 @@ export const getTutorResponseOneTeachingPointsItemTitleMin = 2;
 
 export const getTutorResponseOneTeachingPointsItemBodyMin = 10;
 
-export const getTutorResponseOneTeachingPointsMin = 1;
+export const getTutorResponseOneTeachingPointsMax = 3;
 
 export const getTutorResponseOneAvailabilityMax = 120;
 
@@ -125,7 +125,7 @@ export const GetTutorResponse = zod.object({
   "teachingPoints": zod.array(zod.object({
   "title": zod.string().min(getTutorResponseOneTeachingPointsItemTitleMin),
   "body": zod.string().min(getTutorResponseOneTeachingPointsItemBodyMin)
-})).min(getTutorResponseOneTeachingPointsMin),
+})).max(getTutorResponseOneTeachingPointsMax),
   "rate": zod.number(),
   "availability": zod.string().max(getTutorResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']),

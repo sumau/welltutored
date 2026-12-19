@@ -66,7 +66,6 @@ Enquiry is the main thing a visitor does.
 - A `full` Tutor cannot receive Enquiries, so her Services show but can't be
   booked.
 - No visitor accounts, sign-in or on-site payment.
-- Services are hidden from visitors while a feature switch is off.
 - Resources are hidden from visitors while a feature switch is off.
 - Tutor profile edits are held as a draft until published, so editing never
   changes what visitors see.
@@ -79,9 +78,7 @@ Enquiry is the main thing a visitor does.
 - None of these exist, so they must not be invented: testimonials, reviews,
   student results, exam-grade statistics, numbers of students, press, and
   place counts on Services. Service prices are the Tutor's own, set by her
-  in the Workspace, and are shown as they are. Until Services are public,
-  the profile's single rate stays labelled illustrative; at launch her
-  one-to-one price replaces it.
+  in the Workspace, and are shown as they are.
 
 ## Product Principles
 
