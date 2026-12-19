@@ -3,8 +3,8 @@ import { useListTutors } from "@/client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { enquiryMessage, serviceById, viewService } from "@/prototype/fixture";
-import { ServiceCard } from "@/prototype/ServiceCard";
+import { enquiryMessage, serviceById, titleOf, viewService } from "@/prototype/fixture";
+import { ServiceSummary } from "@/prototype/ServiceSummary";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
@@ -35,8 +35,10 @@ export default function Enquiry() {
   const search = new URLSearchParams(useSearch());
   const chosenSlug = search.get("tutor") ?? "";
   // PROTOTYPE (#182): "Ask about this" and "Book a place" add ?service=, so
-  // the message names the Service and its dates, and its card shows in place
-  // of hers when it's dated. There's no database link to the Service.
+  // the message names the Service and its dates, a compact summary of it
+  // takes the place of the steps and her card, and the form leaves out the
+  // tutor and subject, which come from the Service. There's no database link
+  // to the Service.
   const chosenService = serviceById(search.get("service") ?? "");
   const [location, navigate] = useLocation();
   const chooseTutor = React.useCallback((slug: string) => {
@@ -92,15 +94,23 @@ export default function Enquiry() {
               className="font-serif text-[clamp(34px,4vw,48px)] leading-[1.08] m-0"
               data-testid="enquiry-title"
             >
-              Make an enquiry
+              {/* PROTOTYPE (#182): a dated Service is booked, matching the
+                  "Book a place" link and the message. */}
+              {chosenTutor && service?.startsAt ? "Book a place" : "Make an enquiry"}
             </h1>
-            <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} className="lg:gap-[12px] lg:mb-[12px]" />
+            {chosenTutor && service ? (
+              <div className="flex flex-col gap-[18px] max-w-[420px] lg:mt-[14px]">
+                <ServiceSummary item={viewService(service)} />
+                <Link href={`/prototype/tutors/${service.tutorSlug}`} className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline w-fit">
+                  More about {chosenTutor.firstName} <ArrowRight size={14} />
+                </Link>
+              </div>
+            ) : (
+              <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} className="lg:gap-[12px] lg:mb-[12px]" />
+            )}
             {/* Her card once she's chosen, so it's clear who the enquiry is
                 for, its foot level with the form's. It links back to her profile. */}
-            {chosenTutor && service?.startsAt && (
-              <ServiceCard item={viewService(service)} preview className="hidden lg:flex lg:mt-auto max-w-[400px]" />
-            )}
-            {chosenTutor && !service?.startsAt && (
+            {chosenTutor && !service && (
               <TutorCard
                 key={chosenTutor.slug}
                 tutor={chosenTutor}
@@ -131,7 +141,11 @@ export default function Enquiry() {
               onTutorChange={chooseTutor}
               onDirtyChange={setFormDirty}
               initialMessage={chosenTutor && service ? enquiryMessage(service, chosenTutor.firstName) : undefined}
-              initialSubjectLevel={chosenTutor && service ? [service.level, service.subject].filter(Boolean).join(" ") : undefined}
+              initialSubjectLevel={chosenTutor && service ? [service.level, service.subject].filter(Boolean).join(" ") || titleOf(service) : undefined}
+              lockTutorAndSubject={Boolean(chosenTutor && service)}
+              submitLabel={chosenTutor && service?.startsAt ? "Book a place" : undefined}
+              successMessage={chosenTutor && service?.startsAt ? `${chosenTutor.firstName} will confirm your place by email.` : undefined}
+              successTitle={chosenTutor && service?.startsAt ? `Request sent to ${chosenTutor.firstName}` : undefined}
             />
           </div>
         </div>

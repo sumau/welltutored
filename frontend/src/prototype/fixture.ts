@@ -135,7 +135,8 @@ export type Service = {
   tutorSlug: string;
   way: Way;
   title?: string;
-  note?: string;
+  note?: string; // the short description, on the card in full; at most SHORT_DESCRIPTION_MAX
+  description?: string; // the long description: "What happens on the day" when booking, only if written
   subject?: string;
   level?: string;
   price?: number; // pounds; 0 is Free; missing is "Ask about price"
@@ -157,16 +158,16 @@ export const services: Service[] = [
   { id: "w3", tutorSlug: "sophie-williams", way: "pair", minutes: 60, price: 35, priceUnit: "per-lesson", places: "accepting" },
   { id: "a1", tutorSlug: "amina-patel", way: "one-to-one", minutes: 60, price: 55, priceUnit: "per-lesson", places: "accepting" },
   // An undated workshop: any Way to learn can be ongoing.
-  { id: "a2", tutorSlug: "amina-patel", way: "workshop", title: "Research methods for your school group", subject: "Psychology", level: "A-level", minutes: 90, places: "accepting", note: "I run this for a sixth-form class or study group on a date that suits you. Ask about price for your group size." },
+  { id: "a2", tutorSlug: "amina-patel", way: "workshop", title: "Research methods for your school group", subject: "Psychology", level: "A-level", minutes: 90, places: "accepting", note: "I run this for a sixth-form class or study group on a date that suits you. Ask about price for your group size.", description: "Designed for groups of 4 to 20, online or in school if you're near Leeds. We cover sampling, experimental design, reliability and validity, and the 12-mark design question, with a short practical the group designs together.\n\nTell me your exam board and when your students sit Paper 2, and I'll fit the examples to it." },
   { id: "c1", tutorSlug: "clara-montgomery-abernethy", way: "one-to-one", minutes: 60, price: 50, priceUnit: "per-lesson", places: "limited", note: "Essay structure, source analysis and the reading that makes an argument stand out." },
   { id: "n1", tutorSlug: "nora-lewis", way: "one-to-one", minutes: 60, price: 60, priceUnit: "per-lesson", places: "full" },
 
   // --- Dated, upcoming ----------------------------------------------------
   // A run under way: started 9 Dec, ends 13 Jan. Listed, can't be booked.
   { id: "c2", tutorSlug: "clara-montgomery-abernethy", way: "topic-block", title: "Cold War essays that hold together", subject: "History", level: "A-level", minutes: 60, meetings: 4, schedule: "Wednesdays 17:30–18:30", price: 60, priceUnit: "total", places: "full", startsAt: "2026-12-09T17:30", endsAt: "2027-01-13T18:30", note: "Four evenings on planning and writing the 25-mark Cold War essay: 9 and 16 December, then 6 and 13 January." },
-  { id: "w4", tutorSlug: "sophie-williams", way: "topic-block", title: "Algebra that behaves", subject: "Maths", level: "GCSE", minutes: 75, meetings: 3, schedule: "Tuesdays 17:00–18:15", price: 50, priceUnit: "total", places: "limited", startsAt: "2027-01-12T17:00", endsAt: "2027-01-26T18:15", note: "For students who lose marks on the algebra inside harder questions. Never more than six, so everyone gets a turn at the board." },
+  { id: "w4", tutorSlug: "sophie-williams", way: "topic-block", title: "Algebra that behaves", subject: "Maths", level: "GCSE", minutes: 75, meetings: 3, schedule: "Tuesdays 17:00–18:15", price: 50, priceUnit: "total", places: "limited", startsAt: "2027-01-12T17:00", endsAt: "2027-01-26T18:15", note: "For students who lose marks on the algebra inside harder questions. Never more than six, so everyone gets a turn at the board.", description: "Week 1 is rearranging and substitution, week 2 factorising and quadratics, week 3 simultaneous equations and inequalities. Each evening starts with a five-question warm-up and ends with two real exam questions done together.\n\nYou'll need a calculator and paper; I send a short worksheet the day before each session. Missed one? I'll send the notes and the questions we did." },
   { id: "c3", tutorSlug: "clara-montgomery-abernethy", way: "topic-block", title: "The source question, step by step", subject: "History", level: "GCSE", minutes: 60, meetings: 2, schedule: "Tuesdays 17:30–18:30", price: 30, priceUnit: "total", places: "full", startsAt: "2027-01-19T17:30", endsAt: "2027-01-26T18:30", note: "Provenance, content and context, with a past source paper marked together at the end." },
-  { id: "m2", tutorSlug: "maya-shah", way: "mock", title: "Macbeth and An Inspector Calls", subject: "English Literature", level: "GCSE", minutes: 105, price: 20, places: "limited", startsAt: "2027-01-23T10:00", note: "Paper 1 Section A and Paper 2 Section A, written live in full. I share my annotated answers afterwards." },
+  { id: "m2", tutorSlug: "maya-shah", way: "mock", title: "Macbeth and An Inspector Calls", subject: "English Literature", level: "GCSE", minutes: 105, price: 20, places: "limited", startsAt: "2027-01-23T10:00", note: "Paper 1 Section A and Paper 2 Section A, written live in full. I share my annotated answers afterwards.", description: "We start at 10:00 sharp with the Macbeth extract question, 50 minutes, timed, cameras on but mics off. I write my own answer at the same time on a shared screen, so you can see how a top-band answer is planned and where I change my mind.\n\nAfter a 5-minute break we do the same for An Inspector Calls. In the last 10 minutes I go through the three things most people miss, and you can ask anything.\n\nAfterwards I email everyone my annotated answers and the mark scheme. If you'd like your own answer marked, send it within a week and I'll return it with comments for £10." },
   // A dated one-to-one: a single lesson on a set date.
   { id: "m5", tutorSlug: "maya-shah", way: "one-to-one", title: "Mock results: one lesson to go through yours", level: "GCSE and A-level", minutes: 45, price: 40, places: "limited", startsAt: "2027-01-25T16:00", note: "Bring your marked mock paper and we'll turn the comments into a plan for the next three months." },
   { id: "a3", tutorSlug: "amina-patel", way: "workshop", title: "Research methods without the panic", subject: "Psychology", level: "A-level", minutes: 60, price: 15, places: "accepting", startsAt: "2027-01-28T18:00", note: "Sampling, validity and the 12-mark design question, taken apart one at a time." },
@@ -191,6 +192,9 @@ export const services: Service[] = [
   // Seventh: older than the 6 shown, so it doesn't appear.
   { id: "p7", tutorSlug: "sophie-williams", way: "mock", title: "GCSE Maths Paper 1", subject: "Maths", level: "GCSE", minutes: 90, price: 15, places: "accepting", startsAt: "2026-10-03T10:00", note: "A full Paper 1 worked live." },
 ];
+
+// Short enough that the card shows it whole, at most about four lines.
+export const SHORT_DESCRIPTION_MAX = 140;
 
 export type ServiceView = Service & { tutor: ProtoTutor };
 

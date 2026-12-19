@@ -12,6 +12,7 @@ import {
   isUnderWay,
   placesLabels,
   services as allServices,
+  SHORT_DESCRIPTION_MAX,
   titleOf,
   tutorBySlug,
   wayOrder,
@@ -214,8 +215,11 @@ function ServiceForm({
             <Input className={fieldClass} value={item.title ?? ""} placeholder={item.way === "mock" ? "GCSE Maths Paper 1" : way.plural} onChange={(e) => onChange({ title: e.target.value || undefined })} />
           </Field>
         </div>
-        <Field label="In your own words (optional)" hint="What it covers, who it's for, how you run it.">
-          <Textarea className="bg-white rounded-[10px] min-h-[80px] text-[15px] md:text-[15px]" value={item.note ?? ""} onChange={(e) => onChange({ note: e.target.value || undefined })} />
+        <Field label="Short description" hint={`On the card, in full: what it covers and who it's for. ${(item.note ?? "").length} of ${SHORT_DESCRIPTION_MAX} characters.`}>
+          <Textarea className="bg-white rounded-[10px] min-h-[80px] text-[15px] md:text-[15px]" maxLength={SHORT_DESCRIPTION_MAX} value={item.note ?? ""} onChange={(e) => onChange({ note: e.target.value || undefined })} />
+        </Field>
+        <Field label="Long description (optional)" hint={`Shown under "What happens on the day" when a parent books. Leave it blank and that link doesn't appear.`}>
+          <Textarea className="bg-white rounded-[10px] min-h-[120px] text-[15px] md:text-[15px]" value={item.description ?? ""} onChange={(e) => onChange({ description: e.target.value || undefined })} />
         </Field>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-[14px]">
           <Field label="Subject (optional)">

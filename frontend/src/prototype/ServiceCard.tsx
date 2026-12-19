@@ -90,7 +90,7 @@ export function ServiceCard({
           </p>
         )}
         {item.note && (
-          <p className="text-[15px] text-foreground/75 leading-[1.55] m-0 mb-[14px] line-clamp-2">{item.note}</p>
+          <p className="text-[15px] text-foreground/75 leading-[1.55] m-0 mb-[14px]">{item.note}</p>
         )}
         <p className="mt-auto m-0 pt-[12px] border-t border-foreground/20 text-[15px] font-semibold text-foreground">
           {[shape, formatPrice(item)].filter(Boolean).join(" · ")}

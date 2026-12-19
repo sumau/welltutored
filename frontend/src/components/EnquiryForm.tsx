@@ -17,6 +17,13 @@ interface EnquiryFormProps {
   // form, which starts with the Session filled in.
   initialMessage?: string;
   initialSubjectLevel?: string;
+  // PROTOTYPE (#182): when the page already shows the Service, the tutor and
+  // subject come from it and their fields are left out. They're still sent.
+  lockTutorAndSubject?: boolean;
+  // PROTOTYPE (#182): the success screen's heading and what it says next, in
+  // place of the usual ones, when booking a place. Not shown if delivery failed.
+  successMessage?: string;
+  successTitle?: string;
   submitLabel?: string;
 }
 
@@ -28,7 +35,7 @@ function startingMessage(tutors: Tutor[], tutorSlug: string, override?: string) 
   return `Hi ${firstName || "there"},\nI'd like to find out more about lessons with you and how you work.`;
 }
 
-export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange, initialMessage, initialSubjectLevel = "", submitLabel = "Send enquiry" }: EnquiryFormProps) {
+export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange, initialMessage, initialSubjectLevel = "", lockTutorAndSubject = false, successMessage, successTitle, submitLabel = "Send enquiry" }: EnquiryFormProps) {
   const createEnquiry = useCreateEnquiry();
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
   const [submitError, setSubmitError] = useState("");
@@ -174,10 +181,10 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           <Check size={24} />
         </div>
         <h2 className="font-serif text-[30px] md:text-[36px] leading-[1.15] mb-4">
-          {receipt.deliveryStatus === "delivered" ? `Enquiry sent to ${receipt.tutorName}` : receipt.deliveryStatus === "failed" ? `Enquiry recorded for ${receipt.tutorName}, delivery needs attention` : `Enquiry recorded for ${receipt.tutorName}`}
+          {successTitle && receipt.deliveryStatus !== "failed" ? successTitle : receipt.deliveryStatus === "delivered" ? `Enquiry sent to ${receipt.tutorName}` : receipt.deliveryStatus === "failed" ? `Enquiry recorded for ${receipt.tutorName}, delivery needs attention` : `Enquiry recorded for ${receipt.tutorName}`}
         </h2>
         <p className="text-muted-foreground text-[16px] leading-[1.6] max-w-[360px] mx-auto mb-8">
-          {receipt.message}
+          {successMessage && receipt.deliveryStatus !== "failed" ? successMessage : receipt.message}
         </p>
         <button
           type="button"
@@ -242,6 +249,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         </div>
 
         {/* Tutor and subject, side by side so the form fits a laptop screen */}
+        {!lockTutorAndSubject && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {tutors.length > 0 && (
             <label htmlFor="enquiry-tutor" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
@@ -289,6 +297,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
             {showError("subjectLevel") && <span id="enquiry-subject-level-error" className="font-normal text-destructive" role="alert">{errors.subjectLevel}</span>}
           </label>
         </div>
+        )}
 
         {/* Student Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
