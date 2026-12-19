@@ -12,7 +12,7 @@ web
   daughter and a female secondary or A-level student looking for help both
   read the public site, often together. Copy and design must work for either
   reader without talking down to the student or past the parent.
-- **Tutors** maintain their own profile, the ways to learn they offer,
+- **Tutors** maintain their own profile, the Formats they offer,
   their dated Classes and the Resources they write, and read their Enquiries,
   in the private Workspace.
 - **The Owner** manages every Tutor profile and approves Workspace Accounts.
@@ -20,12 +20,12 @@ web
 ## Product Purpose
 
 Well Tutored helps families find women tutors and learn with them in the way
-that suits them. Each Tutor ticks the ways to learn she offers from a
+that suits them. Each Tutor ticks the Formats she offers from a
 list described once for the whole site. Some, like one-to-one lessons, are
 arranged through an Enquiry to the named Tutor, who replies herself; others,
 like workshops, run as dated Classes.
 
-Success is a visitor finding a Tutor and a way to learn that fit, then
+Success is a visitor finding a Tutor and a Format that fit, then
 sending an Enquiry, whether about lessons or for a place on a Class. The
 Enquiry is the main thing a visitor does.
 
@@ -36,8 +36,8 @@ Enquiry is the main thing a visitor does.
 - A small, hand-picked group of named Tutors (up to about 15), not an open
   marketplace. The Owner chooses every Tutor. It may grow, but not to the
   point of needing search, filters or ratings.
-- Each Tutor decides which ways to learn she offers, and can add a short note in her
-  own words to each; no two profiles need offer the same menu.
+- Each Tutor decides which Formats she offers, and can add a short note in
+  her own words to each; no two profiles need offer the same menu.
 - Each Tutor has deep expertise in her subject, shown through her university
   background and qualification.
 - The chosen Tutor reads each Enquiry and replies herself. There is no instant
@@ -60,9 +60,9 @@ Enquiry is the main thing a visitor does.
 ## Capabilities and Constraints
 
 - Terminology follows the repo's `GLOSSARY.md`: Tutor, Directory, Resource,
-  Enquiry, Way to learn, Service, Class, Intake (`accepting` / `limited` / `full`),
+  Enquiry, Format, Service, Class, Intake (`accepting` / `limited` / `full`),
   Availability, Workspace, Owner. Avoid the words it lists under each term.
-  Public copy says "ways to learn", not "services".
+  Public copy says "ways to learn", not "formats" or "services".
 - A `full` Tutor cannot receive Enquiries, so her Classes show but can't be
   booked.
 - No visitor accounts, sign-in or on-site payment.

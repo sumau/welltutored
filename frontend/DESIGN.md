@@ -359,7 +359,7 @@ two sit side by side without clashing.
 - **Places pill:** on the leaf's top edge at the right, half on and half off,
   like a tutor card's intake pill, in the Intake pill styles: "Places
   available" (green dot), "Few places left" (amber) or "Full" (Full Pale).
-- **Body:** on white, the title with an arrow; the way-to-learn label, who runs it
+- **Body:** on white, the title with an arrow; the Format label, who runs it
   (left out on her own profile) and the level; two lines of description;
   then the length (with "each" for several meetings) and price, or "Free",
   over a 20% rule.
@@ -370,18 +370,18 @@ two sit side by side without clashing.
 - **Grid:** one, two, then three columns, 28px apart across and 44px down,
   under month headings on What's on.
 
-### Way-to-learn label
-A way to learn's name in its card's or page's text, never a badge or a coloured tag:
+### Format label
+A Format's name in its card's or page's text, never a badge or a coloured tag:
 "Workshop with Sophie · GCSE" on a Class card. On a Class page it links to the
-way to learn's section on Ways to learn (`/ways-to-learn#<slug>`).
+Format's section on the Ways to learn page (`/ways-to-learn#<slug>`).
 
 ### Ways to learn with her name
 On a tutor's profile, a compact list under her intro rather than a section of
 cards, since Ways to learn already explains each one. A bold 22px heading
-with a "What each one is like" link level with it, then one row per way to
-learn she offers, those arranged by Enquiry first, between Hairline rules.
-Each row has its plural name, bold and underlined, linking to its Ways to learn
-section; then, for one arranged by Enquiry, her length and price ("1 hr ·
+with a "What each one is like" link level with it, then one row per Format
+she offers, those arranged by Enquiry first, between Hairline rules.
+Each row has its plural name, bold and underlined, linking to its section on
+the Ways to learn page; then, for one arranged by Enquiry, her length and price ("1 hr ·
 £45 a lesson") with "Ask about this" at the right, or "Full for now" if she
 is full; for a dated one, "2 coming up" linking to Coming up with her name,
 or "Nothing scheduled just now" in Quiet Ink. Her note follows in Quiet Ink

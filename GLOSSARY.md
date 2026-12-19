@@ -35,22 +35,23 @@ a visitor does, and the only way an unauthenticated person writes to the
 system.
 _Avoid_: Contact, lead, message, request
 
-**Way to learn**:
+**Format**:
 A form of tuition the site offers, such as one-to-one lessons or a workshop,
 with one label and description for the whole site. Each is either arranged by
 Enquiry, where a Tutor's Service carries her length and price, or dated, run
-as Classes. The list lives in code beside the `way_to_learn` enum and nowhere
-else, so the docs never list or count them.
-_Avoid_: Kind, Session type, format, product
+as Classes. The list lives in code beside the `tuition_format` enum and
+nowhere else, so the docs never list or count them. Public copy calls Formats
+"ways to learn".
+_Avoid_: Way to learn, Kind, Session type, methodology, product
 
 **Service**:
-A Tutor offering a Way to learn. She has at most one Service for each, with an
-optional short note in her own words. A Service for a Way to learn arranged
-by Enquiry also carries her length and price.
+A Tutor offering a Format. She has at most one Service for each, with an
+optional short note in her own words. A Service for a Format arranged by
+Enquiry also carries her length and price.
 _Avoid_: Session, Offering, package
 
 **Class**:
-One specific run of a dated Way to learn on one topic, belonging to one of a
+One specific run of a dated Format on one topic, belonging to one of a
 Tutor's Services, with its own title, details, start and optional end. Its
 places are `accepting`, `limited` or `full`, like Intake, with no count. A
 visitor books a place by sending an Enquiry that names the Class in its
