@@ -1,11 +1,11 @@
 import { ChevronDown } from "lucide-react";
 import { addMinutes, format, parseISO } from "date-fns";
 import { intakePillClasses, intakePillDotClasses } from "@/lib/intake";
-import { formatLength, formatPrice, placesLabels, titleOf, ways, type ServiceView } from "./fixture";
+import { formatLength, formatMaxPlaces, formatPrice, placesLabels, titleOf, ways, type ServiceView } from "./fixture";
 
 // PROTOTYPE (#182): the Service at the top of "Book a place", in place of its
 // extended card. A compact strip: a block of the Tutor's tint with the date,
-// then the title, who runs it, the length, price and places. No outer box, so
+// then the title, who runs it, the length, most students, price and places. No outer box, so
 // it doesn't compete with the form's paper. Under it, her short description,
 // then her long one, if she wrote one, behind "What happens on the day",
 // closed to start with, so on a phone the form follows straight after.
@@ -20,7 +20,7 @@ export function ServiceSummary({ item, availability, className = "" }: { item: S
     : "";
   const length = item.minutes ? formatLength(item.minutes) : "";
   const shape = item.meetings && item.meetings > 1 ? `${item.meetings} × ${length || "lessons"}` : length;
-  const facts = [shape, formatPrice(item)].filter(Boolean).join(" · ");
+  const facts = [shape, formatMaxPlaces(item), formatPrice(item)].filter(Boolean).join(" · ");
   // Untitled, the title is already the Way to learn's name, so it isn't repeated.
   const who = [item.title ? `${ways[item.way].label} with ${tutor.name}` : `With ${tutor.name}`, item.level].filter(Boolean).join(" · ");
 

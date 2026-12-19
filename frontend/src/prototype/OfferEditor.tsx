@@ -272,6 +272,9 @@ function ServiceForm({
               {(Object.keys(placesLabels) as Intake[]).map((p) => <option key={p} value={p}>{placesLabels[p]}</option>)}
             </select>
           </Field>
+          <Field label="Most students (optional)" hint='Shows as "Up to 6 students".'>
+            <Input className={fieldClass} type="number" min={1} value={item.maxPlaces ?? ""} onChange={(e) => onChange({ maxPlaces: e.target.value ? Math.max(1, Number(e.target.value)) : undefined })} />
+          </Field>
         </div>
 
         <div className="rounded-[10px] border border-border bg-secondary/40 px-[16px] py-[14px] grid gap-[14px]">

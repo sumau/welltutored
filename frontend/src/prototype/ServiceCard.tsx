@@ -3,14 +3,15 @@ import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { addMinutes, format, parseISO } from "date-fns";
 import { intakePillClasses, intakePillDotClasses } from "@/lib/intake";
-import { enquireHref, formatLength, formatPrice, hasEnded, isUnderWay, placesLabels, titleOf, ways, type ServiceView } from "./fixture";
+import { enquireHref, formatLength, formatMaxPlaces, formatPrice, hasEnded, isUnderWay, placesLabels, titleOf, ways, type ServiceView } from "./fixture";
 
 // PROTOTYPE (#182): a Service as a calendar leaf, carried over from the #176
 // Class card. Straight white paper, a block of the Tutor's tint at full
 // strength holding the date and time (when undated, her Availability if the
 // page has it, else "Times to suit you"), the
 // places pill on its top edge; then the title (or the Way to learn's name),
-// the Way to learn and who runs it, her note, and the length and price. Used
+// the Way to learn and who runs it, her note, and the length, most students
+// and price. Used
 // on What's on and, for every Service, on the Tutor's profile.
 //
 // It links straight to "Book a place" (/enquire?tutor=…&service=…) while it
@@ -102,7 +103,7 @@ export function ServiceCard({
           <p className="text-[15px] text-foreground/75 leading-[1.55] m-0 mb-[14px]">{item.note}</p>
         )}
         <p className="mt-auto m-0 pt-[12px] border-t border-foreground/20 text-[15px] font-semibold text-foreground">
-          {[shape, formatPrice(item)].filter(Boolean).join(" · ")}
+          {[shape, formatMaxPlaces(item), formatPrice(item)].filter(Boolean).join(" · ")}
         </p>
       </div>
     </>
