@@ -15,7 +15,7 @@ const Enquiry = lazy(() => import("@/pages/Enquiry"));
 // PROTOTYPE: Ways to learn and Services (#182), from local fixture data.
 const ProtoWhatsOn = lazy(() => import("@/prototype/WhatsOn"));
 const ProtoTutorOffers = lazy(() => import("@/prototype/TutorOffers"));
-const ProtoOfferEditor = lazy(() => import("@/prototype/OfferEditor"));
+const ProtoServiceEditor = lazy(() => import("@/prototype/ServiceEditor"));
 const ProtoWaysToLearn = lazy(() => import("@/prototype/WaysToLearn"));
 
 function RouteLoading() {
@@ -40,7 +40,7 @@ export function PublicRoutes() {
             <Route path={routePaths.public.enquiry} component={Enquiry} />
             <Route path="/prototype/whats-on" component={ProtoWhatsOn} />
             <Route path="/prototype/tutors/:slug" component={ProtoTutorOffers} />
-            <Route path="/prototype/workspace/services" component={ProtoOfferEditor} />
+            <Route path="/prototype/workspace/services" component={ProtoServiceEditor} />
             <Route path="/prototype/ways-to-learn" component={ProtoWaysToLearn} />
             <Route component={NotFound} />
           </Switch>

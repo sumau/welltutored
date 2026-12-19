@@ -38,7 +38,7 @@ const order = (a: Service, b: Service) =>
   Number(isDated(a)) - Number(isDated(b)) ||
   (a.startsAt ?? "").localeCompare(b.startsAt ?? "");
 
-export default function OfferEditor() {
+export default function ServiceEditor() {
   const tutor = tutorBySlug(TUTOR)!;
   const [list, setList] = React.useState<Service[]>(() => allServices.filter((s) => s.tutorSlug === TUTOR));
   // Services with "Runs on set dates" ticked, start or not.
