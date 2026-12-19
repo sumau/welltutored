@@ -23,7 +23,7 @@ import {
   type Way,
 } from "./fixture";
 
-// PROTOTYPE (#182): the Workspace "What you offer" section and the one
+// PROTOTYPE (#182): the Workspace "Your Services" section and the one
 // Service editor. Each Service is one offer; the dates sit behind "Runs on
 // set dates", so a plain one-to-one stays a short form. Past Services are
 // listed separately. Duplicate opens a copy with its dates cleared. In the
@@ -101,7 +101,7 @@ export default function ServiceEditor() {
         <p className="m-0 mb-[10px] text-[13px] text-muted-foreground">Prototype of a Workspace section · signed in as {tutor.name}</p>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-[18px] mb-[28px]">
           <div>
-            <h1 className="text-[clamp(32px,4vw,44px)] leading-[1.05] tracking-[-0.03em] font-bold m-0 mb-[10px]">What you offer</h1>
+            <h1 className="text-[clamp(32px,4vw,44px)] leading-[1.05] tracking-[-0.03em] font-bold m-0 mb-[10px]">Your Services</h1>
             <p className="m-0 max-w-[40em] text-[16px] leading-[1.6] text-muted-foreground">
               Add each thing you offer: a one-to-one, a pair, a mock on a set date. They go live on your profile straight away. Anything with dates also goes on What's on.
               We explain each way to learn on{" "}
