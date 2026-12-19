@@ -65,10 +65,7 @@ export default function WhatsOn() {
             <strong className="font-semibold text-foreground">
               Workshops, live mocks, topic blocks and courses on set dates, each run by one of our tutors.
             </strong>{" "}
-            Ask for a place with a short form, and the tutor confirms it herself.{" "}
-            <Link href="/ways-to-learn" className="font-semibold text-foreground underline underline-offset-4">
-              What each way to learn is like
-            </Link>
+            Ask for a place, and she confirms it herself.
           </p>
         </div>
       </section>
