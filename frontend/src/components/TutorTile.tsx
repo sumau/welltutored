@@ -1,27 +1,7 @@
 import * as React from "react";
 import { Link } from "wouter";
-import { Atom, BookOpen, Brain, Calculator, FlaskConical, Globe, Landmark, Languages, Music, type LucideIcon } from "lucide-react";
 import type { Tutor } from "@/client";
 import { intakeLabels, intakePillClasses, intakePillDotClasses } from "@/lib/intake";
-
-// PROTOTYPE (#200): one icon per seed tutor, hard-coded by slug. The real
-// build stores the Owner's pick on the tutor.
-const prototypeIcons: Record<string, LucideIcon> = {
-  "maya-shah": BookOpen,
-  "sophie-williams": FlaskConical,
-  "amina-patel": Brain,
-  "clara-montgomery-abernethy": Landmark,
-  "nora-lewis": Atom,
-  "fill-1": Calculator,
-  "fill-2": Languages,
-  "fill-3": Globe,
-  "fill-4": Music,
-};
-
-// Her subject's icon: on her Home tile and beside her name on her profile.
-export function tutorIcon(slug: string): LucideIcon {
-  return prototypeIcons[slug] ?? BookOpen;
-}
 
 // PROTOTYPE (#200): `?fill=9` pads the seed tutors with made-up ones, to see
 // a full 3×3 grid and longer names. Never past nine.
@@ -47,11 +27,11 @@ const restAngles = ["-1.4deg", "1deg", "-0.6deg", "1.3deg", "-1deg", "0.5deg", "
 // A tutor's tile on Home: a small ruled note in her tint, at a slight angle.
 // Her intake straddles the top edge like a label (a dot below lg), as on the
 // note cards. Her name alone heads the note above the heavy rule; her
-// subject's icon starts her qualification on the faint rules beneath. The
+// qualification sits on the faint rules beneath. No subject icon: it only
+// repeated the words, and her tint already tells the notes apart. The
 // heading is at least two name lines tall, so the heavy rules of a row line
 // up. The whole note opens her profile.
 export function TutorTile({ tutor, href, testId, index = 0 }: { tutor: Tutor; href: string; testId?: string; index?: number }) {
-  const Icon = tutorIcon(tutor.slug);
   return (
     <Link
       href={href}
@@ -70,8 +50,7 @@ export function TutorTile({ tutor, href, testId, index = 0 }: { tutor: Tutor; hr
         <b className="hidden lg:block font-bold tracking-[-0.03em] leading-[1.08] text-[17px] [text-wrap:balance] [overflow-wrap:anywhere]">{tutor.name}</b>
       </div>
       <div className="tutor-note-lines flex-1" aria-hidden="true">
-        <span className="block text-[11px] lg:text-[12.5px] text-foreground/80">
-          <Icon className="inline-block align-[-2px] mr-[4px] w-[12px] h-[12px] lg:w-[15px] lg:h-[15px]" strokeWidth={1.8} aria-hidden="true" />
+        <span className="block text-[11px] lg:text-[12.5px] text-foreground">
           {tutor.qualification}
         </span>
       </div>

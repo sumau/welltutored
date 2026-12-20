@@ -10,7 +10,6 @@ import { EmptyPage } from "@/pages/not-found";
 import { BackLink, ClosingBand, pillButton } from "@/components/PublicPage";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceTile } from "@/components/ServiceTile";
-import { tutorIcon } from "@/components/TutorTile";
 import { ResourceTypeLabel } from "@/components/ResourceType";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import {
@@ -303,7 +302,6 @@ export default function TutorProfile() {
 
   const firstName = tutor.name.split(' ')[0];
   const isFull = tutor.intake === "full";
-  const TutorIcon = tutorIcon(tutor.slug);
 
   return (
     <main className="flex-1" data-testid={`page-tutor-${tutor.slug}`}>
@@ -330,17 +328,15 @@ export default function TutorProfile() {
           <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(40px,min(5vw,10svh),68px)] leading-[1.02] [text-wrap:balance] mb-[10px]" data-testid="tutor-name">
             {tutor.name}
           </h1>
-          {/* Her subject, labelled with its icon on a square of her tint: a
-              small copy of her Home tile. */}
+          {/* Her subject, after a small square of her tint: a plain copy of
+              her Home note, no glyph, so the colour is what links them. */}
           <p className="flex items-center gap-[10px] text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
             <span
-              className="note-card shrink-0 flex items-center justify-center w-[28px] h-[28px]"
+              className="note-card shrink-0 w-[18px] h-[18px]"
               style={{ "--tint": tutor.tint } as React.CSSProperties}
               aria-hidden="true"
-              data-testid="tutor-icon"
-            >
-              <TutorIcon className="w-[17px] h-[17px] text-foreground" strokeWidth={1.8} />
-            </span>
+              data-testid="tutor-tint"
+            />
             {tutor.subject}
           </p>
           {/* A status line, not a pill, so it isn't mistaken for the button below. */}

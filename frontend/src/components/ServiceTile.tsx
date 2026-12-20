@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Link } from "wouter";
-import { BookOpenCheck, ClipboardPen, Presentation, User, Users, UsersRound, type LucideIcon } from "lucide-react";
-import type { Service, WayToLearn, WayToLearnInfo } from "@/client";
+import type { Service, WayToLearnInfo } from "@/client";
 import type { ServiceCardTutor } from "@/components/ServiceCard";
 import { intakePillClasses, intakePillDotClasses } from "@/lib/intake";
 import {
@@ -17,23 +16,12 @@ import {
   wayLabel,
 } from "@/lib/services";
 
-// One line icon per way to learn, in the same hand as the tutors' icons on
-// Home.
-const wayIcons: Record<WayToLearn, LucideIcon> = {
-  "one-to-one": User,
-  pair: UsersRound,
-  group: Users,
-  "walking-talking-mock": ClipboardPen,
-  workshop: Presentation,
-  "revision-course": BookOpenCheck,
-};
-
 // PROTOTYPE (#203): a Service as a tile on the tutor's first screen. It
 // borrows the shape of the tutors' tiles on Home but not their paper: white,
 // with her tint as a strip along the top, so a Service never reads as a
-// person. Top left, a dated Service shows its start as a calendar leaf (the
-// tutors' tiles put their subject there); an undated one keeps the way to
-// learn's icon. Then the pill, the title, when it is and what it costs. The short
+// person. Top left, a dated Service shows its start as a calendar leaf; an
+// undated one has no icon, since its title already names the way to learn.
+// Then the pill, the title, when it is and what it costs. The short
 // description stays for the enquiry page. While it can be booked the whole
 // tile opens the enquiry page with it chosen; otherwise it isn't a link.
 // Used on the tutor's profile; What's on keeps the fuller ServiceCard.
@@ -49,7 +37,6 @@ export function ServiceTile({
   // Her Availability, in place of "Times to suit you" on an undated tile.
   availability?: string;
 }) {
-  const Icon = wayIcons[service.way] ?? User;
   const state = publicServiceState(service, tutor.intake);
   const bookable = isBookable(state);
   // Once it has started or ended it is grey paper with a grey dot: not hers
@@ -72,19 +59,17 @@ export function ServiceTile({
   const body = (
     <>
       <span className="absolute inset-x-0 top-0 h-[8px] rounded-t-[3px]" style={{ backgroundColor: tint }} aria-hidden="true" />
-      <div className="flex items-start justify-between gap-[6px] pt-[6px]">
-        {start ? (
+      <div className={`flex items-start gap-[6px] pt-[6px] ${start ? "justify-between" : "justify-end"}`}>
+        {start && (
           <span
             className="shrink-0 flex flex-col items-center w-[40px] lg:w-[44px] rounded-[3px] overflow-hidden border border-foreground/20 bg-card leading-none"
             data-testid="service-tile-date"
           >
-            <span className="w-full py-[3px] text-center text-[10px] font-semibold uppercase tracking-[0.06em]" style={{ backgroundColor: tint }}>
+            <span className="w-full py-[3px] text-center text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ backgroundColor: tint }}>
               {start.month}
             </span>
             <span className="py-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">{start.day}</span>
           </span>
-        ) : (
-          <Icon className="text-foreground shrink-0 w-[26px] h-[26px] lg:w-[30px] lg:h-[30px]" strokeWidth={1.6} aria-hidden="true" />
         )}
         <span
           className={`inline-flex items-center gap-[6px] rounded-full h-[22px] px-[8px] text-[12px] font-semibold leading-none whitespace-nowrap ${intakePillClasses[pillTone]}`}
