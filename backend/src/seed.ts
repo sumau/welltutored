@@ -344,8 +344,9 @@ function daysFromNow(days: number, hour: number): Date {
 }
 
 // Services under most ways to learn, with pair lessons and revision courses
-// left out so the public pages also show ways nobody offers. Dated ones start
-// a few weeks to a few months after the first boot.
+// left out of the current ones so the public pages also show ways nobody
+// offers. Dates are counted from the first boot: upcoming ones a few weeks to
+// a few months ahead, past ones up to ten weeks back.
 const serviceSeeds = (): ServiceSeed[] => [
   ...["maya-shah", "sophie-williams", "amina-patel", "clara-montgomery-abernethy", "nora-lewis"].map(
     (tutorSlug): ServiceSeed => ({
@@ -410,6 +411,64 @@ const serviceSeeds = (): ServiceSeed[] => [
     priceUnit: "total",
     minutes: 105,
     startsAt: daysFromNow(131, 9),
+  },
+  // Past Services, for the Past sections on What's on and the profiles.
+  {
+    tutorSlug: "sophie-williams",
+    way: "walking-talking-mock",
+    title: "AQA Maths Paper 1",
+    description: "I sit a real past paper live and talk through every decision. Follow along and ask questions.",
+    subject: "Mathematics",
+    level: "GCSE Higher Tier",
+    pricePence: 1000,
+    priceUnit: "total",
+    minutes: 90,
+    startsAt: daysFromNow(-14, 10),
+  },
+  {
+    tutorSlug: "maya-shah",
+    way: "workshop",
+    title: "Unseen poetry: a way in",
+    note: "A calm method for the poem you have never seen before.",
+    subject: "English Literature",
+    level: "GCSE",
+    pricePence: 2000,
+    priceUnit: "total",
+    minutes: 90,
+    maxStudents: 8,
+    startsAt: daysFromNow(-30, 10),
+  },
+  {
+    tutorSlug: "clara-montgomery-abernethy",
+    way: "revision-course",
+    title: "Half-term History revision",
+    description: "Four linked sessions on the Tudors paper, with timed exam questions done together.",
+    subject: "History",
+    level: "A-level",
+    pricePence: 16000,
+    priceUnit: "total",
+    minutes: 120,
+    maxStudents: 6,
+    startsAt: daysFromNow(-55, 9),
+    endsAt: daysFromNow(-52, 11),
+    meetings: 4,
+    schedule: "Monday to Thursday mornings",
+  },
+  {
+    tutorSlug: "amina-patel",
+    way: "group",
+    title: "Cell biology in three weeks",
+    note: "Three lessons on cell structure, transport and division.",
+    subject: "Biology",
+    level: "GCSE",
+    pricePence: 6000,
+    priceUnit: "total",
+    minutes: 60,
+    maxStudents: 5,
+    startsAt: daysFromNow(-70, 17),
+    endsAt: daysFromNow(-56, 18),
+    meetings: 3,
+    schedule: "Weekly, 5pm",
   },
 ];
 
@@ -486,18 +545,20 @@ export async function ensureSeedContent(): Promise<void> {
   await db.insert(resourcesTable).values(resources).onConflictDoNothing();
 
   // A Service has no natural key, so seed one only where its Tutor has none
-  // under that way yet. This leaves a Tutor's own Services alone.
+  // with the same way and title yet. This leaves a Tutor's own Services alone.
+  const serviceKey = (service: { tutorId: number; way: string; title?: string | null }) =>
+    `${service.tutorId}:${service.way}:${service.title ?? ""}`;
   const existingServices = await db
-    .select({ tutorId: servicesTable.tutorId, way: servicesTable.way })
+    .select({ tutorId: servicesTable.tutorId, way: servicesTable.way, title: servicesTable.title })
     .from(servicesTable)
     .where(inArray(servicesTable.tutorId, [...tutorIds.values()]));
-  const taken = new Set(existingServices.map((service) => `${service.tutorId}:${service.way}`));
+  const taken = new Set(existingServices.map(serviceKey));
   const services = serviceSeeds().flatMap(({ tutorSlug, ...service }) => {
     const tutorId = tutorIds.get(tutorSlug);
     if (!tutorId) {
       throw new Error(`Cannot seed service without tutor: ${tutorSlug}`);
     }
-    return taken.has(`${tutorId}:${service.way}`) ? [] : [{ ...service, tutorId }];
+    return taken.has(serviceKey({ ...service, tutorId })) ? [] : [{ ...service, tutorId }];
   });
   if (services.length > 0) {
     await db.insert(servicesTable).values(services);
