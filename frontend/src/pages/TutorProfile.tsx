@@ -327,22 +327,20 @@ export default function TutorProfile() {
         <div className="flex flex-col justify-center pt-[20px] pb-[28px] lg:py-0">
           {/* Sized by the screen's height as well as its width, so a long
               name still leaves room for the button on a short laptop. */}
-          {/* Her subject's icon beside her name, on a square of her tint: a
+          <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(40px,min(5vw,10svh),68px)] leading-[1.02] [text-wrap:balance] mb-[10px]" data-testid="tutor-name">
+            {tutor.name}
+          </h1>
+          {/* Her subject, labelled with its icon on a square of her tint: a
               small copy of her Home tile. */}
-          <div className="flex items-start gap-[0.28em] text-[clamp(40px,min(5vw,10svh),68px)] mb-[10px]">
+          <p className="flex items-center gap-[10px] text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
             <span
-              className="note-card shrink-0 flex items-center justify-center w-[1em] h-[1em] mt-[0.02em]"
+              className="note-card shrink-0 flex items-center justify-center w-[28px] h-[28px]"
               style={{ "--tint": tutor.tint } as React.CSSProperties}
               aria-hidden="true"
               data-testid="tutor-icon"
             >
-              <TutorIcon className="w-[0.6em] h-[0.6em] text-foreground" strokeWidth={1.6} />
+              <TutorIcon className="w-[17px] h-[17px] text-foreground" strokeWidth={1.8} />
             </span>
-            <h1 className="font-serif font-bold tracking-[-0.04em] leading-[1.02] [text-wrap:balance] m-0" data-testid="tutor-name">
-              {tutor.name}
-            </h1>
-          </div>
-          <p className="text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
             {tutor.subject}
           </p>
           {/* A status line, not a pill, so it isn't mistaken for the button below. */}
