@@ -23,8 +23,10 @@ docker compose up api web
 Then open <http://localhost:5173>. The API is also reachable directly on
 <http://localhost:8080>, and PostgreSQL on port 5432.
 
-On first boot the API seeds illustrative tutors, resources and Services,
-because the `dev` script sets `NODE_ENV=development`.
+Each time it starts, the API seeds illustrative tutors, resources and Services,
+because the `dev` script sets `NODE_ENV=development`. Seeding adds only the
+rows that are missing, so a restart doesn't duplicate them or overwrite
+anything you have changed.
 
 If `deps` fails because it wants to purge `node_modules`, the existing install
 recorded a different store path. Remove the installed packages, then run
@@ -66,6 +68,23 @@ docker compose exec api pnpm --filter @welltutored/scripts run api-codegen
 Schema changes are applied the same way as the initial push, with
 `pnpm --filter @welltutored/backend run push`, through
 `docker compose run --rm migrate`.
+
+### Where the database lives
+
+PostgreSQL keeps its files in `pgdata`, a named Docker volume: storage that
+Docker manages apart from any container (Compose names it
+`welltutored_pgdata`; `docker volume ls` lists it). `docker compose down`
+removes the containers but not the volume, so the next `up` mounts the same
+data, including anything you added through the app. `down -v` removes the
+volume too, and the next start reseeds an empty database once `migrate` has
+recreated the tables.
+
+The development database is kept so that work done in the app survives a
+restart. It holds seed content, not Deployment data, so it can't show whether a
+schema change holds against real rows
+([schema-changes.md](schema-changes.md#rehearse-a-push-on-a-neon-branch)). The
+test database used by `verify` is separate and starts with no seed data
+([code-checks.md](code-checks.md)).
 
 ## How requests are routed
 
