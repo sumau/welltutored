@@ -449,11 +449,12 @@ her chosen. It has no Safeguarding note: that sits under the form. A full
 tutor's ending says she is full for now and links to the other tutors.
 
 ### Ways to learn
-A way that a tutor offers has its own section: its Entry heading and
-description on the left, the tutors who offer it on the right. The ways
-nobody offers just now follow in one short "Also possible — ask a tutor"
-list: each name as a Title, with its one-line summary. Every way keeps its
-anchor, so a profile can link to it.
+Every way has its own section, in the site's order: its Entry heading and
+description on the left, the tutors who offer it on the right. A way nobody
+offers just now keeps its place and its description; on the right, a quiet
+"No tutor runs these just now" over an underlined "Ask a tutor" link to
+`/enquire`, not a pill, so it doesn't compete with the tutor chips. Every
+way keeps its anchor, so a profile can link to it.
 
 ### Enquiry steps
 The three steps of an enquiry, worded once (`src/lib/enquiry-steps.ts`)
