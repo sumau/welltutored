@@ -275,8 +275,12 @@ export default function TutorProfile() {
 
   return (
     <main className="flex-1" data-testid={`page-tutor-${tutor.slug}`}>
-      {/* Breadcrumb / Nav */}
-      <div className="max-w-[1210px] mx-auto px-6 md:px-[30px] pt-6 flex justify-between items-center text-[14px] text-muted-foreground font-medium">
+      {/* First screen, as on Home: from lg the back link and the hero fill
+          the screen under the 82px header, her approach beside who she is.
+          Below lg who she is fills the screen on her own (the 48px back
+          link row taken off), and her approach follows as you scroll. */}
+      <div className="lg:min-h-[calc(100svh-82px)] lg:flex lg:flex-col">
+      <div className="w-full max-w-[1210px] mx-auto px-6 md:px-[30px] pt-6 h-[48px] flex justify-between items-center text-[14px] text-muted-foreground font-medium">
         <BackLink />
         <div className="hidden sm:flex items-center gap-6">
           {PUBLIC_RESOURCES_ENABLED && tutor.resources.length > 0 && (
@@ -286,9 +290,11 @@ export default function TutorProfile() {
       </div>
 
       {/* Hero: who she is, beside her approach on a note card in her tint */}
-      <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pt-[36px] md:pt-[56px] pb-[56px] md:pb-[72px] grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-[40px] lg:gap-[56px] items-center">
-        <div>
-          <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(44px,5vw,68px)] leading-[1.02] mb-[10px]" data-testid="tutor-name">
+      <section className="lg:flex-1 w-full max-w-[1210px] mx-auto px-6 md:px-[30px] lg:py-[28px] grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-[56px] lg:items-center">
+        <div className="max-lg:min-h-[calc(100svh-82px-48px)] flex flex-col justify-center py-[24px] lg:py-0">
+          {/* Sized by the screen's height as well as its width, so a long
+              name still leaves room for the button on a short laptop. */}
+          <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(40px,min(5vw,10svh),68px)] leading-[1.02] [text-wrap:balance] mb-[10px]" data-testid="tutor-name">
             {tutor.name}
           </h1>
           <p className="text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
@@ -314,7 +320,7 @@ export default function TutorProfile() {
           )}
         </div>
         <figure
-          className="note-card w-full max-w-[460px] lg:justify-self-center m-0 px-[26px] md:px-[34px] pt-[24px] md:pt-[30px] pb-[24px] md:pb-[30px]"
+          className="note-card w-full max-w-[460px] lg:justify-self-center mx-0 mt-[16px] mb-[56px] lg:my-0 px-[26px] md:px-[34px] pt-[24px] md:pt-[30px] pb-[24px] md:pb-[30px]"
           style={{ "--tint": tutor.tint, "--rest": "1.5deg" } as React.CSSProperties}
         >
           <figcaption className="note-card-head text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.02em] font-medium pb-[12px]">
@@ -325,6 +331,7 @@ export default function TutorProfile() {
           </blockquote>
         </figure>
       </section>
+      </div>
 
       <TutorServices tutor={tutor} ways={ways} />
       <TutorPastServices tutor={tutor} ways={ways} />
