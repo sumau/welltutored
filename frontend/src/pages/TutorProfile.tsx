@@ -27,7 +27,7 @@ export function TutorEnquiry({ tutor }: { tutor: Tutor }) {
   return (
     <section className="px-6 md:px-[30px] py-[56px] md:py-[80px]" id="enquire">
       <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px]" data-testid={isFull ? "tutor-enquiry-unavailable" : undefined}>
-        <h2 className="font-serif font-semibold text-[clamp(32px,4vw,48px)] leading-[1.05] m-0 mb-[18px] md:mb-0">
+        <h2 className="font-serif font-normal text-[clamp(32px,4vw,48px)] leading-[1.08] m-0 mb-[18px] md:mb-0">
           {isFull ? `${firstName} is full for now` : `Ask about lessons with ${firstName}`}
         </h2>
         <p className="m-0 md:mt-[18px] md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6] [text-wrap:pretty]">
@@ -80,7 +80,7 @@ export function TutorBackground({ tutor }: { tutor: Tutor }) {
       <div className="border-t border-border">
         {rows.map((row) => (
           <div key={row.label} className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-[12px] md:gap-[22px] py-[28px] border-b border-border">
-            <h2 className="font-serif text-[22px] leading-[1.2] m-0">{row.label}</h2>
+            <h2 className="font-serif font-medium text-[22px] leading-[1.2] m-0">{row.label}</h2>
             <div className="grid gap-[20px] max-w-[46em] text-[16px] leading-[1.6]" data-testid={row.testId}>
               {backgroundEntries(row.text).map((entry, index) => (
                 <div key={index} className="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-[22px] gap-y-[2px]">
@@ -169,7 +169,7 @@ export function TutorTeachingPoints({ tutor }: { tutor: Tutor }) {
   return (
       <section className="px-6 md:px-[30px] py-[60px] md:py-[88px]" data-testid="tutor-teaching-points" style={{ backgroundColor: tutor.tint }}>
         <div className="max-w-[1150px] mx-auto">
-          <h2 className="font-serif font-bold tracking-[-0.03em] text-[clamp(32px,3.8vw,48px)] leading-[1.05] m-0 mb-[36px]">
+          <h2 className="font-serif font-normal tracking-[-0.02em] text-[clamp(32px,3.8vw,48px)] leading-[1.08] m-0 mb-[36px]">
             How {firstName} teaches
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
@@ -179,7 +179,7 @@ export function TutorTeachingPoints({ tutor }: { tutor: Tutor }) {
                 className="note-card px-[22px] pt-[20px] pb-[18px]"
                 style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
               >
-                <h3 className="note-card-head font-serif font-bold text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
+                <h3 className="note-card-head font-serif font-medium text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
                   {point.title}
                 </h3>
                 <p className="note-card-body text-[16px] m-0">
@@ -230,7 +230,7 @@ export function TutorPastServices({ tutor, ways }: { tutor: TutorProfileData; wa
   const firstName = tutor.name.split(' ')[0];
   return (
     <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" aria-labelledby="past-services" data-testid="tutor-past-services">
-      <h2 id="past-services" className="text-[22px] leading-[1.2] tracking-[-0.02em] font-bold m-0 mb-[6px] pb-[12px] border-b-2 border-foreground/30 text-foreground/70">
+      <h2 id="past-services" className="text-[22px] leading-[1.2] tracking-[-0.02em] font-medium m-0 mb-[6px] pb-[12px] border-b-2 border-foreground/30 text-foreground/70">
         Past
       </h2>
       <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">What {firstName} has run lately. Most come round again.</p>
@@ -296,7 +296,7 @@ export default function TutorProfile() {
       {/* Hero: who she is, beside her approach on a note card in her tint */}
       <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pt-[36px] md:pt-[56px] pb-[56px] md:pb-[72px] grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-[40px] lg:gap-[56px] items-center">
         <div>
-          <h1 className="font-serif text-[clamp(44px,5vw,68px)] leading-[1.02] mb-[10px]" data-testid="tutor-name">
+          <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(44px,5vw,68px)] leading-[1.02] mb-[10px]" data-testid="tutor-name">
             {tutor.name}
           </h1>
           <p className="text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
@@ -325,7 +325,7 @@ export default function TutorProfile() {
           className="note-card w-full max-w-[460px] lg:justify-self-center m-0 px-[26px] md:px-[34px] pt-[24px] md:pt-[30px] pb-[24px] md:pb-[30px]"
           style={{ "--tint": tutor.tint, "--rest": "1.5deg" } as React.CSSProperties}
         >
-          <figcaption className="note-card-head text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.03em] font-bold pb-[12px]">
+          <figcaption className="note-card-head text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.02em] font-medium pb-[12px]">
             {firstName}'s approach
           </figcaption>
           <blockquote className="note-card-body text-[20px] md:text-[22px] [--rule:34px] m-0">

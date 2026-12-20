@@ -35,7 +35,7 @@ export default function Home() {
           then the tutors. "Back to the tutors" links scroll here. */}
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[56px] md:pb-[80px] focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
         <div className="max-w-[1150px] mx-auto">
-          <h1 id="home-hero-title" className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 [text-wrap:balance]" data-testid="hero-title">
+          <h1 id="home-hero-title" className="text-[clamp(42px,5.2vw,72px)] leading-[1.02] tracking-[-0.025em] font-normal m-0 [text-wrap:balance]" data-testid="hero-title">
             Tutors that girls can look up to.
           </h1>
           <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[52rem] text-foreground/80 [text-wrap:pretty]" data-testid="hero-copy">
@@ -84,7 +84,7 @@ export default function Home() {
       <section className="px-6 md:px-[30px] py-[56px] md:py-[80px] border-t border-border" aria-labelledby="home-enquiry-title">
         <div className="max-w-[1150px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-[24px] mb-[40px]">
-            <h2 id="home-enquiry-title" className="text-[clamp(32px,4vw,48px)] leading-[1.05] tracking-[-0.03em] font-bold m-0">
+            <h2 id="home-enquiry-title" className="text-[clamp(32px,4vw,48px)] leading-[1.08] tracking-[-0.02em] font-normal m-0">
               How an enquiry works
             </h2>
             <Link
@@ -111,7 +111,7 @@ export default function Home() {
           one-to-one?" band. */}
       <section className="px-6 md:px-[30px] py-[56px] md:py-[80px] border-t border-border" aria-labelledby="home-classes-title">
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px] gap-y-[18px]">
-          <h2 id="home-classes-title" className="text-[clamp(32px,4vw,48px)] leading-[1.05] tracking-[-0.03em] font-bold m-0">
+          <h2 id="home-classes-title" className="text-[clamp(32px,4vw,48px)] leading-[1.08] tracking-[-0.02em] font-normal m-0">
             Rather learn in a small class?
           </h2>
           <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6]">

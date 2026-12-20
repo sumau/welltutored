@@ -82,21 +82,21 @@ export function ServiceCard({
       >
         {service.startsAt ? (
           <>
-            <time dateTime={service.startsAt} className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold tabular-nums">
+            <time dateTime={service.startsAt} className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.02em] font-medium tabular-nums">
               {service.endsAt ? "From " : ""}
               {formatDay(service.startsAt, !underMonth)}
             </time>
             <span className="text-[15px] font-semibold tabular-nums">{formatWhen(service)}</span>
           </>
         ) : availability ? (
-          <span className="text-[20px] leading-[1.2] tracking-[-0.02em] font-bold [text-wrap:balance]">{availability}</span>
+          <span className="text-[20px] leading-[1.2] tracking-[-0.02em] font-medium [text-wrap:balance]">{availability}</span>
         ) : (
-          <span className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold">Times to suit you</span>
+          <span className="text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.02em] font-medium">Times to suit you</span>
         )}
       </div>
 
       <div className="flex-1 flex flex-col px-[20px] pt-[16px] pb-[14px]">
-        <h3 className="m-0 mb-[6px] flex items-start gap-[12px] text-[24px] leading-[1.08] tracking-[-0.03em] font-bold text-foreground">
+        <h3 className="m-0 mb-[6px] flex items-start gap-[12px] text-[24px] leading-[1.08] tracking-[-0.02em] font-medium text-foreground">
           <span className="flex-1 [text-wrap:balance]">{title}</span>
           {bookable && <ArrowRight className="shrink-0 mt-0.5" size={22} strokeWidth={3} aria-hidden="true" />}
         </h3>

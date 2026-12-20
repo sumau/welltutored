@@ -23,9 +23,9 @@ typography:
   display:
     fontFamily: "Instrument Sans, sans-serif"
     fontSize: "clamp(42px, 5.2vw, 72px)"
-    fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: "-0.04em"
+    fontWeight: 400
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
   tutor-name:
     fontFamily: "Instrument Sans, sans-serif"
     fontSize: "clamp(26px, 2.2vw, 30px)"
@@ -35,9 +35,9 @@ typography:
   headline:
     fontFamily: "Instrument Sans, sans-serif"
     fontSize: "clamp(32px, 4vw, 48px)"
-    fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: "-0.03em"
+    fontWeight: 400
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
   lead:
     fontFamily: "Instrument Sans, sans-serif"
     fontSize: "18px"
@@ -152,7 +152,8 @@ and marketplace UI (search bars, filters, star ratings, price-sorted grids).
 **Key Characteristics:**
 - One ink colour, School Indigo, for all text, buttons and the footer.
 - Colour comes only from each tutor's own tint, at full strength.
-- Big, bold, tightly tracked sans headings in a single family.
+- Large, regular-weight sans headings in a single family; only Tutor names
+  are bold.
 - Note cards: 3px corners, ruled lines, a soft paper shadow. A tutor's
   tinted card, and her own white notes, rest at a slight tilt; Well
   Tutored's white paper (forms) sits straight.
@@ -217,14 +218,17 @@ at a tilt like her card.
 for names and the hero, 600 for section headings and labels, 400 for reading.
 
 ### Hierarchy
-- **Display** (700, clamp 42–72px, 0.95, -0.04em): the page title on Home,
+- **Display** (400, clamp 42–72px, 1.02, -0.025em): the page title on Home,
   What's on and Ways to learn. Home's headline is one line on a laptop and
   two on a phone.
 - **Tutor name** (700, clamp 26–30px on her card, wrapping rather than cut short, 1.0, -0.04em; clamp 44–68px
   on her profile): the largest thing on her card.
-- **Headline** (600–700, clamp 32–48px, 1.05, -0.03em): section headings
+- **Headline** (400, clamp 32–48px, 1.08, -0.02em): section headings
   ("How an enquiry works", "How her name teaches", the enquiry page's
   title). "About her name" on a profile is a step smaller (clamp 30–40px).
+- **Card head** (500, 22–32px, -0.02em): headings on a card or above a
+  group: a Service's title and date, "Her name's approach", the ways on
+  Ways to learn, What's on month headings.
 - **Lead** (400, 18px, 1.5–1.6): a tutor's summary under her name on her
   profile, and the tagline under a Display title, capped at 52rem: its first
   clause semibold, the rest running on after it at 80% ink. On Home, the
@@ -236,9 +240,10 @@ for names and the hero, 600 for section headings and labels, 400 for reading.
 - **Label** (600, 14–15px): nav links, form labels, pills, step numbers.
 
 ### Named Rules
-**The Tight Heading Rule.** Every public h1–h3 is bold, tracked tighter
-(-0.03em or more) and set with balanced wrapping. Loose, light headings read
-as a different site.
+**The Her Name Is Bold Rule.** On the public site only a Tutor's name is
+bold. Display and Headline headings are regular weight and Card heads
+medium, all tracked a touch tighter (-0.02em to -0.025em) and set with
+balanced wrapping, so the names are the heaviest thing on the page.
 
 **The One Family Rule.** The public site uses Instrument Sans only. Fraunces
 and DM Sans belong to the Workspace; even `font-serif` resolves to Instrument
@@ -348,10 +353,10 @@ side by side without clashing. The same card on What's on and on her profile.
   with a 10% indigo edge. It is unruled, so it reads as a date, not a person.
   Landscape, like the tutor card, and a little taller.
 - **Top:** a block of the tutor's tint at full strength. A dated Service
-  holds its date, large and bold, with the UK time beside it on one line:
+  holds its date, large and medium weight, with the UK time beside it on one line:
   "Tue 12" under a month heading, "Tue 12 Jan" elsewhere. A run reads "From
   Mon 29" with its schedule ("Tuesdays 18:00–19:30") beside it. An undated
-  Service on her profile holds her Availability instead, bold at 20px since
+  Service on her profile holds her Availability instead, medium at 20px since
   it can run long, or "Times to suit you" at date size when she has none.
 - **Places pill:** on the leaf's top edge at the right, half on and half off,
   like a tutor card's intake pill, in the Intake pill styles: "Places
@@ -401,7 +406,7 @@ the form has been filled in.
 ### Profile ending
 A tutor's profile has no form of its own: the enquiry form lives only on
 `/enquire`. The profile ends with a short section after her tinted band:
-"Ask about lessons with her name" (a 600-weight Headline, like Home's "How
+"Ask about lessons with her name" (a Headline, like Home's "How
 an enquiry works"), one line saying she replies herself, and a "Make an
 enquiry" pill to `/enquire` with her chosen, like the hero's button and the
 header's. From `md` the pill sits level with the heading, as on Home; on a
@@ -473,7 +478,8 @@ except where they preview a tutor's tint.
   card.
 - **Do** use School Indigo for every piece of text and every primary button.
 - **Do** use the note card for any card, and keep every other surface flat.
-- **Do** keep public headings in Instrument Sans, bold and tightly tracked.
+- **Do** keep public headings in Instrument Sans at regular or medium
+  weight; keep bold for Tutor names.
 
 ### Don't:
 - **Don't** drift towards old-school academic: no crests, Latin mottos, serif
