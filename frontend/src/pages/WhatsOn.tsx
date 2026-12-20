@@ -61,11 +61,9 @@ export default function WhatsOn() {
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px]">
         <div className="max-w-[1150px] mx-auto">
           <h1 className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 max-w-[14ch]">What's on</h1>
-          <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[40rem] text-foreground/80 [text-wrap:pretty]">
-            <strong className="font-semibold text-foreground">
-              Workshops, live mocks, topic blocks and courses on set dates, each run by one of our tutors.
-            </strong>{" "}
-            Ask for a place, and she confirms it herself.
+          <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[52rem] text-foreground/80 [text-wrap:pretty]">
+            <strong className="font-semibold text-foreground">Timetabled sessions with our tutors.</strong>{" "}
+            Ask for a place and she'll get back to you.
           </p>
         </div>
       </section>
@@ -74,10 +72,7 @@ export default function WhatsOn() {
         <div className="max-w-[1150px] mx-auto">
           {months.length === 0 ? (
             <div className="border-t-2 border-foreground pt-[18px] max-w-[40rem]" data-testid="whats-on-empty">
-              <b className="block text-[20px] font-semibold mb-[6px]">Nothing on the calendar just now.</b>
-              <p className="m-0 text-muted-foreground text-[16px] leading-[1.55]">
-                New dates go up every few weeks. In the meantime, you can enquire with a tutor directly.
-              </p>
+              <b className="block text-[20px] font-semibold">Nothing on the calendar just now.</b>
             </div>
           ) : (
             months.map(([month, list]) => (

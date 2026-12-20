@@ -127,7 +127,7 @@ export function Shell({
               well tutored
             </Link>
             <p className="text-background/80 leading-[1.65] max-w-[300px]">
-              Women tutors helping young women grow.
+              Women who teach what they love.
             </p>
           </div>
           
