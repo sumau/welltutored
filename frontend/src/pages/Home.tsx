@@ -70,9 +70,12 @@ export default function Home() {
                 No tutors are listed just now. Please check back soon.
               </p>
             ) : (
-              // Three columns at every width, at most nine tutors, so the
-              // grid is never more than 3×3. Fewer leave the last cells blank.
-              <ul role="list" className="list-none m-0 p-0 grid grid-cols-3 gap-x-[8px] gap-y-[12px] lg:gap-x-[12px] lg:gap-y-[24px]" aria-label="The tutors" data-testid="tutor-grid">
+              // Two columns on phones, so each note has room for her full
+              // intake pill and qualification; three from sm, so tablet notes
+              // don't stretch into strips. At most nine tutors, never more
+              // than 3×3. On phones the later rows may run past the first
+              // screen; the hero may not.
+              <ul role="list" className="list-none m-0 p-0 grid grid-cols-2 sm:grid-cols-3 gap-x-[12px] gap-y-[18px] lg:gap-x-[12px] lg:gap-y-[24px]" aria-label="The tutors" data-testid="tutor-grid">
                 {shownTutors.map((tutor, index) => (
                   <li key={tutor.id} className="deal-in flex" style={{ "--delay": `${index * 60}ms` } as React.CSSProperties}>
                     <TutorTile tutor={tutor} href={`/tutors/${tutor.slug}`} testId={`tutor-card-${tutor.slug}`} index={index} />

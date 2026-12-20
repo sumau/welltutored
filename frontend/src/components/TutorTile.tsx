@@ -25,7 +25,7 @@ export function withPrototypeFill(tutors: Tutor[]): Tutor[] {
 const restAngles = ["-1.4deg", "1deg", "-0.6deg", "1.3deg", "-1deg", "0.5deg", "-1.2deg", "0.8deg", "-0.4deg"];
 
 // A tutor's tile on Home: a small ruled note in her tint, at a slight angle.
-// Her intake straddles the top edge like a label (a dot below lg), as on the
+// Her intake straddles the top edge like a label at every width, as on the
 // note cards. Her name alone heads the note above the heavy rule; her
 // qualification sits on the faint rules beneath. No subject icon: it only
 // repeated the words, and her tint already tells the notes apart. The
@@ -40,11 +40,10 @@ export function TutorTile({ tutor, href, testId, index = 0 }: { tutor: Tutor; hr
       data-testid={testId}
       aria-label={`${tutor.name}, ${tutor.qualification}. ${intakeLabels[tutor.intake]}.`}
     >
-      <span className={`absolute top-[-11px] right-[10px] hidden lg:inline-flex items-center gap-[6px] rounded-full h-[22px] px-[8px] text-[12px] font-semibold leading-none whitespace-nowrap ${intakePillClasses[tutor.intake]}`} aria-hidden="true">
+      <span className={`absolute top-[-9px] right-[6px] lg:top-[-11px] lg:right-[10px] inline-flex items-center gap-[4px] lg:gap-[6px] rounded-full h-[18px] lg:h-[22px] px-[6px] lg:px-[8px] text-[11px] lg:text-[12px] font-semibold leading-none whitespace-nowrap ${intakePillClasses[tutor.intake]}`} aria-hidden="true">
         <span className={`w-[7px] h-[7px] rounded-full ${intakePillDotClasses[tutor.intake]}`} />
         {intakeLabels[tutor.intake]}
       </span>
-      <span className={`lg:hidden absolute top-[-5px] right-[8px] w-[10px] h-[10px] rounded-full border-[1.5px] border-white ${intakePillDotClasses[tutor.intake]}`} aria-hidden="true" />
       <div className="tutor-note-head flex flex-col justify-end min-h-[34px] lg:min-h-[50px]" aria-hidden="true">
         <b className="block font-bold tracking-[-0.02em] leading-[1.1] text-[13px] [overflow-wrap:anywhere] lg:hidden">{tutor.name}</b>
         <b className="hidden lg:block font-bold tracking-[-0.03em] leading-[1.08] text-[17px] [text-wrap:balance] [overflow-wrap:anywhere]">{tutor.name}</b>
