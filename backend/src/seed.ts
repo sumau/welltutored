@@ -343,8 +343,9 @@ function daysFromNow(days: number, hour: number): Date {
   return date;
 }
 
-// At least one Service under every way to learn, so each shows on the public
-// pages. Dated ones start a few weeks to a few months after the first boot.
+// Services under most ways to learn, with pair lessons and revision courses
+// left out so the public pages also show ways nobody offers. Dated ones start
+// a few weeks to a few months after the first boot.
 const serviceSeeds = (): ServiceSeed[] => [
   ...["maya-shah", "sophie-williams", "amina-patel", "clara-montgomery-abernethy", "nora-lewis"].map(
     (tutorSlug): ServiceSeed => ({
@@ -355,18 +356,6 @@ const serviceSeeds = (): ServiceSeed[] => [
       minutes: 60,
     }),
   ),
-  {
-    tutorSlug: "sophie-williams",
-    way: "pair",
-    description: "Bring a friend at the same level and split the cost. We follow your shared exam board.",
-    subject: "Mathematics",
-    level: "GCSE",
-    pricePence: 3000,
-    priceUnit: "per-lesson",
-    minutes: 60,
-    maxStudents: 2,
-    schedule: "Weekday evenings",
-  },
   {
     tutorSlug: "amina-patel",
     way: "group",
@@ -408,22 +397,6 @@ const serviceSeeds = (): ServiceSeed[] => [
     minutes: 90,
     maxStudents: 8,
     startsAt: daysFromNow(48, 10),
-  },
-  {
-    tutorSlug: "clara-montgomery-abernethy",
-    way: "revision-course",
-    title: "Easter History revision",
-    description: "Four linked sessions covering the whole of Paper 1, with timed exam questions done together.",
-    subject: "History",
-    level: "A-level",
-    pricePence: 16000,
-    priceUnit: "total",
-    minutes: 120,
-    maxStudents: 6,
-    startsAt: daysFromNow(105, 9),
-    endsAt: daysFromNow(108, 11),
-    meetings: 4,
-    schedule: "Monday to Thursday mornings",
   },
   {
     tutorSlug: "sophie-williams",
