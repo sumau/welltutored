@@ -217,17 +217,19 @@ at a tilt like her card.
 for names and the hero, 600 for section headings and labels, 400 for reading.
 
 ### Hierarchy
-- **Display** (700, clamp 42–72px, 0.95, -0.04em; clamp 50–68px from `lg`,
-  where it takes two lines in the grid's first box): the Home headline only.
+- **Display** (700, clamp 42–72px, 0.95, -0.04em): the page title on Home,
+  What's on and Ways to learn. Home's headline is one line on a laptop and
+  two on a phone.
 - **Tutor name** (700, clamp 26–30px on her card, wrapping rather than cut short, 1.0, -0.04em; clamp 44–68px
   on her profile): the largest thing on her card.
 - **Headline** (600–700, clamp 32–48px, 1.05, -0.03em): section headings
   ("How an enquiry works", "How her name teaches", the enquiry page's
   title). "About her name" on a profile is a step smaller (clamp 30–40px).
 - **Lead** (400, 18px, 1.5–1.6): a tutor's summary under her name on her
-  profile, and Home's tagline under the headline: its first clause
-  semibold, on a line of its own except between `lg` and `xl`, where it
-  runs on; the rest broken after "who" from `xl`.
+  profile, and the tagline under a Display title, capped at 52rem: its first
+  clause semibold, the rest running on after it at 80% ink. On Home, the
+  tagline's last clause, "in the way that suits you", links to Ways to learn,
+  underlined.
 - **Title** (600–700, 19–20px, 1.35): a tutor's subject, step titles.
 - **Body** (400, 16px, 1.5–1.6): summaries, profile text. Lines capped around
   46em on profiles.
@@ -248,18 +250,12 @@ Content sits in a centred column: 1210px for the nav and profile, 1150px
 for section content. Gutters are 24px on small screens and 30px from `md`
 (768px). Sections breathe with 56px of vertical padding, 80px from `md`.
 
-The Home hero is the tutors. Below `lg` (1024px) the headline and tagline
-stack above the tutor grid: one column, two from `md` (768px), 28px gaps.
-From `lg` it is one grid of three columns, 32px apart and 44px between
-rows, each row as tall as its tallest card: the
-headline, with the tagline under it, takes the first box, straight on the
-white page, and a tutor card fills each box after it. Five tutors
-fill two rows, whole in the first screen of a 1440×900 laptop; six to eight
-start a third, whose tops show above the fold. On a desktop screen under 760px tall the hero's top padding
-tightens. "How an enquiry works" follows the grid directly; under its
-three steps. The
-hero keeps only 30px of bottom padding from `md`, so the steps follow the
-grid at the same distance as any other section break. Desktop
+The Home hero is the tutors. The headline and tagline run across the
+column, as on What's on, straight on the white page, with 28px of top
+padding (48px from `md`). The tutor grid follows 48px below: one centred
+column of cards (no wider than 440px from `sm`), two from `md` (768px), three from `lg`
+(1024px), 28px apart and 44px between rows. "How an enquiry works" follows
+the grid after the usual section padding and a hairline. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
 
 ## Elevation & Depth
@@ -334,15 +330,14 @@ The one card on the public site, in `.note-card` in `src/index.css`.
 - **Shape:** landscape. It links to her profile, and an arrow at the right
   end of her name says so, since a phone never sees the hover lift. A tutor who is full comes
   after the ones taking students.
-- **On Home:** below `lg`, centred rows of two, so a short last row sits in
-  the middle rather than leaving a gap; from `lg`, the boxes of the hero's
-  grid.
+- **On Home:** the hero's tutor grid, one card per box: one column, two
+  from `md`, three from `lg`.
 - **Arrival:** on Home the cards are dealt onto the page once, 90ms apart
   (`.deal-in`).
 - **Loading:** while the tutors load, nothing shows: two invisible cards,
   each as tall as a card with one line of name, subject and university,
-  hold their space in the same grid (from `lg`, the two boxes beside the
-  headline), so the real cards land where they were and no grey cards
+  hold their space in the first two boxes of the same grid, so the real
+  cards land where they were and no grey cards
   flash up first. "Loading tutors..." is for screen
   readers only.
 

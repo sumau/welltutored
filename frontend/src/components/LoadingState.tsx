@@ -24,8 +24,8 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
     return (
       <div className="md:contents" data-testid="tutor-loading-state">
         {/* Two invisible note cards, a short tutor's, laid out like Home's
-            tutor grid: from md they fill the boxes after the headline,
-            so the real cards land where these were, without grey cards
+            tutor grid: they fill its first two boxes, so the real cards
+            land where these were, without grey cards
             flashing up first. */}
         <div className="invisible flex flex-wrap justify-center gap-[28px] md:contents" aria-hidden="true">
           {Array.from({ length: 2 }, (_, index) => (
