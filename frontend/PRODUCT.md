@@ -30,7 +30,7 @@ Enquiry is the main thing a visitor does.
 
 ## Positioning
 
-- Every Tutor is a woman, and the students are young women. The Tutors are
+- Every Tutor is a woman, and the students are girls. The Tutors are
   role models as well as teachers.
 - A small, hand-picked group of named Tutors (up to about 15), not an open
   marketplace. The Owner chooses every Tutor. It may grow, but not to the

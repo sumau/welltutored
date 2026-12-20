@@ -63,19 +63,19 @@ test("keeps page metadata aligned with public and workspace routes", () => {
   const expectedMetadata = [
     {
       path: "/",
-      title: "Well Tutored | Personalised tutoring for young women",
+      title: "Well Tutored | Hand-picked female tutors for girls",
       description:
-        "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+        "Learn from hand-picked women who know their subjects, in the way that suits you.",
     },
     {
       path: "/resources",
-      title: "Well Tutored | Personalised tutoring for young women",
-      description: "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+      title: "Well Tutored | Hand-picked female tutors for girls",
+      description: "Learn from hand-picked women who know their subjects, in the way that suits you.",
     },
     {
       path: "/resources/essay-planning",
-      title: "Well Tutored | Personalised tutoring for young women",
-      description: "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+      title: "Well Tutored | Hand-picked female tutors for girls",
+      description: "Learn from hand-picked women who know their subjects, in the way that suits you.",
     },
     {
       path: "/tutors/alice-smith",

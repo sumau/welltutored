@@ -36,11 +36,12 @@ export default function Home() {
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[56px] md:pb-[80px] focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
         <div className="max-w-[1150px] mx-auto">
           <h1 id="home-hero-title" className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 [text-wrap:balance]" data-testid="hero-title">
-            Tutors to look up to.
+            Tutors that girls can look up to.
           </h1>
           <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[52rem] text-foreground/80 [text-wrap:pretty]" data-testid="hero-copy">
-            <strong className="font-semibold text-foreground">Learn with a hand-picked group of women</strong>{" "}
-            who know their subjects and how to teach them.
+            <strong className="font-semibold text-foreground">Learn from hand-picked women</strong>{" "}
+            who know their subjects,{" "}
+            <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
           </p>
 
           <h2 className="sr-only">The tutors</h2>

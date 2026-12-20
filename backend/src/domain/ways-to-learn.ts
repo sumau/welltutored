@@ -30,7 +30,7 @@ export const waysToLearn: Record<WayToLearn, WayToLearnInfo> = {
     plural: "One-to-one lessons",
     short: "Lessons for one student, at her pace.",
     description:
-      "Lessons for one student, at her pace and on her own exam board and set texts. Usually weekly and ongoing, though some tutors also offer a single lesson on a set date.",
+      "Lessons for one student, at her pace and on her own course, exam board or goal. Usually weekly and ongoing, though some tutors also offer a single lesson on a set date.",
   },
   pair: {
     label: "Pair",

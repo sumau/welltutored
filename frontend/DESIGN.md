@@ -1,6 +1,6 @@
 ---
 name: Well Tutored
-description: Women tutors for young women, each on a note card in her own colour.
+description: Women tutors for girls, each on a note card in her own colour.
 colors:
   school-indigo: "hsl(247 44% 21%)"
   school-indigo-lift: "hsl(247 44% 42%)"
@@ -484,7 +484,7 @@ except where they preview a tutor's tint.
 - **Don't** drift towards old-school academic: no crests, Latin mottos, serif
   parchment or bookplate framing on the public site.
 - **Don't** use pink-and-pretty branding, hearts or sparkles; the readers are
-  young women, not little girls.
+  teenage girls, not little girls.
 - **Don't** use stock photographs of smiling students. Only the real tutors
   represent Well Tutored.
 - **Don't** add marketplace UI: search bars, filters, star ratings or
