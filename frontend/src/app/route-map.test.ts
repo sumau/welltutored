@@ -65,17 +65,17 @@ test("keeps page metadata aligned with public and workspace routes", () => {
       path: "/",
       title: "Well Tutored | Personalised tutoring for young women",
       description:
-        "Personalised tutoring to help young women grow, from a select community of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+        "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
     },
     {
       path: "/resources",
       title: "Well Tutored | Personalised tutoring for young women",
-      description: "Personalised tutoring to help young women grow, from a select community of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+      description: "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
     },
     {
       path: "/resources/essay-planning",
       title: "Well Tutored | Personalised tutoring for young women",
-      description: "Personalised tutoring to help young women grow, from a select community of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+      description: "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
     },
     {
       path: "/tutors/alice-smith",

@@ -38,9 +38,9 @@ export default function Home() {
           <h1 id="home-hero-title" className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 [text-wrap:balance]" data-testid="hero-title">
             Tutors to look up to.
           </h1>
-          <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[40rem] text-foreground/80 [text-wrap:pretty]" data-testid="hero-copy">
-            <strong className="font-semibold text-foreground">Tutoring to help young women grow,</strong>{" "}
-            from a hand-picked group of women who know their subjects and how to teach them.
+          <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[52rem] text-foreground/80 [text-wrap:pretty]" data-testid="hero-copy">
+            <strong className="font-semibold text-foreground">Learn with a hand-picked group of women</strong>{" "}
+            who know their subjects and how to teach them.
           </p>
 
           <h2 className="sr-only">The tutors</h2>
