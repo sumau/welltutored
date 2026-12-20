@@ -6,7 +6,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { enquirySteps } from "@/lib/enquiry-steps";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
-import { CARD_REST, TutorCard } from "@/components/TutorCard";
+import { TutorTile, withPrototypeFill } from "@/components/TutorTile";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
 import {
   publicTutorQueryOptions,
@@ -30,54 +30,56 @@ export default function Home() {
   const listedTutors = [...(tutors || [])].sort(
     (a, b) => Number(a.intake === "full") - Number(b.intake === "full"),
   );
+  const shownTutors = withPrototypeFill(listedTutors);
 
   return (
     <main className="flex-1" data-testid="page-home">
-      {/* Hero: the headline and tagline across the page, as on What's on,
-          then the tutors. "Back to the tutors" links scroll here. */}
-      <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[56px] md:pb-[80px] focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
-        <div className="max-w-[1150px] mx-auto">
-          <h1 id="home-hero-title" className="display-title m-0" data-testid="hero-title">
-            Tutors that girls can look up to.
-          </h1>
-          <p className="page-lead mt-[20px] mb-0" data-testid="hero-copy">
-            <strong>Learn from hand-picked women</strong>{" "}
-            who know their subjects,{" "}
-            <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
-          </p>
-
-          <h2 className="sr-only">The tutors</h2>
-          <div className="mt-[48px]">
-          {tutorsLoading ? (
-            <div className="md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-x-[28px] md:gap-y-[44px]">
-              <LoadingState variant="tutor-grid" message="Loading tutors..." />
-            </div>
-          ) : tutorsError ? (
-            <ErrorState
-              message="We couldn't load the tutor profiles. Please try again."
-              onRetry={refetchTutors}
-            />
-          ) : listedTutors.length === 0 ? (
-            <p className="text-[17px] text-muted-foreground m-0" data-testid="tutor-grid-empty">
-              No tutors are listed just now. Please check back soon.
+      {/* First screen: the hero and the tutor tiles, one screen tall under
+          the 82px header. Phone: hero first (also first in the DOM), then a
+          3×3 grid of small tiles. From lg: tiles left, hero right.
+          "Back to the tutors" links scroll here. */}
+      <section className="px-6 md:px-[30px] py-[20px] lg:py-[24px] min-h-[calc(100svh-82px)] flex items-center focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
+        <div className="max-w-[1150px] w-full mx-auto grid gap-[28px] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-[64px] lg:items-center">
+          <div>
+            <h1 id="home-hero-title" className="display-title m-0" data-testid="hero-title">
+              Tutors that girls can look up to.
+            </h1>
+            <p className="page-lead mt-[16px] lg:mt-[20px] mb-0" data-testid="hero-copy">
+              <strong>Learn from hand-picked women</strong>{" "}
+              who know their subjects,{" "}
+              <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
             </p>
-          ) : (
-            // One centred column below md, then two, then three from lg,
-            // spaced like the What's on grid.
-            <ul role="list" className="list-none m-0 p-0 grid grid-cols-1 justify-items-center md:grid-cols-2 lg:grid-cols-3 gap-x-[28px] gap-y-[44px]" aria-label="The tutors" data-testid="tutor-grid">
-              {listedTutors.map((tutor, index) => (
-                <li key={tutor.id} className="deal-in flex w-full sm:max-w-[440px] md:max-w-none" style={{ "--delay": `${index * 90}ms` } as React.CSSProperties}>
-                  <TutorCard
-                    tutor={tutor}
-                    rest={CARD_REST[index % CARD_REST.length]}
-                    href={`/tutors/${tutor.slug}`}
-                    className="w-full"
-                    testId={`tutor-card-${tutor.slug}`}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+            <Link href="/enquire" className={`${pillButton} mt-[20px] lg:mt-[32px]`} data-testid="button-hero-enquire">
+              Make an enquiry
+            </Link>
+          </div>
+
+          <div className="lg:order-first">
+            <h2 className="sr-only">The tutors</h2>
+            {tutorsLoading ? (
+              <div className="h-0 overflow-hidden">
+                <LoadingState variant="tutor-grid" message="Loading tutors..." />
+              </div>
+            ) : tutorsError ? (
+              <ErrorState
+                message="We couldn't load the tutor profiles. Please try again."
+                onRetry={refetchTutors}
+              />
+            ) : shownTutors.length === 0 ? (
+              <p className="text-[17px] text-muted-foreground m-0" data-testid="tutor-grid-empty">
+                No tutors are listed just now. Please check back soon.
+              </p>
+            ) : (
+              // Three columns at every width, at most nine tutors, so the
+              // grid is never more than 3×3. Fewer leave the last cells blank.
+              <ul role="list" className="list-none m-0 p-0 grid grid-cols-3 gap-[8px] lg:gap-[12px]" aria-label="The tutors" data-testid="tutor-grid">
+                {shownTutors.map((tutor, index) => (
+                  <li key={tutor.id} className="deal-in flex" style={{ "--delay": `${index * 60}ms` } as React.CSSProperties}>
+                    <TutorTile tutor={tutor} href={`/tutors/${tutor.slug}`} testId={`tutor-card-${tutor.slug}`} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </section>
