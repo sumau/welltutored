@@ -10,6 +10,7 @@ import { EmptyPage } from "@/pages/not-found";
 import { BackLink, ClosingBand, pillButton } from "@/components/PublicPage";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceTile } from "@/components/ServiceTile";
+import { tutorIcon } from "@/components/TutorTile";
 import { ResourceTypeLabel } from "@/components/ResourceType";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import {
@@ -302,6 +303,7 @@ export default function TutorProfile() {
 
   const firstName = tutor.name.split(' ')[0];
   const isFull = tutor.intake === "full";
+  const TutorIcon = tutorIcon(tutor.slug);
 
   return (
     <main className="flex-1" data-testid={`page-tutor-${tutor.slug}`}>
@@ -325,9 +327,13 @@ export default function TutorProfile() {
         <div className="flex flex-col justify-center pt-[20px] pb-[28px] lg:py-0">
           {/* Sized by the screen's height as well as its width, so a long
               name still leaves room for the button on a short laptop. */}
-          <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(40px,min(5vw,10svh),68px)] leading-[1.02] [text-wrap:balance] mb-[10px]" data-testid="tutor-name">
-            {tutor.name}
-          </h1>
+          {/* Her subject's icon beside her name, as on her Home tile. */}
+          <div className="flex items-start gap-[0.3em] text-[clamp(40px,min(5vw,10svh),68px)] mb-[10px]">
+            <TutorIcon className="shrink-0 w-[0.8em] h-[0.8em] mt-[0.12em] text-foreground" strokeWidth={1.4} aria-hidden="true" data-testid="tutor-icon" />
+            <h1 className="font-serif font-bold tracking-[-0.04em] leading-[1.02] [text-wrap:balance] m-0" data-testid="tutor-name">
+              {tutor.name}
+            </h1>
+          </div>
           <p className="text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
             {tutor.subject}
           </p>

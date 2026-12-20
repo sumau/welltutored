@@ -18,6 +18,11 @@ const prototypeIcons: Record<string, LucideIcon> = {
   "fill-4": Music,
 };
 
+// Her subject's icon: on her Home tile and beside her name on her profile.
+export function tutorIcon(slug: string): LucideIcon {
+  return prototypeIcons[slug] ?? BookOpen;
+}
+
 // PROTOTYPE (#200): `?fill=9` pads the seed tutors with made-up ones, to see
 // a full 3×3 grid and longer names. Never past nine.
 const fillers: Array<Pick<Tutor, "name" | "firstName" | "qualification" | "tint" | "intake">> = [
@@ -41,7 +46,7 @@ export function withPrototypeFill(tutors: Tutor[]): Tutor[] {
 // tile opens her profile. Below lg the tile is small: icon and first name,
 // with her intake as a dot only.
 export function TutorTile({ tutor, href, testId }: { tutor: Tutor; href: string; testId?: string }) {
-  const Icon = prototypeIcons[tutor.slug] ?? BookOpen;
+  const Icon = tutorIcon(tutor.slug);
   return (
     <Link
       href={href}
