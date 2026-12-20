@@ -274,7 +274,7 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
         tutorName: "Alice Smith",
         receivedAt: "2026-09-19T12:00:00.000Z",
         deliveryStatus: "delivered",
-        message: "Your enquiry has been sent securely.",
+        message: "Enquiry sent to Alice Smith.",
       }),
       {
         status: 201,
@@ -337,8 +337,8 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     assert.equal(document.activeElement, receipt);
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
-    assert.match(receipt.textContent ?? "", /Enquiry sent to Alice Smith/);
-    assert.match(receipt.textContent ?? "", /Your enquiry has been sent securely\./);
+    assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
+    assert.match(receipt.textContent ?? "", /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./);
     const backToProfile = receipt.querySelector<HTMLAnchorElement>("[data-testid=enquiry-back-to-profile]");
     assert.equal(backToProfile?.getAttribute("href"), "/tutors/alice-smith");
     assert.match(backToProfile?.textContent ?? "", /Back to Alice's profile/);
@@ -397,7 +397,7 @@ test("repeated Enter presses send one enquiry while the request is pending", asy
           tutorName: "Alice Smith",
           receivedAt: "2026-09-19T12:00:00.000Z",
           deliveryStatus: "delivered",
-          message: "Your enquiry has been sent securely.",
+          message: "Enquiry sent to Alice Smith.",
         }),
         {
           status: 201,
@@ -441,7 +441,7 @@ test("a failed submission keeps an announced form error and a successful retry f
         tutorName: "Alice Smith",
         receivedAt: "2026-09-19T12:00:00.000Z",
         deliveryStatus: "delivered",
-        message: "Your enquiry has been sent securely.",
+        message: "Enquiry sent to Alice Smith.",
       }),
       {
         status: 201,
@@ -487,8 +487,8 @@ test("a failed submission keeps an announced form error and a successful retry f
     assert.equal(document.activeElement, receipt);
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
-    assert.match(receipt.textContent ?? "", /Enquiry sent to Alice Smith/);
-    assert.match(receipt.textContent ?? "", /Your enquiry has been sent securely\./);
+    assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
+    assert.match(receipt.textContent ?? "", /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./);
   } finally {
     globalThis.fetch = originalFetch;
     await cleanupForm(rendered);
@@ -515,7 +515,7 @@ test("a dropped connection keeps the enquiry details and supports a keyboard ret
         tutorName: "Alice Smith",
         receivedAt: "2026-09-19T12:00:00.000Z",
         deliveryStatus: "delivered",
-        message: "Your enquiry has been sent securely.",
+        message: "Enquiry sent to Alice Smith.",
       }),
       {
         status: 201,
@@ -556,14 +556,14 @@ test("a dropped connection keeps the enquiry details and supports a keyboard ret
     assert.equal(document.activeElement, receipt);
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
-    assert.match(receipt.textContent ?? "", /Enquiry sent to Alice Smith/);
+    assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
   } finally {
     globalThis.fetch = originalFetch;
     await cleanupForm(rendered);
   }
 });
 
-test("a successful receipt receives focus and announces the delivery outcome", async () => {
+test("a receipt shows the same message when delivery failed, since the enquiry is saved", async () => {
   const rendered = await renderForm();
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
   const originalFetch = globalThis.fetch;
@@ -573,8 +573,8 @@ test("a successful receipt receives focus and announces the delivery outcome", a
         id: 42,
         tutorName: "Alice Smith",
         receivedAt: "2026-09-19T12:00:00.000Z",
-        deliveryStatus: "delivered",
-        message: "Your enquiry has been sent securely.",
+        deliveryStatus: "failed",
+        message: "Enquiry sent to Alice Smith.",
       }),
       {
         status: 201,
@@ -601,8 +601,8 @@ test("a successful receipt receives focus and announces the delivery outcome", a
     assert.equal(document.activeElement, receipt);
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
-    assert.match(receipt.textContent ?? "", /Enquiry sent to Alice Smith/);
-    assert.match(receipt.textContent ?? "", /Your enquiry has been sent securely\./);
+    assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
+    assert.match(receipt.textContent ?? "", /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./);
   } finally {
     globalThis.fetch = originalFetch;
     await cleanupForm(rendered);
