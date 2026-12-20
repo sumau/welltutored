@@ -42,6 +42,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
   // Who the enquiry went to, for the receipt's tint and the way back to her.
   const [sentTo, setSentTo] = useState<Tutor | undefined>(undefined);
+  // The address she will reply to, shown on the receipt so a typo can be caught.
+  const [replyTo, setReplyTo] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
@@ -151,6 +153,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         submissionInFlight.current = false;
         setIsSubmitting(false);
         setSentTo(tutors.find((tutor) => tutor.slug === form.tutorSlug));
+        setReplyTo(form.email.trim());
         setReceipt(result);
         setForm({
           name: "",
@@ -172,8 +175,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     });
   };
 
-  // The receipt is her note card: her tint, the outcome as its heading, and
-  // the way back to her profile.
+  // The receipt is her note card: her tint, who has the enquiry, how she will
+  // reply, and the way back to her profile.
   if (receipt) {
     return (
       <div
@@ -186,12 +189,13 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         tabIndex={-1}
       >
         <h2 className="note-card-head heading-entry m-0 pb-[12px]">
-          {service?.booking && receipt.deliveryStatus !== "failed" ? `Request sent to ${receipt.tutorName}` : receipt.deliveryStatus === "delivered" ? `Enquiry sent to ${receipt.tutorName}` : receipt.deliveryStatus === "failed" ? `Enquiry recorded for ${receipt.tutorName}, delivery needs attention` : `Enquiry recorded for ${receipt.tutorName}`}
+          Enquiry sent to {sentTo?.firstName ?? receipt.tutorName}
         </h2>
+        {/* One message whatever the delivery state: the enquiry is saved either
+            way, and only the Workspace needs the real state. */}
         <p className="note-card-body text-[17px] m-0 mt-[14px]">
-          {service?.booking && receipt.deliveryStatus !== "failed"
-            ? `${sentTo?.firstName ?? receipt.tutorName} will confirm your place by email.`
-            : receipt.message}
+          {service?.booking ? "She'll confirm your place by email to " : "She'll reply by email to "}
+          <span className="[overflow-wrap:anywhere]">{replyTo}</span>. You don't need to do anything else.
         </p>
         <div className="mt-[28px] flex flex-wrap items-center gap-x-[24px] gap-y-[14px]">
           {sentTo && (

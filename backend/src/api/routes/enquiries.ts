@@ -22,15 +22,11 @@ import {
 
 const router: IRouter = Router();
 const simpleEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const deliveryMessages = {
-  pending: (tutorName: string) =>
-    `Your enquiry was recorded and is waiting to be delivered to ${tutorName}.`,
-  delivered: (tutorName: string) => `Your enquiry has been delivered to ${tutorName}.`,
-  failed: (tutorName: string) =>
-    `Your enquiry was recorded, but delivery to ${tutorName} needs attention. You do not need to submit it again.`,
-} as const;
+// The visitor's position is the same whatever the delivery state: the enquiry
+// is saved and the tutor will see it. Only the Workspace shows the real state.
+const receiptMessage = (tutorName: string) => `Enquiry sent to ${tutorName}.`;
 
-type DeliveryStatus = keyof typeof deliveryMessages;
+type DeliveryStatus = "pending" | "delivered" | "failed";
 
 function publicDeliveryStatus(value: string): DeliveryStatus {
   if (value === "delivered" || value === "failed") return value;
@@ -50,7 +46,7 @@ function enquiryReceipt(
     tutorName,
     receivedAt: enquiry.createdAt.toISOString(),
     deliveryStatus,
-    message: deliveryMessages[deliveryStatus](tutorName),
+    message: receiptMessage(tutorName),
   };
 }
 
