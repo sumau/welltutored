@@ -93,7 +93,7 @@ test("keeps page metadata aligned with public and workspace routes", () => {
       path: "/whats-on",
       title: "What's on | Well Tutored",
       description:
-        "Workshops, live mocks, topic blocks and courses on set dates, each run by a Well Tutored tutor.",
+        "Timetabled sessions with Well Tutored tutors. Ask for a place and the tutor will get back to you.",
     },
     {
       path: "/ways-to-learn",

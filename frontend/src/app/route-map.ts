@@ -140,7 +140,7 @@ export function routeMetadataForPath(pathname: string): RouteMetadata {
     return {
       title: "What's on | Well Tutored",
       description:
-        "Workshops, live mocks, topic blocks and courses on set dates, each run by a Well Tutored tutor.",
+        "Timetabled sessions with Well Tutored tutors. Ask for a place and the tutor will get back to you.",
     };
   }
 
