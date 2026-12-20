@@ -21,7 +21,7 @@ export default function WaysToLearn() {
     <main className="flex-1" data-testid="page-ways-to-learn">
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px]">
         <div className="max-w-[1150px] mx-auto">
-          <h1 className="text-[clamp(42px,5.2vw,72px)] leading-[0.95] tracking-[-0.04em] font-bold m-0 max-w-[14ch]">Ways to learn</h1>
+          <h1 className="text-[clamp(42px,5.2vw,72px)] leading-[1.02] tracking-[-0.025em] font-normal m-0 max-w-[14ch]">Ways to learn</h1>
           <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[52rem] text-foreground/80 [text-wrap:pretty]">
             <strong className="font-semibold text-foreground">Each tutor teaches in her own way.</strong>{" "}
             Here's what each one is like, and who offers it.
@@ -50,7 +50,7 @@ export default function WaysToLearn() {
               data-testid={`way-${info.way}`}
             >
               <div>
-                <h2 className="text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.03em] font-bold m-0 mb-[14px]">{info.plural}</h2>
+                <h2 className="text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.02em] font-medium m-0 mb-[14px]">{info.plural}</h2>
                 <p className="m-0 max-w-[36em] text-[17px] leading-[1.6] text-foreground/85 [text-wrap:pretty]">{info.description}</p>
               </div>
               <div>

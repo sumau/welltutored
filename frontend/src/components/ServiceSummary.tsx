@@ -63,7 +63,7 @@ export function ServiceSummary({
         </div>
 
         <div className="min-w-0 flex flex-col gap-[4px] py-[2px]">
-          <h2 className="m-0 text-[22px] leading-[1.1] tracking-[-0.03em] font-bold text-foreground [text-wrap:balance]" data-testid="service-summary-title">
+          <h2 className="m-0 text-[22px] leading-[1.1] tracking-[-0.02em] font-medium text-foreground [text-wrap:balance]" data-testid="service-summary-title">
             {serviceTitle(service, ways)}
           </h2>
           <p className="m-0 text-[15px] font-semibold text-foreground">{who}</p>
