@@ -49,9 +49,8 @@ export default function Home() {
               who know their subjects,{" "}
               <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
             </p>
-            <Link href="/enquire" className={`${pillButton.replace("py-3.5", "py-2.5 lg:py-3.5")} mt-[16px] lg:mt-[32px]`} data-testid="button-hero-enquire">
-              Make an enquiry
-            </Link>
+            {/* No enquiry button here: the header already has one, and on
+                Home the tutor notes are the way in. */}
           </div>
 
           <div className="lg:order-first">
