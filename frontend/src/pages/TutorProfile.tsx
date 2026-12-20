@@ -9,7 +9,7 @@ import { CARD_REST } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
 import { BackLink, ClosingBand, pillButton } from "@/components/PublicPage";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
-import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";
+import { ServiceTile } from "@/components/ServiceTile";
 import { ResourceTypeLabel } from "@/components/ResourceType";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import {
@@ -153,85 +153,115 @@ export function TutorResources({ tutor }: { tutor: Tutor }) {
   );
 }
 
-// "How <name> teaches", below About: her teaching points on her tint, as
-// straight white notes. Only the points she has filled in show, and none at
-// all hides the section.
+// "How <name> teaches", straight after the first screen, on her tint: her
+// approach as a wide white note, then her teaching points as smaller ones,
+// all tilted like her own words. Only what she has filled in shows, and
+// nothing at all hides the section.
 export function TutorTeachingPoints({ tutor }: { tutor: Tutor }) {
   const firstName = tutor.name.split(' ')[0];
+  const approach = tutor.teachingIntro?.trim();
   const points = tutor.teachingPoints.filter((point) => point.title.trim() && point.body.trim());
-  if (points.length === 0) return null;
+  if (!approach && points.length === 0) return null;
   return (
-      <section className="px-6 md:px-[30px] py-[60px] md:py-[88px]" data-testid="tutor-teaching-points" style={{ backgroundColor: tutor.tint }}>
+      <section className="px-6 md:px-[30px] py-[56px] md:py-[80px]" data-testid="tutor-teaching-points" style={{ backgroundColor: tutor.tint }}>
         <div className="max-w-[1150px] mx-auto">
           <h2 className="heading-section m-0 mb-[36px]">
             How {firstName} teaches
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
-            {points.map((point, index) => (
-              <article
-                key={`${point.title}-${index}`}
-                className="note-card px-[22px] pt-[20px] pb-[18px]"
-                style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
-              >
-                <h3 className="note-card-head font-serif font-medium text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
-                  {point.title}
-                </h3>
-                <p className="note-card-body text-[16px] m-0">
-                  {point.body}
-                </p>
-              </article>
-            ))}
-          </div>
+          {approach && (
+            <figure
+              className="note-card max-w-[760px] m-0 mb-[40px] px-[26px] md:px-[34px] pt-[24px] md:pt-[30px] pb-[24px] md:pb-[30px]"
+              style={{ "--tint": "hsl(var(--card))", "--rest": "-0.6deg" } as React.CSSProperties}
+              data-testid="tutor-approach"
+            >
+              <figcaption className="note-card-head text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.02em] font-medium pb-[12px]">
+                {firstName}'s approach
+              </figcaption>
+              <blockquote className="note-card-body text-[20px] md:text-[22px] [--rule:34px] m-0">
+                {approach}
+              </blockquote>
+            </figure>
+          )}
+          {points.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
+              {points.map((point, index) => (
+                <article
+                  key={`${point.title}-${index}`}
+                  className="note-card px-[22px] pt-[20px] pb-[18px]"
+                  style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
+                >
+                  <h3 className="note-card-head font-serif font-medium text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
+                    {point.title}
+                  </h3>
+                  <p className="note-card-body text-[16px] m-0">
+                    {point.body}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
   );
 }
 
-// "Learning with <name>": each of her current Services as its own card,
-// undated first in the site's order of ways to learn, then dated by start
-// (the API's order). An undated card shows her Availability in place of a
-// date. Hidden when she has none.
+// The first screen always aims for four tiles: all her current Services,
+// then, while there are fewer than four, her most recently ended ones to make
+// up the number. More than four current Services all show; none is hidden.
+export const FIRST_SCREEN_TILES = 4;
+export function firstScreenPast(tutor: Pick<TutorProfileData, "services" | "pastServices">) {
+  return tutor.pastServices.slice(0, Math.max(0, FIRST_SCREEN_TILES - tutor.services.length));
+}
+
+// "Learning with <name>": her Services as tiles in her tint, on the right of
+// her first screen, undated first in the site's order of ways to learn, then
+// dated by start (the API's order), then any past ones making up four. An
+// undated tile shows her Availability in place of a date. Hidden when she
+// has none at all.
 export function TutorServices({ tutor, ways }: { tutor: TutorProfileData; ways: readonly WayToLearnInfo[] | undefined }) {
-  if (tutor.services.length === 0) return null;
+  const tiles = [...tutor.services, ...firstScreenPast(tutor)];
+  if (tiles.length === 0) return null;
   const firstName = tutor.name.split(' ')[0];
   return (
-    <section id="services" className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" data-testid="tutor-services">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-[24px] gap-y-[6px] mb-[36px]">
-        <h2 className="heading-section m-0">Learning with {firstName}</h2>
-        <Link href="/ways-to-learn" className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline">
-          What each way to learn is like <ArrowRight size={15} />
-        </Link>
-      </div>
-      <ul role="list" className={serviceCardGrid}>
-        {tutor.services.map((service) => (
-          <li key={service.id} className="flex">
-            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} availability={tutor.availability || undefined} className="w-full" />
+    <section id="services" aria-labelledby="tutor-services-title" data-testid="tutor-services">
+      <h2 id="tutor-services-title" className="sr-only">Learning with {firstName}</h2>
+      {/* Two to a row, as on Home; a lone Service leaves its neighbour blank. */}
+      <ul role="list" className="list-none m-0 p-0 grid grid-cols-2 gap-[10px] lg:gap-[14px]">
+        {tiles.map((service, index) => (
+          <li key={service.id} className="deal-in flex" style={{ "--delay": `${index * 60}ms` } as React.CSSProperties}>
+            <ServiceTile service={service} tutor={tutor} ways={ways} availability={tutor.availability || undefined} />
           </li>
         ))}
       </ul>
-      {tutor.intake === "full" && (
-        <p className="m-0 mt-[28px] text-[15px] text-muted-foreground">
+      {tutor.intake === "full" ? (
+        <p className="m-0 mt-[16px] text-[15px] text-muted-foreground">
           {firstName} is full for now, so she isn't taking enquiries for lessons or places.
         </p>
+      ) : (
+        <Link href="/ways-to-learn" className="inline-flex items-center gap-2 mt-[16px] text-[15px] font-semibold underline-offset-4 hover:underline">
+          What each way to learn is like <ArrowRight size={15} />
+        </Link>
       )}
     </section>
   );
 }
 
-// Her 6 most recently ended Services, as grey "Took place" cards.
+// Her 6 most recently ended Services, as grey "Took place" tiles, less any
+// already making up her first screen.
 export function TutorPastServices({ tutor, ways }: { tutor: TutorProfileData; ways: readonly WayToLearnInfo[] | undefined }) {
-  if (tutor.pastServices.length === 0) return null;
+  const past = tutor.pastServices.slice(firstScreenPast(tutor).length);
+  if (past.length === 0) return null;
   const firstName = tutor.name.split(' ')[0];
   return (
-    <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" aria-labelledby="past-services" data-testid="tutor-past-services">
+    <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[80px]" aria-labelledby="past-services" data-testid="tutor-past-services">
       <h2 id="past-services" className="heading-entry entry-rule m-0 mb-[10px] pt-[14px]">
         Past
       </h2>
-      <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">What {firstName} has run lately. Most come round again.</p>
-      <ul role="list" className={serviceCardGrid}>
-        {tutor.pastServices.map((service) => (
+      <p className="m-0 mb-[28px] text-[15px] text-muted-foreground">What {firstName} has run lately. Most come round again.</p>
+      <ul role="list" className="list-none m-0 p-0 grid grid-cols-2 lg:grid-cols-4 gap-[10px] lg:gap-[14px]">
+        {past.map((service) => (
           <li key={service.id} className="flex">
-            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} className="w-full" />
+            <ServiceTile service={service} tutor={tutor} ways={ways} />
           </li>
         ))}
       </ul>
@@ -276,9 +306,10 @@ export default function TutorProfile() {
   return (
     <main className="flex-1" data-testid={`page-tutor-${tutor.slug}`}>
       {/* First screen, as on Home: from lg the back link and the hero fill
-          the screen under the 82px header, her approach beside who she is.
-          Below lg who she is fills the screen on her own (the 48px back
-          link row taken off), and her approach follows as you scroll. */}
+          the screen under the 82px header, who she is on the left and her
+          Services as tiles on the right (Home's mirror). Below lg who she
+          is comes first, her tiles straight after. How she teaches, her
+          approach first, follows the first screen. */}
       <div className="lg:min-h-[calc(100svh-82px)] lg:flex lg:flex-col">
       <div className="w-full max-w-[1210px] mx-auto px-6 md:px-[30px] pt-6 h-[48px] flex justify-between items-center text-[14px] text-muted-foreground font-medium">
         <BackLink />
@@ -289,9 +320,9 @@ export default function TutorProfile() {
         </div>
       </div>
 
-      {/* Hero: who she is, beside her approach on a note card in her tint */}
+      {/* Hero: who she is, beside her Services */}
       <section className="lg:flex-1 w-full max-w-[1210px] mx-auto px-6 md:px-[30px] lg:py-[28px] grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-[56px] lg:items-center">
-        <div className="max-lg:min-h-[calc(100svh-82px-48px)] flex flex-col justify-center py-[24px] lg:py-0">
+        <div className="flex flex-col justify-center pt-[20px] pb-[28px] lg:py-0">
           {/* Sized by the screen's height as well as its width, so a long
               name still leaves room for the button on a short laptop. */}
           <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(40px,min(5vw,10svh),68px)] leading-[1.02] [text-wrap:balance] mb-[10px]" data-testid="tutor-name">
@@ -312,31 +343,26 @@ export default function TutorProfile() {
           {!isFull && (
             <Link
               href={`/enquire?tutor=${tutor.slug}`}
-              className={`mt-[28px] ${pillButton}`}
+              className={`mt-[24px] lg:mt-[28px] ${pillButton.replace("py-3.5", "py-2.5 lg:py-3.5")}`}
               data-testid="button-profile-enquire"
             >
               Ask about lessons with {firstName}
             </Link>
           )}
         </div>
-        <figure
-          className="note-card w-full max-w-[460px] lg:justify-self-center mx-0 mt-[16px] mb-[56px] lg:my-0 px-[26px] md:px-[34px] pt-[24px] md:pt-[30px] pb-[24px] md:pb-[30px]"
-          style={{ "--tint": tutor.tint, "--rest": "1.5deg" } as React.CSSProperties}
-        >
-          <figcaption className="note-card-head text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.02em] font-medium pb-[12px]">
-            {firstName}'s approach
-          </figcaption>
-          <blockquote className="note-card-body text-[20px] md:text-[22px] [--rule:34px] m-0">
-            {tutor.teachingIntro}
-          </blockquote>
-        </figure>
+        <div className="pb-[40px] lg:pb-0">
+          <TutorServices tutor={tutor} ways={ways} />
+        </div>
       </section>
       </div>
 
-      <TutorServices tutor={tutor} ways={ways} />
-      <TutorPastServices tutor={tutor} ways={ways} />
-      <TutorBackground tutor={tutor} />
       <TutorTeachingPoints tutor={tutor} />
+      {/* About and Past share one gap below her tinted section, whichever
+          of them she has. */}
+      <div className="pt-[56px] md:pt-[80px]">
+        <TutorBackground tutor={tutor} />
+        <TutorPastServices tutor={tutor} ways={ways} />
+      </div>
 
       <TutorResources tutor={tutor} />
 

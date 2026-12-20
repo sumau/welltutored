@@ -157,14 +157,14 @@ function render(element: React.ReactElement) {
   return renderToStaticMarkup(<Router ssrPath="/tutors/maya-shah">{element}</Router>);
 }
 
-test("each current Service is a card linking to the enquiry page, with her Availability in place of a date", () => {
+test("each current Service is a tile linking to the enquiry page, with her Availability in place of a date", () => {
   const markup = render(<TutorServices tutor={profile} ways={ways} />);
   assert.match(markup, /Learning with Maya/);
   assert.match(markup, /href="\/enquire\?tutor=maya-shah&amp;service=7"/);
   assert.match(markup, /One-to-one lessons/);
   assert.match(markup, /Weekday evenings after 4pm/);
   assert.doesNotMatch(markup, /Times to suit you/);
-  assert.match(markup, /1 hr · £45 per lesson/);
+  assert.match(markup, /GCSE · 1 hr · £45 per lesson/);
   assert.match(markup, /Places available/);
 });
 
@@ -173,26 +173,50 @@ test("an undated card reads Times to suit you when she has no Availability", () 
   assert.match(markup, /Times to suit you/);
 });
 
-test("a full tutor's cards aren't links and read Full", () => {
+test("a full tutor's tiles aren't links and read Full", () => {
   const markup = render(<TutorServices tutor={{ ...profile, intake: "full" }} ways={ways} />);
   assert.doesNotMatch(markup, /href="\/enquire/);
   assert.match(markup, /data-testid="service-card-pill"[^>]*>.*Full</);
   assert.match(markup, /Maya is full for now/);
 });
 
-test("no current Services hides the section", () => {
+test("no Services at all hides the section", () => {
   assert.equal(render(<TutorServices tutor={{ ...profile, services: [] }} ways={ways} />), "");
 });
 
-test("past Services are grey Took place cards that aren't links", () => {
-  const past: Service = { ...oneToOne, id: 9, way: "workshop", title: "Essay planning", startsAt: "2026-01-10T10:00:00Z" };
-  const markup = render(<TutorPastServices tutor={{ ...profile, pastServices: [past] }} ways={ways} />);
+const pastServices: Service[] = [9, 10, 11, 12, 13].map((id) => ({
+  ...oneToOne,
+  id,
+  way: "workshop",
+  title: `Past workshop ${id}`,
+  startsAt: "2026-01-10T10:00:00Z",
+}));
+
+test("past Services make up four tiles on the first screen, as grey Took place tiles that aren't links", () => {
+  const markup = render(<TutorServices tutor={{ ...profile, pastServices }} ways={ways} />);
+  assert.equal((markup.match(/<li/g) ?? []).length, 4);
+  assert.match(markup, /Past workshop 11/);
+  assert.doesNotMatch(markup, /Past workshop 12/);
   assert.match(markup, /Took place/);
-  assert.match(markup, /Essay planning/);
-  assert.doesNotMatch(markup, /href="\/enquire/);
+  assert.equal((markup.match(/href="\/enquire/g) ?? []).length, 1);
 });
 
-test("teaching points show only those filled in, and none hides the section", () => {
+test("Past shows only the past Services the first screen didn't use", () => {
+  const markup = render(<TutorPastServices tutor={{ ...profile, pastServices }} ways={ways} />);
+  assert.doesNotMatch(markup, /Past workshop 11/);
+  assert.match(markup, /Past workshop 12/);
+  assert.match(markup, /Past workshop 13/);
+  assert.equal(render(<TutorPastServices tutor={{ ...profile, pastServices: pastServices.slice(0, 3) }} ways={ways} />), "");
+});
+
+test("more than four current Services all show, with no past ones", () => {
+  const services = [7, 8, 14, 15, 16].map((id) => ({ ...oneToOne, id }));
+  const markup = render(<TutorServices tutor={{ ...profile, services, pastServices }} ways={ways} />);
+  assert.equal((markup.match(/<li/g) ?? []).length, 5);
+  assert.doesNotMatch(markup, /Took place/);
+});
+
+test("How she teaches leads with her approach, shows only the points filled in, and nothing hides it", () => {
   const tutor = {
     ...fullTutor,
     teachingPoints: [
@@ -202,8 +226,10 @@ test("teaching points show only those filled in, and none hides the section", ()
   };
   const markup = render(<TutorTeachingPoints tutor={tutor} />);
   assert.match(markup, /How Maya teaches/);
+  assert.match(markup, /Maya&#x27;s approach/);
   assert.equal((markup.match(/<article/g) ?? []).length, 1);
-  assert.equal(render(<TutorTeachingPoints tutor={{ ...fullTutor, teachingPoints: [] }} />), "");
+  assert.match(render(<TutorTeachingPoints tutor={{ ...fullTutor, teachingPoints: [] }} />), /data-testid="tutor-approach"/);
+  assert.equal(render(<TutorTeachingPoints tutor={{ ...fullTutor, teachingIntro: "", teachingPoints: [] }} />), "");
 });
 
 test("About is headed with her name, over her Experience and Education", () => {
