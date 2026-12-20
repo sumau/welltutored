@@ -4,6 +4,7 @@ import { useAuth, useClerk } from "@clerk/react";
 import { useGetWorkspaceSession } from "@/client";
 import { FileText, Inbox, LayoutDashboard, UserRound, UsersRound } from "lucide-react";
 import { Toaster } from "sonner";
+import { LogoMark } from "./LogoMark";
 
 export function WorkspaceLayout({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn } = useAuth();
@@ -35,8 +36,8 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
           href="/"
           className="flex items-center gap-2 font-bold text-[16px] tracking-tight hover:text-primary transition-colors"
         >
-          <div className="w-[24px] h-[24px] rounded-full bg-primary flex items-center justify-center text-primary-foreground font-serif text-[16px] font-normal pb-0.5">
-            w
+          <div aria-hidden="true" className="w-[24px] h-[24px] rounded-full bg-primary text-primary-foreground">
+            <LogoMark small />
           </div>
           well tutored
         </Link>

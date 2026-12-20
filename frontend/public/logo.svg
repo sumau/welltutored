@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 72" role="img" aria-labelledby="title">
-  <title id="title">Well Tutored</title>
-  <circle cx="36" cy="36" r="28" fill="#3B2342"/>
-  <text x="36" y="45" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#FFFCF8">w</text>
-  <text x="76" y="44" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#3B2342">well tutored</text>
+  <title id="title">well tutored</title>
+  <circle cx="36" cy="36" r="28" fill="#231E4D"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8) scale(1.4) translate(-0.5 0.8)">
+    <path d="M8.5 19.5 L13 26" stroke-width="3.8"/>
+    <path d="M13 26 Q15.5 19 19.5 15" stroke-width="2.2"/>
+    <path d="M18.5 19.5 L23 26" stroke-width="3.8"/>
+    <path d="M23 26 Q26.5 17 32.5 11.5" stroke-width="2.2"/>
+  </g>
+  <text x="76" y="44" font-family="'Instrument Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#231E4D">well tutored</text>
 </svg>
