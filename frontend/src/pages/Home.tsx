@@ -105,7 +105,7 @@ export default function Home() {
           one-to-one?" band. */}
       <ClosingBand
         title="Rather learn in a small class?"
-        text="Our tutors also run topic blocks, workshops and walking-talking mocks, each on a set date with a few places to book."
+        text="Our tutors also run short group courses, workshops and walking-talking mocks, each on a set date with a few places to book."
         action={
           <Link href="/whats-on" className={pillButton} data-testid="button-home-classes">
             See what's on

@@ -998,7 +998,7 @@ components:
                 $ref: "#/components/schemas/Service"
     WayToLearn:
       type: string
-      enum: [one-to-one, pair, group, topic-block, walking-talking-mock, workshop, revision-course]
+      enum: [one-to-one, pair, group, walking-talking-mock, workshop, revision-course]
     ServicePriceUnit:
       type: string
       enum: [per-lesson, total]
