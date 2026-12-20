@@ -54,6 +54,7 @@ test("an accepting tutor's profile ends with a link to /enquire with her chosen,
   assert.match(markup, /Ask about lessons with Maya/);
   assert.doesNotMatch(markup, /<form/);
   assert.doesNotMatch(markup, /data-testid="tutor-enquiry-unavailable"/);
+  assert.doesNotMatch(markup, /data-testid="safeguarding-note"/);
 });
 test("tutor profiles show experience and education when the tutor has given them", () => {
   const markup = renderToStaticMarkup(<TutorBackground tutor={fullTutor} />);

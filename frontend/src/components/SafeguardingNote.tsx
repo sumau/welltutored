@@ -2,9 +2,8 @@ import * as React from "react";
 import { ShieldCheck } from "lucide-react";
 import { openPolicy } from "@/lib/policy-dialog";
 
-// The one safeguarding note, word for word wherever an enquiry is described
-// or sent: Home's enquiry steps, the end of a tutor's profile and under every
-// enquiry form. `className` only places it.
+// The one safeguarding note, under every enquiry form, where a parent or
+// guardian gives the student's details. `className` only places it.
 export function SafeguardingNote({ className = "" }: { className?: string }) {
   return (
     <div className={`pt-[20px] border-t border-border flex items-start gap-3 text-[15px] text-muted-foreground leading-[1.55] ${className}`} data-testid="safeguarding-note">

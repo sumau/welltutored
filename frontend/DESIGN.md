@@ -257,7 +257,7 @@ white page, and a tutor card fills each box after it. Five tutors
 fill two rows, whole in the first screen of a 1440×900 laptop; six to eight
 start a third, whose tops show above the fold. On a desktop screen under 760px tall the hero's top padding
 tightens. "How an enquiry works" follows the grid directly; under its
-three steps, a safeguarding line links to the Safeguarding dialog. The
+three steps. The
 hero keeps only 30px of bottom padding from `md`, so the steps follow the
 grid at the same distance as any other section break. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
@@ -410,9 +410,9 @@ A tutor's profile has no form of its own: the enquiry form lives only on
 an enquiry works"), one line saying she replies herself, and a "Make an
 enquiry" pill to `/enquire` with her chosen, like the hero's button and the
 header's. From `md` the pill sits level with the heading, as on Home; on a
-phone it follows the line, so the line isn't stranded under the button. The
-Safeguarding note closes the section. A full tutor's
-ending says she is full for now, links to the other tutors, and has no note.
+phone it follows the line, so the line isn't stranded under the button. It
+has no Safeguarding note: that sits under the form. A full tutor's ending
+says she is full for now and links to the other tutors.
 
 ### Enquiry steps
 The three steps of an enquiry, worded once (`src/lib/enquiry-steps.ts`)
@@ -422,8 +422,9 @@ with a quiet "Step 1" label, a 20px title and muted text. Beside the form on
 title bold and the text muted on the same line.
 
 ### Safeguarding note
-One fixed paragraph where an enquiry is about to be made: at the end of a
-tutor's profile and under the form. Home leaves it out. A Hairline rule
+One fixed paragraph under the enquiry form, where the details are given.
+Home and tutor profiles leave it out; the footer's Safeguarding link covers
+every page. A Hairline rule
 above, an indigo shield icon, 15px muted text short enough to fit one line on
 a laptop, ending in a bold underlined "Read how we keep students safe" that
 opens the Safeguarding dialog and turns Indigo Lift on hover.
