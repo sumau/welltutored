@@ -6,7 +6,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { enquirySteps } from "@/lib/enquiry-steps";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
-import { TutorTile, withPrototypeFill } from "@/components/TutorTile";
+import { TutorTile, prototypeNotes, withPrototypeFill } from "@/components/TutorTile";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
 import {
   publicTutorQueryOptions,
@@ -72,10 +72,10 @@ export default function Home() {
             ) : (
               // Three columns at every width, at most nine tutors, so the
               // grid is never more than 3×3. Fewer leave the last cells blank.
-              <ul role="list" className="list-none m-0 p-0 grid grid-cols-3 gap-[8px] lg:gap-[12px]" aria-label="The tutors" data-testid="tutor-grid">
+              <ul role="list" className={`list-none m-0 p-0 grid grid-cols-3 gap-[8px] lg:gap-[12px] ${prototypeNotes() ? "gap-y-[12px] lg:gap-y-[24px]" : ""}`} aria-label="The tutors" data-testid="tutor-grid">
                 {shownTutors.map((tutor, index) => (
                   <li key={tutor.id} className="deal-in flex" style={{ "--delay": `${index * 60}ms` } as React.CSSProperties}>
-                    <TutorTile tutor={tutor} href={`/tutors/${tutor.slug}`} testId={`tutor-card-${tutor.slug}`} />
+                    <TutorTile tutor={tutor} href={`/tutors/${tutor.slug}`} testId={`tutor-card-${tutor.slug}`} index={index} />
                   </li>
                 ))}
               </ul>

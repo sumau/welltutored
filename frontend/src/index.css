@@ -255,6 +255,27 @@ body:has(.public-site) {
   .note-card-head {
     border-bottom: 2px solid hsl(var(--foreground) / 0.55);
   }
+  /* PROTOTYPE (#200): `?look=notes` turns a tutor's Home tile into a small
+     ruled note: her name as the heading, a heavier rule beneath, then faint
+     rules with her qualification written on them. */
+  .tutor-note {
+    --rule: 15px;
+  }
+  @media (min-width: 64rem) {
+    .tutor-note {
+      --rule: 19px;
+    }
+  }
+  .tutor-note-head {
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid hsl(var(--foreground) / 0.55);
+  }
+  .tutor-note-lines {
+    min-height: calc(var(--rule) * 2);
+    line-height: var(--rule);
+    background-image: linear-gradient(to bottom, transparent calc(var(--rule) - 1px), hsl(var(--foreground) / 0.18) calc(var(--rule) - 1px));
+    background-size: 100% var(--rule);
+  }
   /* The tutors' cards are dealt onto the page once, on arrival. */
   .deal-in {
     animation: deal-in 900ms cubic-bezier(.16, 1, .3, 1) backwards;
