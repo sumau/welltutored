@@ -29,10 +29,10 @@ docker compose run --rm migrate     # push the database schema
 docker compose up api web
 ```
 
-Open <http://localhost:5173>. In development, the API seeds illustrative tutors
-and resources when it starts. The placeholder Clerk key in `.env` is enough to
-browse the public site. To sign in to `/workspace`, replace it with real Clerk
-development keys.
+Open <http://localhost:5173>. In development, the API seeds illustrative tutors,
+resources and Services when it starts. The placeholder Clerk key in `.env` is
+enough to browse the public site. To sign in to `/workspace`, replace it with
+real Clerk development keys.
 
 To run the same checks as CI's `verify` job, run:
 

@@ -2,10 +2,12 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "./core/db";
 import {
   resourcesTable,
+  servicesTable,
   tutorsTable,
   type ResourceSectionRow,
 } from "./models";
 import { normalizeResourceType } from "./domain/resource-types";
+import type { WayToLearn } from "./domain/ways-to-learn";
 
 const tutorSeeds = [
   {
@@ -328,6 +330,115 @@ const resourceSeeds: ResourceSeed[] = [
   },
 ];
 
+type ServiceSeed = Omit<typeof servicesTable.$inferInsert, "tutorId" | "way"> & {
+  tutorSlug: string;
+  way: WayToLearn;
+};
+
+/** A date this many days after the seed runs, at the given UTC hour. */
+function daysFromNow(days: number, hour: number): Date {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  date.setUTCHours(hour, 0, 0, 0);
+  return date;
+}
+
+// At least one Service under every way to learn, so each shows on the public
+// pages. Dated ones start a few weeks to a few months after the first boot.
+const serviceSeeds = (): ServiceSeed[] => [
+  ...["maya-shah", "sophie-williams", "amina-patel", "clara-montgomery-abernethy", "nora-lewis"].map(
+    (tutorSlug): ServiceSeed => ({
+      tutorSlug,
+      way: "one-to-one",
+      pricePence: 5000,
+      priceUnit: "per-lesson",
+      minutes: 60,
+    }),
+  ),
+  {
+    tutorSlug: "sophie-williams",
+    way: "pair",
+    description: "Bring a friend at the same level and split the cost. We follow your shared exam board.",
+    subject: "Mathematics",
+    level: "GCSE",
+    pricePence: 3000,
+    priceUnit: "per-lesson",
+    minutes: 60,
+    maxStudents: 2,
+    schedule: "Weekday evenings",
+  },
+  {
+    tutorSlug: "amina-patel",
+    way: "group",
+    title: "A-level Biology weekly group",
+    description: "A small group working through the AQA course week by week, with exam questions every session.",
+    subject: "Biology",
+    level: "A-level",
+    pricePence: 2200,
+    priceUnit: "per-lesson",
+    minutes: 75,
+    maxStudents: 5,
+    schedule: "Tuesdays, 6pm",
+  },
+  {
+    tutorSlug: "nora-lewis",
+    way: "group",
+    title: "Electricity in three weeks",
+    description: "Circuits, resistance and power: the topic students most often lose marks on, in three short lessons.",
+    subject: "Physics",
+    level: "GCSE",
+    pricePence: 6000,
+    priceUnit: "total",
+    minutes: 60,
+    maxStudents: 5,
+    startsAt: daysFromNow(21, 18),
+    endsAt: daysFromNow(35, 19),
+    meetings: 3,
+    schedule: "Tuesdays, 6pm",
+  },
+  {
+    tutorSlug: "maya-shah",
+    way: "workshop",
+    title: "Writing a strong essay introduction",
+    description: "One session on opening an English Literature essay: framing the question, a clear argument, and getting to the point.",
+    subject: "English Literature",
+    level: "GCSE",
+    pricePence: 2000,
+    priceUnit: "total",
+    minutes: 90,
+    maxStudents: 8,
+    startsAt: daysFromNow(48, 10),
+  },
+  {
+    tutorSlug: "clara-montgomery-abernethy",
+    way: "revision-course",
+    title: "Easter History revision",
+    description: "Four linked sessions covering the whole of Paper 1, with timed exam questions done together.",
+    subject: "History",
+    level: "A-level",
+    pricePence: 16000,
+    priceUnit: "total",
+    minutes: 120,
+    maxStudents: 6,
+    startsAt: daysFromNow(105, 9),
+    endsAt: daysFromNow(108, 11),
+    meetings: 4,
+    schedule: "Monday to Thursday mornings",
+  },
+  {
+    tutorSlug: "sophie-williams",
+    way: "walking-talking-mock",
+    title: "AQA Chemistry Paper 1",
+    description: "I sit a real past paper live and talk through every decision. Follow along and ask questions.",
+    subject: "Chemistry",
+    level: "GCSE Higher Tier",
+    pricePence: 1000,
+    priceUnit: "total",
+    minutes: 105,
+    startsAt: daysFromNow(131, 9),
+  },
+];
+
 export async function ensureSeedContent(): Promise<void> {
   await db.insert(tutorsTable).values(tutorSeeds).onConflictDoNothing();
 
@@ -399,6 +510,24 @@ export async function ensureSeedContent(): Promise<void> {
   });
 
   await db.insert(resourcesTable).values(resources).onConflictDoNothing();
+
+  // A Service has no natural key, so seed one only where its Tutor has none
+  // under that way yet. This leaves a Tutor's own Services alone.
+  const existingServices = await db
+    .select({ tutorId: servicesTable.tutorId, way: servicesTable.way })
+    .from(servicesTable)
+    .where(inArray(servicesTable.tutorId, [...tutorIds.values()]));
+  const taken = new Set(existingServices.map((service) => `${service.tutorId}:${service.way}`));
+  const services = serviceSeeds().flatMap(({ tutorSlug, ...service }) => {
+    const tutorId = tutorIds.get(tutorSlug);
+    if (!tutorId) {
+      throw new Error(`Cannot seed service without tutor: ${tutorSlug}`);
+    }
+    return taken.has(`${tutorId}:${service.way}`) ? [] : [{ ...service, tutorId }];
+  });
+  if (services.length > 0) {
+    await db.insert(servicesTable).values(services);
+  }
 
   const storedResources = await db
     .select({ id: resourcesTable.id, type: resourcesTable.type })
