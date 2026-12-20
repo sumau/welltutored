@@ -327,9 +327,17 @@ export default function TutorProfile() {
         <div className="flex flex-col justify-center pt-[20px] pb-[28px] lg:py-0">
           {/* Sized by the screen's height as well as its width, so a long
               name still leaves room for the button on a short laptop. */}
-          {/* Her subject's icon beside her name, as on her Home tile. */}
-          <div className="flex items-start gap-[0.3em] text-[clamp(40px,min(5vw,10svh),68px)] mb-[10px]">
-            <TutorIcon className="shrink-0 w-[0.8em] h-[0.8em] mt-[0.12em] text-foreground" strokeWidth={1.4} aria-hidden="true" data-testid="tutor-icon" />
+          {/* Her subject's icon beside her name, on a square of her tint: a
+              small copy of her Home tile. */}
+          <div className="flex items-start gap-[0.28em] text-[clamp(40px,min(5vw,10svh),68px)] mb-[10px]">
+            <span
+              className="note-card shrink-0 flex items-center justify-center w-[1em] h-[1em] mt-[0.02em]"
+              style={{ "--tint": tutor.tint } as React.CSSProperties}
+              aria-hidden="true"
+              data-testid="tutor-icon"
+            >
+              <TutorIcon className="w-[0.6em] h-[0.6em] text-foreground" strokeWidth={1.6} />
+            </span>
             <h1 className="font-serif font-bold tracking-[-0.04em] leading-[1.02] [text-wrap:balance] m-0" data-testid="tutor-name">
               {tutor.name}
             </h1>
