@@ -443,16 +443,20 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
   in a pale red box with a red border.
 
 ### Navigation
-- **Style:** an 82px bar with the round indigo "w" disc (40px, the height of the header pill) and the lowercase
+- **Style:** an 82px bar with the round indigo logo disc (40px, the height of the header pill) and the lowercase
   wordmark "well tutored" on the left, which goes to the tutors at the top of
   Home, and the primary "Make an enquiry" pill and a quiet "Tutor sign
   in" link on the right. There is no separate tutors link: the logo is it.
 - **Logo hover:** the disc and the wordmark lift to Indigo Lift together,
   like the buttons.
 - **Mobile:** a toggle opens a 20px-cornered white card under the bar.
-- **Favicon:** the same disc and bold "w" (`public/favicon.svg`, the "w"
-  drawn as an outline), swapping to white with an indigo "w" in a dark
-  browser theme, like the footer's.
+- **Logo mark:** the disc holds two hand-drawn ticks that make a "w", thick
+  on the downstroke and thin on the flick up, as a teacher marks work
+  (`src/components/layout/LogoMark.tsx`). The wordmark beside it spells the
+  name in full, so the disc is hidden from screen readers.
+- **Favicon:** the same disc and ticks (`public/favicon.svg`, with heavier
+  strokes so the flicks show at 16px), swapping to a white disc with indigo
+  ticks in a dark browser theme, like the footer's.
 
 ### Footer
 - **Style:** full-bleed School Indigo with white text, the one large dark

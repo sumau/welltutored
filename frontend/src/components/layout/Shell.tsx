@@ -5,6 +5,7 @@ import { Menu, X, ShieldCheck, PenTool } from "lucide-react";
 import { useState } from "react";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { onOpenPolicy, type Policy } from "@/lib/policy-dialog";
+import { LogoMark } from "./LogoMark";
 
 export function Shell({
   children,
@@ -60,8 +61,8 @@ export function Shell({
       <nav className="h-[82px] w-full max-w-[1210px] mx-auto px-6 md:px-[30px] flex items-center justify-between relative z-40">
         <Link href="/" onClick={openHome} className="group flex items-center gap-2.5 font-bold text-[19px] tracking-tight rounded-full hover:text-primary-border transition-colors" data-testid="nav-home">
           {/* The disc and the wordmark lift to Indigo Lift together, so the logo reads as a link. */}
-          <div className="w-[40px] h-[40px] rounded-full bg-foreground group-hover:bg-primary-border transition-colors flex items-center justify-center text-background font-serif text-[24px] pb-0.5">
-            w
+          <div aria-hidden="true" className="w-[40px] h-[40px] rounded-full bg-foreground group-hover:bg-primary-border transition-colors text-background">
+            <LogoMark />
           </div>
           well tutored
         </Link>
@@ -121,8 +122,8 @@ export function Shell({
           <div className="md:col-span-5">
             <Link href="/" onClick={openHome} className="group flex items-center gap-2.5 font-bold text-[19px] tracking-tight mb-4 w-fit hover:text-background/80 transition-colors" data-testid="footer-home">
               {/* The white disc and the wordmark fade a little towards the footer on hover. */}
-              <div className="w-[40px] h-[40px] rounded-full bg-background group-hover:bg-background/80 transition-colors flex items-center justify-center text-foreground font-serif text-[24px] pb-0.5">
-                w
+              <div aria-hidden="true" className="w-[40px] h-[40px] rounded-full bg-background group-hover:bg-background/80 transition-colors text-foreground">
+                <LogoMark />
               </div>
               well tutored
             </Link>
