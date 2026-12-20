@@ -6,7 +6,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { enquirySteps } from "@/lib/enquiry-steps";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
-import { TutorTile, prototypeNotes, withPrototypeFill } from "@/components/TutorTile";
+import { TutorTile, withPrototypeFill } from "@/components/TutorTile";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
 import {
   publicTutorQueryOptions,
@@ -36,7 +36,7 @@ export default function Home() {
     <main className="flex-1" data-testid="page-home">
       {/* First screen: the hero and the tutor tiles, one screen tall under
           the 82px header. Phone: hero first (also first in the DOM), then a
-          3×3 grid of small tiles. From lg: tiles left, hero right.
+          grid of up to 3×3 small note tiles. From lg: tiles left, hero right.
           "Back to the tutors" links scroll here. */}
       <section className="px-6 md:px-[30px] py-[20px] lg:py-[24px] min-h-[calc(100svh-82px)] flex items-center focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
         <div className="max-w-[1150px] w-full mx-auto grid gap-[28px] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-[64px] lg:items-center">
@@ -72,7 +72,7 @@ export default function Home() {
             ) : (
               // Three columns at every width, at most nine tutors, so the
               // grid is never more than 3×3. Fewer leave the last cells blank.
-              <ul role="list" className={`list-none m-0 p-0 grid grid-cols-3 gap-[8px] lg:gap-[12px] ${prototypeNotes() ? "gap-y-[12px] lg:gap-y-[24px]" : ""}`} aria-label="The tutors" data-testid="tutor-grid">
+              <ul role="list" className="list-none m-0 p-0 grid grid-cols-3 gap-x-[8px] gap-y-[12px] lg:gap-x-[12px] lg:gap-y-[24px]" aria-label="The tutors" data-testid="tutor-grid">
                 {shownTutors.map((tutor, index) => (
                   <li key={tutor.id} className="deal-in flex" style={{ "--delay": `${index * 60}ms` } as React.CSSProperties}>
                     <TutorTile tutor={tutor} href={`/tutors/${tutor.slug}`} testId={`tutor-card-${tutor.slug}`} index={index} />

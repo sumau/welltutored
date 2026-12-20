@@ -255,9 +255,9 @@ body:has(.public-site) {
   .note-card-head {
     border-bottom: 2px solid hsl(var(--foreground) / 0.55);
   }
-  /* PROTOTYPE (#200): `?look=notes` turns a tutor's Home tile into a small
-     ruled note: her name as the heading, a heavier rule beneath, then faint
-     rules with her qualification written on them. */
+  /* A tutor's Home tile is a small ruled note: her name as the heading, a
+     heavier rule beneath, then faint rules with her qualification on them.
+     The rules are tighter than a note card's, to suit the small text. */
   .tutor-note {
     --rule: 15px;
   }
