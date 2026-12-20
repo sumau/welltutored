@@ -373,6 +373,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     tutorSlug: "nora-lewis",
     way: "group",
     title: "Electricity in three weeks",
+    note: "Three evening lessons on circuits, for students who keep losing marks on them.",
     description: "Circuits, resistance and power: the topic students most often lose marks on, in three short lessons.",
     subject: "Physics",
     level: "GCSE",
@@ -383,7 +384,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     startsAt: daysFromNow(21, 18),
     endsAt: daysFromNow(35, 19),
     meetings: 3,
-    schedule: "Tuesdays, 6pm",
+    schedule: "Weekly, 6pm",
   },
   {
     tutorSlug: "maya-shah",
