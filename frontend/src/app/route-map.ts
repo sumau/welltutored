@@ -108,9 +108,9 @@ export type RouteMetadata = {
 };
 
 const defaultRouteMetadata: RouteMetadata = {
-  title: "Well Tutored | Personalised tutoring for young women",
+  title: "Well Tutored | Hand-picked female tutors for girls",
   description:
-    "Learn with a hand-picked group of women who know their subjects and how to teach them. Choose a tutor and send her an enquiry.",
+    "Learn from hand-picked women who know their subjects, in the way that suits you.",
 };
 
 function humanizeSlug(value: string) {
