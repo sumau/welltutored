@@ -68,9 +68,15 @@ async function expectSuccessfulReceipt(
   if ((await receipt.getAttribute("aria-live")) !== "polite") {
     throw new BrowserSmokeCheckError("The success receipt is not announced politely.");
   }
-  if (!(await receipt.innerText()).includes("Your enquiry has been sent securely.")) {
+  const text = await receipt.innerText();
+  if (!text.includes("by email to eleanor@example.com")) {
     throw new BrowserSmokeCheckError(
-      "The success receipt did not contain the delivery confirmation.",
+      "The success receipt did not name the reply address.",
+    );
+  }
+  if (!text.includes("You don't need to do anything else.")) {
+    throw new BrowserSmokeCheckError(
+      "The success receipt did not tell the visitor they are done.",
     );
   }
   await expectActive(page, "enquiry-success");
@@ -305,7 +311,7 @@ async function runBrowserSmokeCheck() {
           tutorName: "Alice Smith",
           receivedAt: "2026-09-19T12:00:00.000Z",
           deliveryStatus: "delivered",
-          message: "Your enquiry has been sent securely.",
+          message: "Enquiry sent to Alice Smith.",
         }),
       });
     });
