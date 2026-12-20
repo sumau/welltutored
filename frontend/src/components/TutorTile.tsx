@@ -45,21 +45,21 @@ export function TutorTile({ tutor, href, testId }: { tutor: Tutor; href: string;
   return (
     <Link
       href={href}
-      className="note-card tutor-tile relative flex flex-col w-full p-[10px] lg:p-[12px] min-h-[80px] lg:min-h-[142px]"
+      className="note-card tutor-tile relative flex flex-col w-full p-[8px] lg:p-[12px] min-h-[72px] lg:min-h-[142px]"
       style={{ "--tint": tutor.tint } as React.CSSProperties}
       data-testid={testId}
       aria-label={`${tutor.name}, ${tutor.qualification}. ${intakeLabels[tutor.intake]}.`}
     >
       <div className="flex items-start justify-between gap-[6px]">
-        <Icon className="text-foreground shrink-0 w-[26px] h-[26px] lg:w-[32px] lg:h-[32px]" strokeWidth={1.6} aria-hidden="true" />
+        <Icon className="text-foreground shrink-0 w-[22px] h-[22px] lg:w-[32px] lg:h-[32px]" strokeWidth={1.6} aria-hidden="true" />
         <span className={`hidden lg:inline-flex items-center gap-[6px] rounded-full h-[22px] px-[8px] text-[12px] font-semibold leading-none whitespace-nowrap ${intakePillClasses[tutor.intake]}`} aria-hidden="true">
           <span className={`w-[7px] h-[7px] rounded-full ${intakePillDotClasses[tutor.intake]}`} />
           {intakeLabels[tutor.intake]}
         </span>
         <span className={`lg:hidden mt-[4px] w-[10px] h-[10px] rounded-full border-[1.5px] border-white ${intakePillDotClasses[tutor.intake]}`} aria-hidden="true" />
       </div>
-      <div className="mt-auto pt-[10px]" aria-hidden="true">
-        <b className="block font-bold tracking-[-0.02em] leading-[1.1] text-[16px] lg:hidden">{tutor.firstName}</b>
+      <div className="mt-auto pt-[6px] lg:pt-[10px]" aria-hidden="true">
+        <b className="block font-bold tracking-[-0.02em] leading-[1.1] text-[13px] [overflow-wrap:anywhere] lg:hidden">{tutor.name}</b>
         <b className="hidden lg:block font-bold tracking-[-0.03em] leading-[1.08] text-[17px] [text-wrap:balance] [overflow-wrap:anywhere]">{tutor.name}</b>
         <span className="hidden lg:block mt-[6px] text-[12.5px] leading-[1.3] text-foreground/80 [text-wrap:balance]">{tutor.qualification}</span>
       </div>
