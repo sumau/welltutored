@@ -38,6 +38,18 @@ typography:
     fontWeight: 400
     lineHeight: 1.08
     letterSpacing: "-0.02em"
+  entry-heading:
+    fontFamily: "Instrument Sans, sans-serif"
+    fontSize: "clamp(26px, 2.6vw, 32px)"
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  card-head:
+    fontFamily: "Instrument Sans, sans-serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
   lead:
     fontFamily: "Instrument Sans, sans-serif"
     fontSize: "18px"
@@ -46,6 +58,11 @@ typography:
   title:
     fontFamily: "Instrument Sans, sans-serif"
     fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 1.35
+  subject:
+    fontFamily: "Instrument Sans, sans-serif"
+    fontSize: "19px"
     fontWeight: 600
     lineHeight: 1.35
   body:
@@ -58,6 +75,11 @@ typography:
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.4
+  small:
+    fontFamily: "Instrument Sans, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.5
 rounded:
   note: "3px"
   field: "10px"
@@ -108,11 +130,6 @@ components:
     rounded: "{rounded.pill}"
     height: "26px"
     padding: "0 11px"
-  step-number:
-    backgroundColor: "{colors.school-indigo}"
-    textColor: "{colors.page-white}"
-    rounded: "{rounded.pill}"
-    size: "34px"
   input-field:
     backgroundColor: "{colors.page-white}"
     textColor: "{colors.school-indigo}"
@@ -218,26 +235,31 @@ at a tilt like her card.
 for names and the hero, 600 for section headings and labels, 400 for reading.
 
 ### Hierarchy
-- **Display** (400, clamp 42–72px, 1.02, -0.025em): the page title on Home,
-  What's on and Ways to learn. Home's headline is one line on a laptop and
-  two on a phone.
+- **Display** (400, clamp 42–72px, 1.02, -0.025em, `.display-title`): the
+  page title on every public page but a profile, which opens on her bold
+  name. Home's headline is one line on a laptop and two on a phone.
 - **Tutor name** (700, clamp 26–30px on her card, wrapping rather than cut short, 1.0, -0.04em; clamp 44–68px
   on her profile): the largest thing on her card.
-- **Headline** (400, clamp 32–48px, 1.08, -0.02em): section headings
-  ("How an enquiry works", "How her name teaches", the enquiry page's
-  title). "About her name" on a profile is a step smaller (clamp 30–40px).
-- **Card head** (500, 22–32px, -0.02em): headings on a card or above a
-  group: a Service's title and date, "Her name's approach", the ways on
-  Ways to learn, What's on month headings.
-- **Lead** (400, 18px, 1.5–1.6): a tutor's summary under her name on her
-  profile, and the tagline under a Display title, capped at 52rem: its first
+- **Headline** (400, clamp 32–48px, 1.08, -0.02em, `.heading-section`): the
+  heading of each section of a page ("How an enquiry works", "Learning with
+  her name", "About her name", "How her name teaches", each page's ending).
+- **Entry heading** (500, clamp 26–32px, 1.1, -0.02em, `.heading-entry`):
+  an entry within a section: a way on Ways to learn, a month or Past on What's
+  on, Past or Experience and Education on a profile, the enquiry receipt.
+  These two are the only heading steps below Display.
+- **Card head** (500, 22–32px, -0.02em): headings on a card: a Service's
+  title and date, "Her name's approach", her teaching points.
+- **Lead** (400, 18px, 1.5–1.6, `.page-lead`): a tutor's summary under her
+  name on her profile, and the tagline under a Display title, capped at 52rem: its first
   clause semibold, the rest running on after it at 80% ink. On Home, the
   tagline's last clause, "in the way that suits you", links to Ways to learn,
   underlined.
-- **Title** (600–700, 19–20px, 1.35): a tutor's subject, step titles.
+- **Title** (600–700, 19–20px, 1.35): a tutor's subject (19px), step titles
+  and the names of the ways nobody offers (20px).
 - **Body** (400, 16px, 1.5–1.6): summaries, profile text. Lines capped around
   46em on profiles.
-- **Label** (600, 14–15px): nav links, form labels, pills, step numbers.
+- **Label** (600, 14–15px): nav links, form labels, pills.
+- **Small** (400, 15px): "Step 1" labels, dates, notes under a heading.
 
 ### Named Rules
 **The Her Name Is Bold Rule.** On the public site only a Tutor's name is
@@ -263,6 +285,17 @@ column of cards (no wider than 440px from `sm`), two from `md` (768px), three fr
 the grid after the usual section padding and a hairline. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
 
+Every public page is built the same way (`src/components/PublicPage.tsx`):
+- **Opening:** an optional "All tutors" back link, the Display title, then
+  the Lead. A profile opens on her bold name; the enquiry page has no Lead.
+- **Sections:** each under a Headline, with a hairline between them.
+- **Entries:** in a list (steps, ways, months, Past), each under a 2px indigo
+  rule with an Entry heading or a Title.
+- **Ending:** a Headline, one line, and one pill button level with the
+  heading from `md` (`ClosingBand`). Home ends on small classes, What's on on
+  one-to-one lessons, Ways to learn on choosing a tutor, a profile on asking
+  about lessons with her.
+
 ## Elevation & Depth
 
 Note cards and paper sheets are the only things with depth: a 1px contact line and a soft
@@ -279,8 +312,9 @@ Note cards and paper sheets have 3px corners, like cut card. Dialogs and the mob
 keep 20px corners, fields 10px, and buttons, badges and the logo disc are full
 pills or circles.
 Borders are 1px hairlines; intake pills use 1.5px so all three states are the
-same height. Section dividers are straight rules: 1px hairlines, or 2px
-indigo above each enquiry step.
+same height. There are two dividers, both straight: a 1px hairline between a page's
+sections (`.section-rule`), and a 2px indigo rule above each entry in a list
+(`.entry-rule`). Nothing else draws a line across the page.
 
 ## Components
 
@@ -403,23 +437,34 @@ enquiry is for. It is
 hidden below `lg` (1024px). It links back to her profile, and asks first if
 the form has been filled in.
 
-### Profile ending
+### Page ending
+Every public page ends with a `ClosingBand`: a Headline, one line, and one
+pill button. From `md` the pill sits level with the heading; on a phone it
+follows the line, so the line isn't stranded under the button.
+
 A tutor's profile has no form of its own: the enquiry form lives only on
-`/enquire`. The profile ends with a short section after her tinted band:
-"Ask about lessons with her name" (a Headline, like Home's "How
-an enquiry works"), one line saying she replies herself, and a "Make an
-enquiry" pill to `/enquire` with her chosen, like the hero's button and the
-header's. From `md` the pill sits level with the heading, as on Home; on a
-phone it follows the line, so the line isn't stranded under the button. It
-has no Safeguarding note: that sits under the form. A full tutor's ending
-says she is full for now and links to the other tutors.
+`/enquire`. Her profile ends "Ask about lessons with her name", one line
+saying she replies herself, and a "Make an enquiry" pill to `/enquire` with
+her chosen. It has no Safeguarding note: that sits under the form. A full
+tutor's ending says she is full for now and links to the other tutors.
+
+### Ways to learn
+A way that a tutor offers has its own section: its Entry heading and
+description on the left, the tutors who offer it on the right. The ways
+nobody offers just now follow in one short "Also possible — ask a tutor"
+list: each name as a Title, with its one-line summary. Every way keeps its
+anchor, so a profile can link to it.
 
 ### Enquiry steps
 The three steps of an enquiry, worded once (`src/lib/enquiry-steps.ts`)
-and shown two ways. On Home: three columns, each under a 2px indigo rule,
-with a quiet "Step 1" label, a 20px title and muted text. Beside the form on
-`/enquire`: a numbered list, each number white on a 34px indigo disc, the
-title bold and the text muted on the same line.
+and drawn one way (`EnquiryStepList`): each step under a 2px indigo rule,
+with a quiet "Step 1" label, a 20px title and muted text. Home sets them as
+three columns; `/enquire` stacks them beside the form.
+
+### Enquiry receipt
+Once sent, the form gives way to her note card: her tint, the outcome as an
+Entry heading over the card's rule, the message on ruled lines, then a
+"Back to her name's profile" pill and a quieter "Send another enquiry" link.
 
 ### Safeguarding note
 One fixed paragraph under the enquiry form, where the details are given.

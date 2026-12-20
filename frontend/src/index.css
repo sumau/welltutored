@@ -183,6 +183,46 @@ body:has(.public-site) {
     text-wrap: balance;
   }
 
+  /* One page opening: the display title, then a lead whose first sentence
+     is bold. A Tutor's profile opens on her bold name instead. */
+  .public-site .display-title {
+    font-size: clamp(42px, 5.2vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+  .page-lead {
+    font-size: 18px;
+    line-height: 1.5;
+    max-width: 52rem;
+    color: hsl(var(--foreground) / 0.8);
+    text-wrap: pretty;
+  }
+  .page-lead strong {
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  /* Two heading steps below the title: one for a page's sections, one for
+     the entries within a section (a way to learn, a month, Past). */
+  .heading-section {
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.08;
+  }
+  .public-site .heading-entry {
+    font-size: clamp(26px, 2.6vw, 32px);
+    line-height: 1.1;
+    font-weight: 500;
+  }
+
+  /* Two dividers: a hairline between a page's sections, and a 2px ink rule
+     above each entry in a list (steps, ways, months, events). */
+  .section-rule {
+    border-top: 1px solid hsl(var(--border));
+  }
+  .entry-rule {
+    border-top: 2px solid hsl(var(--foreground));
+  }
+
   /* A button shows the hand, like a link: Tailwind 4 leaves the arrow. */
   .public-site button:not(:disabled) {
     cursor: pointer;

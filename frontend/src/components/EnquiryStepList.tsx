@@ -1,18 +1,29 @@
 import * as React from "react";
 import type { EnquiryStep } from "@/lib/enquiry-steps";
 
-// The enquiry steps as a numbered list beside a form. Home shows the same
-// steps as three columns.
-export function EnquiryStepList({ steps, className = "" }: { steps: EnquiryStep[]; className?: string }) {
+// The enquiry steps, each under a 2px rule with "Step 1" above its title.
+// Home sets them as three columns; /enquire stacks them beside the form.
+export function EnquiryStepList({
+  steps,
+  columns = false,
+  testId,
+  className = "",
+}: {
+  steps: EnquiryStep[];
+  columns?: boolean;
+  testId?: string;
+  className?: string;
+}) {
   return (
-    <ol className={`list-none p-0 m-0 grid gap-[18px] ${className}`} data-testid="enquiry-steps">
-      {steps.map((step, index) => (
-        <li key={step.title} className="flex items-start gap-[14px] text-[16px] leading-[1.5]">
-          <span className="w-[34px] h-[34px] shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold text-[16px]" aria-hidden="true">{index + 1}</span>
-          <span className="pt-[5px]">
-            <b className="font-semibold">{step.title}.</b>{" "}
-            <span className="text-muted-foreground">{step.text}</span>
-          </span>
+    <ol
+      className={`list-none p-0 m-0 grid ${columns ? "grid-cols-1 md:grid-cols-3 gap-[28px] md:gap-[40px]" : "grid-cols-1 gap-[24px]"} ${className}`}
+      data-testid={testId}
+    >
+      {steps.map(({ title, text }, index) => (
+        <li key={title} className="entry-rule pt-[18px]">
+          <span className="block text-[15px] text-muted-foreground mb-[6px]">Step {index + 1}</span>
+          <b className="block text-[20px] font-semibold mb-[6px]">{title}</b>
+          <span className="text-muted-foreground text-[16px] leading-[1.55]">{text}</span>
         </li>
       ))}
     </ol>

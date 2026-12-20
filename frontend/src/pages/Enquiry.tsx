@@ -1,6 +1,6 @@
 import * as React from "react";
 import { getGetTutorQueryKey, useGetTutor, useListTutors, useListWaysToLearn } from "@/client";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { TutorCard } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
+import { BackLink } from "@/components/PublicPage";
 import { enquirySteps } from "@/lib/enquiry-steps";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceSummary } from "@/components/ServiceSummary";
@@ -95,25 +96,19 @@ export default function Enquiry() {
 
   return (
     <main className="flex-1" data-testid="page-enquiry">
-      {/* Like a profile's enquiry section: the heading and steps on the left,
-          the form level with the heading on the right. */}
+      {/* The page opening across the top, as on every public page, then
+          the steps on the left and the form on the right. */}
       <section className="px-6 md:px-[30px] pt-6 pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
         <div className="max-w-[1150px] mx-auto">
-          <Link href="/" className="mb-[32px] md:mb-[36px] inline-flex items-center gap-2 rounded-full text-[14px] font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="enquiry-back-link">
-            <ArrowLeft size={15} /> All tutors
-          </Link>
+          <BackLink testId="enquiry-back-link" />
+          <h1 id="enquiry-title" className="display-title m-0 mt-[28px] md:mt-[48px] mb-[40px] md:mb-[56px]" data-testid="enquiry-title">
+            {booking ? "Book a place" : "Make an enquiry"}
+          </h1>
         </div>
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-[40px] lg:gap-[64px] items-start">
-          <div className="flex flex-col gap-[24px] lg:gap-[16px] lg:self-stretch">
-            <h1
-              id="enquiry-title"
-              className="font-serif text-[clamp(34px,4vw,48px)] leading-[1.08] m-0"
-              data-testid="enquiry-title"
-            >
-              {booking ? "Book a place" : "Make an enquiry"}
-            </h1>
+          <div className="flex flex-col gap-[32px] lg:self-stretch">
             {chosenTutor && service ? (
-              <div className="flex flex-col gap-[18px] max-w-[420px] lg:mt-[14px]">
+              <div className="flex flex-col gap-[18px] max-w-[420px]">
                 <ServiceSummary service={service} tutor={chosenTutor} ways={ways} />
                 <Link
                   href={`/tutors/${chosenTutor.slug}`}
@@ -127,7 +122,7 @@ export default function Enquiry() {
                 </Link>
               </div>
             ) : (
-              <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} className="lg:gap-[12px] lg:mb-[12px]" />
+              <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} testId="enquiry-steps" />
             )}
             {/* Her card once she's chosen, so it's clear who the enquiry is
                 for, its foot level with the form's. It links back to her profile. */}
@@ -155,7 +150,7 @@ export default function Enquiry() {
             )}
           </div>
 
-          <div className="paper-sheet p-6 md:p-8">
+          <div>
             <EnquiryForm
               key={service?.id ?? "plain"}
               tutors={contactableTutors}

@@ -50,6 +50,11 @@ function installDom() {
   Object.assign(globalThis, {
     window: dom.window,
     document: dom.window.document,
+    location: dom.window.location,
+    history: dom.window.history,
+    addEventListener: dom.window.addEventListener.bind(dom.window),
+    removeEventListener: dom.window.removeEventListener.bind(dom.window),
+    dispatchEvent: dom.window.dispatchEvent.bind(dom.window),
     HTMLElement: dom.window.HTMLElement,
     HTMLInputElement: dom.window.HTMLInputElement,
     HTMLSelectElement: dom.window.HTMLSelectElement,
@@ -334,6 +339,9 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     assert.equal(receipt.getAttribute("aria-live"), "polite");
     assert.match(receipt.textContent ?? "", /Enquiry sent to Alice Smith/);
     assert.match(receipt.textContent ?? "", /Your enquiry has been sent securely\./);
+    const backToProfile = receipt.querySelector<HTMLAnchorElement>("[data-testid=enquiry-back-to-profile]");
+    assert.equal(backToProfile?.getAttribute("href"), "/tutors/alice-smith");
+    assert.match(backToProfile?.textContent ?? "", /Back to Alice's profile/);
 
     const resetButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=enquiry-reset]")!;
     await act(async () => {

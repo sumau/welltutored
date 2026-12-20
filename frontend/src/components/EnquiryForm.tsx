@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as React from "react";
 import { useCreateEnquiry, type EnquiryReceipt } from "@/client";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { Link } from "wouter";
 import type { Tutor } from "@/client";
 import { SafeguardingNote } from "@/components/SafeguardingNote";
+import { pillButton } from "@/components/PublicPage";
 
 interface EnquiryFormProps {
   tutors?: Tutor[];
@@ -38,6 +40,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   const initialSubjectLevel = service?.subjectLevel ?? "";
   const createEnquiry = useCreateEnquiry();
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
+  // Who the enquiry went to, for the receipt's tint and the way back to her.
+  const [sentTo, setSentTo] = useState<Tutor | undefined>(undefined);
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
@@ -146,6 +150,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
       onSuccess: (result) => {
         submissionInFlight.current = false;
         setIsSubmitting(false);
+        setSentTo(tutors.find((tutor) => tutor.slug === form.tutorSlug));
         setReceipt(result);
         setForm({
           name: "",
@@ -167,41 +172,48 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     });
   };
 
+  // The receipt is her note card: her tint, the outcome as its heading, and
+  // the way back to her profile.
   if (receipt) {
     return (
       <div
         ref={receiptRef}
-        className="text-center py-10 px-4"
+        className="note-card max-w-[520px] px-[26px] md:px-[34px] pt-[24px] md:pt-[30px] pb-[28px] md:pb-[34px]"
+        style={{ "--tint": sentTo?.tint ?? "hsl(var(--card))", "--rest": "-1deg" } as React.CSSProperties}
         data-testid="enquiry-success"
         role="status"
         aria-live="polite"
         tabIndex={-1}
       >
-        <div className={`w-[50px] h-[50px] ${receipt.deliveryStatus === "delivered" ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"} rounded-full flex items-center justify-center mx-auto mb-6`}>
-          <Check size={24} />
-        </div>
-        <h2 className="font-serif text-[30px] md:text-[36px] leading-[1.15] mb-4">
+        <h2 className="note-card-head heading-entry m-0 pb-[12px]">
           {service?.booking && receipt.deliveryStatus !== "failed" ? `Request sent to ${receipt.tutorName}` : receipt.deliveryStatus === "delivered" ? `Enquiry sent to ${receipt.tutorName}` : receipt.deliveryStatus === "failed" ? `Enquiry recorded for ${receipt.tutorName}, delivery needs attention` : `Enquiry recorded for ${receipt.tutorName}`}
         </h2>
-        <p className="text-muted-foreground text-[16px] leading-[1.6] max-w-[360px] mx-auto mb-8">
+        <p className="note-card-body text-[17px] m-0 mt-[14px]">
           {service?.booking && receipt.deliveryStatus !== "failed"
-            ? `${tutors.find((tutor) => tutor.slug === initialTutorSlug)?.firstName ?? receipt.tutorName} will confirm your place by email.`
+            ? `${sentTo?.firstName ?? receipt.tutorName} will confirm your place by email.`
             : receipt.message}
         </p>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="rounded-full bg-primary text-primary-foreground text-[15px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex items-center justify-center gap-2"
-          data-testid="enquiry-reset"
-        >
-          Send another enquiry
-        </button>
+        <div className="mt-[28px] flex flex-wrap items-center gap-x-[24px] gap-y-[14px]">
+          {sentTo && (
+            <Link href={`/tutors/${sentTo.slug}`} className={pillButton} data-testid="enquiry-back-to-profile">
+              Back to {sentTo.firstName}'s profile
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={handleReset}
+            className="text-[15px] font-semibold text-foreground underline underline-offset-4 decoration-foreground/40 hover:decoration-foreground"
+            data-testid="enquiry-reset"
+          >
+            Send another enquiry
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div id="enquire" data-testid="enquiry-form-container">
+    <div id="enquire" className="paper-sheet p-6 md:p-8" data-testid="enquiry-form-container">
       <form
         onSubmit={handleSubmit}
         className="flex flex-col gap-4"
