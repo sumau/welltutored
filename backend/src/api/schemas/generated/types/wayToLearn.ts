@@ -13,7 +13,6 @@ export const WayToLearn = {
   'one-to-one': 'one-to-one',
   pair: 'pair',
   group: 'group',
-  'topic-block': 'topic-block',
   'walking-talking-mock': 'walking-talking-mock',
   workshop: 'workshop',
   'revision-course': 'revision-course',

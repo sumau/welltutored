@@ -278,7 +278,7 @@ test("public pages show current and past Services by published Tutors only", asy
     await insertServices([
       { tutorId, way: "pair", title: `Pair ${runId}` },
       { tutorId, way: "one-to-one", title: `One ${runId}` },
-      { tutorId, way: "topic-block", title: `Under way ${runId}`, startsAt: fromNow(-3), endsAt: fromNow(4) },
+      { tutorId, way: "group", title: `Under way ${runId}`, startsAt: fromNow(-3), endsAt: fromNow(4) },
       { tutorId, way: "workshop", title: `Soon ${runId}`, startsAt: fromNow(2) },
       { tutorId, way: "walking-talking-mock", title: `Later ${runId}`, startsAt: fromNow(10) },
       { tutorId, way: "workshop", title: `Ended ${runId}`, startsAt: fromNow(-1) },

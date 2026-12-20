@@ -2,11 +2,12 @@ import { useParams } from "wouter";
 import * as React from "react";
 import { useGetTutor, getGetTutorQueryKey, useListWaysToLearn, type Tutor, type TutorProfile as TutorProfileData, type WayToLearnInfo } from "@/client";
 import { Link } from "wouter";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { CARD_REST } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
+import { BackLink, ClosingBand, pillButton } from "@/components/PublicPage";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";
 import { ResourceTypeLabel } from "@/components/ResourceType";
@@ -21,35 +22,28 @@ import {
 export function TutorEnquiry({ tutor }: { tutor: Tutor }) {
   const firstName = tutor.name.split(' ')[0];
   const isFull = tutor.intake === "full";
-  // Laid out like Home's "How an enquiry works": the way on sits level with
-  // the heading. On a phone it follows the line under the heading, so the
-  // line isn't stranded below the button.
   return (
-    <section className="px-6 md:px-[30px] py-[56px] md:py-[80px]" id="enquire">
-      <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px]" data-testid={isFull ? "tutor-enquiry-unavailable" : undefined}>
-        <h2 className="font-serif font-normal text-[clamp(32px,4vw,48px)] leading-[1.08] m-0 mb-[18px] md:mb-0">
-          {isFull ? `${firstName} is full for now` : `Ask about lessons with ${firstName}`}
-        </h2>
-        <p className="m-0 md:mt-[18px] md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6] [text-wrap:pretty]">
-          {isFull
-            ? `${tutor.name} is not currently accepting enquiries. Please check back later or choose another tutor.`
-            : `Tell us a little about the student. ${firstName} reads every enquiry and replies herself.`}
-        </p>
-        {isFull ? (
-          <Link href="/" className="mt-[24px] md:mt-0 md:col-start-2 md:row-start-1 inline-flex items-center gap-2 text-[17px] font-semibold text-foreground underline-offset-4 hover:underline w-fit" data-testid="tutor-enquiry-other-tutors">
-            See the other tutors <ArrowRight size={16} />
-          </Link>
-        ) : (
-          <Link
-            href={`/enquire?tutor=${tutor.slug}`}
-            className="mt-[24px] md:mt-0 md:col-start-2 md:row-start-1 rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit"
-            data-testid="tutor-enquiry-link"
-          >
-            Make an enquiry
-          </Link>
-        )}
-      </div>
-    </section>
+    <ClosingBand
+      id="enquire"
+      testId={isFull ? "tutor-enquiry-unavailable" : undefined}
+      title={isFull ? `${firstName} is full for now` : `Ask about lessons with ${firstName}`}
+      text={isFull
+        ? `${tutor.name} is not currently accepting enquiries. Please check back later or choose another tutor.`
+        : `Tell us a little about the student. ${firstName} reads every enquiry and replies herself.`}
+      action={isFull ? (
+        <Link href="/" className="inline-flex items-center gap-2 text-[17px] font-semibold text-foreground underline-offset-4 hover:underline w-fit" data-testid="tutor-enquiry-other-tutors">
+          See the other tutors <ArrowRight size={16} />
+        </Link>
+      ) : (
+        <Link
+          href={`/enquire?tutor=${tutor.slug}`}
+          className={pillButton}
+          data-testid="tutor-enquiry-link"
+        >
+          Make an enquiry
+        </Link>
+      )}
+    />
   );
 }
 
@@ -75,12 +69,12 @@ export function TutorBackground({ tutor }: { tutor: Tutor }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto mb-[80px]" id="background">
-      <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] m-0 mb-[24px]" data-testid="tutor-about-heading">About {firstName}</h2>
-      <div className="border-t border-border">
+    <section className="px-6 md:px-[30px] max-w-[1210px] mx-auto pb-[56px] md:pb-[80px]" id="background">
+      <h2 className="heading-section m-0 mb-[36px]" data-testid="tutor-about-heading">About {firstName}</h2>
+      <div className="grid gap-[40px]">
         {rows.map((row) => (
-          <div key={row.label} className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-[12px] md:gap-[22px] py-[28px] border-b border-border">
-            <h2 className="font-serif font-medium text-[22px] leading-[1.2] m-0">{row.label}</h2>
+          <div key={row.label} className="entry-rule grid grid-cols-1 md:grid-cols-[220px_1fr] gap-[12px] md:gap-[22px] pt-[14px]">
+            <h3 className="heading-entry m-0">{row.label}</h3>
             <div className="grid gap-[20px] max-w-[46em] text-[16px] leading-[1.6]" data-testid={row.testId}>
               {backgroundEntries(row.text).map((entry, index) => (
                 <div key={index} className="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-[22px] gap-y-[2px]">
@@ -169,7 +163,7 @@ export function TutorTeachingPoints({ tutor }: { tutor: Tutor }) {
   return (
       <section className="px-6 md:px-[30px] py-[60px] md:py-[88px]" data-testid="tutor-teaching-points" style={{ backgroundColor: tutor.tint }}>
         <div className="max-w-[1150px] mx-auto">
-          <h2 className="font-serif font-normal tracking-[-0.02em] text-[clamp(32px,3.8vw,48px)] leading-[1.08] m-0 mb-[36px]">
+          <h2 className="heading-section m-0 mb-[36px]">
             How {firstName} teaches
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
@@ -203,7 +197,7 @@ export function TutorServices({ tutor, ways }: { tutor: TutorProfileData; ways: 
   return (
     <section id="services" className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" data-testid="tutor-services">
       <div className="flex flex-wrap items-baseline justify-between gap-x-[24px] gap-y-[6px] mb-[36px]">
-        <h2 className="font-serif text-[clamp(30px,3.4vw,40px)] leading-[1.1] m-0">Learning with {firstName}</h2>
+        <h2 className="heading-section m-0">Learning with {firstName}</h2>
         <Link href="/ways-to-learn" className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline">
           What each way to learn is like <ArrowRight size={15} />
         </Link>
@@ -230,7 +224,7 @@ export function TutorPastServices({ tutor, ways }: { tutor: TutorProfileData; wa
   const firstName = tutor.name.split(' ')[0];
   return (
     <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pb-[56px] md:pb-[72px]" aria-labelledby="past-services" data-testid="tutor-past-services">
-      <h2 id="past-services" className="text-[22px] leading-[1.2] tracking-[-0.02em] font-medium m-0 mb-[6px] pb-[12px] border-b-2 border-foreground/30 text-foreground/70">
+      <h2 id="past-services" className="heading-entry entry-rule m-0 mb-[10px] pt-[14px]">
         Past
       </h2>
       <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">What {firstName} has run lately. Most come round again.</p>
@@ -283,9 +277,7 @@ export default function TutorProfile() {
     <main className="flex-1" data-testid={`page-tutor-${tutor.slug}`}>
       {/* Breadcrumb / Nav */}
       <div className="max-w-[1210px] mx-auto px-6 md:px-[30px] pt-6 flex justify-between items-center text-[14px] text-muted-foreground font-medium">
-        <Link href="/" className="inline-flex items-center gap-2 rounded-full hover:text-foreground transition-colors" data-testid="link-back">
-          <ArrowLeft size={15} /> All tutors
-        </Link>
+        <BackLink />
         <div className="hidden sm:flex items-center gap-6">
           {PUBLIC_RESOURCES_ENABLED && tutor.resources.length > 0 && (
             <button onClick={() => jumpTo('resources')} className="hover:text-foreground">Her resources</button>
@@ -314,7 +306,7 @@ export default function TutorProfile() {
           {!isFull && (
             <Link
               href={`/enquire?tutor=${tutor.slug}`}
-              className="mt-[28px] rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit"
+              className={`mt-[28px] ${pillButton}`}
               data-testid="button-profile-enquire"
             >
               Ask about lessons with {firstName}

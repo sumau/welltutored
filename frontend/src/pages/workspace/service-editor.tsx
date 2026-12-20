@@ -518,7 +518,7 @@ export default function WorkspaceServiceEditor() {
                     <span>
                       <span className="block text-lg font-serif">Runs on set dates</span>
                       <span className="block text-sm text-muted-foreground">
-                        A one-off like a mock, or a run like a topic block. It goes on What's on, and booking closes when it starts. Leave unticked for ongoing lessons people ask about.
+                        A one-off like a mock, or a run like a revision course. It goes on What's on, and booking closes when it starts. Leave unticked for ongoing lessons people ask about.
                       </span>
                     </span>
                   </label>

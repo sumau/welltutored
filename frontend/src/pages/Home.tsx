@@ -4,6 +4,8 @@ import { Link } from "wouter";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { enquirySteps } from "@/lib/enquiry-steps";
+import { EnquiryStepList } from "@/components/EnquiryStepList";
+import { ClosingBand, pillButton } from "@/components/PublicPage";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
 import {
@@ -35,11 +37,11 @@ export default function Home() {
           then the tutors. "Back to the tutors" links scroll here. */}
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[56px] md:pb-[80px] focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
         <div className="max-w-[1150px] mx-auto">
-          <h1 id="home-hero-title" className="text-[clamp(42px,5.2vw,72px)] leading-[1.02] tracking-[-0.025em] font-normal m-0 [text-wrap:balance]" data-testid="hero-title">
+          <h1 id="home-hero-title" className="display-title m-0" data-testid="hero-title">
             Tutors that girls can look up to.
           </h1>
-          <p className="text-[18px] leading-[1.5] mt-[20px] mb-0 max-w-[52rem] text-foreground/80 [text-wrap:pretty]" data-testid="hero-copy">
-            <strong className="font-semibold text-foreground">Learn from hand-picked women</strong>{" "}
+          <p className="page-lead mt-[20px] mb-0" data-testid="hero-copy">
+            <strong>Learn from hand-picked women</strong>{" "}
             who know their subjects,{" "}
             <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
           </p>
@@ -81,47 +83,35 @@ export default function Home() {
       </section>
 
       {/* How an enquiry works */}
-      <section className="px-6 md:px-[30px] py-[56px] md:py-[80px] border-t border-border" aria-labelledby="home-enquiry-title">
+      <section className="section-rule px-6 md:px-[30px] py-[56px] md:py-[80px]" aria-labelledby="home-enquiry-title">
         <div className="max-w-[1150px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-[24px] mb-[40px]">
-            <h2 id="home-enquiry-title" className="text-[clamp(32px,4vw,48px)] leading-[1.08] tracking-[-0.02em] font-normal m-0">
+            <h2 id="home-enquiry-title" className="heading-section m-0">
               How an enquiry works
             </h2>
             <Link
               href="/enquire"
-              className="rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit"
+              className={pillButton}
               data-testid="button-home-enquire"
             >
               Make an enquiry
             </Link>
           </div>
-          <ol className="list-none p-0 m-0 grid grid-cols-1 md:grid-cols-3 gap-[28px] md:gap-[40px]">
-            {enquirySteps("home").map(({ title, text }, index) => (
-              <li key={title} className="border-t-2 border-foreground pt-[18px]">
-                <span className="block text-[15px] text-muted-foreground mb-[6px]">Step {index + 1}</span>
-                <b className="block text-[20px] font-semibold mb-[6px]">{title}</b>
-                <span className="text-muted-foreground text-[16px] leading-[1.55]">{text}</span>
-              </li>
-            ))}
-          </ol>
+          <EnquiryStepList steps={enquirySteps("home")} columns />
         </div>
       </section>
 
       {/* The other way in, answering What's on's "Rather learn
           one-to-one?" band. */}
-      <section className="px-6 md:px-[30px] py-[56px] md:py-[80px] border-t border-border" aria-labelledby="home-classes-title">
-        <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px] gap-y-[18px]">
-          <h2 id="home-classes-title" className="text-[clamp(32px,4vw,48px)] leading-[1.08] tracking-[-0.02em] font-normal m-0">
-            Rather learn in a small class?
-          </h2>
-          <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6]">
-            Our tutors also run topic blocks, workshops and walking-talking mocks, each on a set date with a few places to book.
-          </p>
-          <Link href="/whats-on" className="md:col-start-2 md:row-start-1 rounded-full bg-primary text-primary-foreground text-[17px] font-semibold px-6 py-3.5 hover:bg-primary-border transition-colors inline-flex w-fit" data-testid="button-home-classes">
+      <ClosingBand
+        title="Rather learn in a small class?"
+        text="Our tutors also run short group courses, workshops and walking-talking mocks, each on a set date with a few places to book."
+        action={
+          <Link href="/whats-on" className={pillButton} data-testid="button-home-classes">
             See what's on
           </Link>
-        </div>
-      </section>
+        }
+      />
     </main>
   );
 }

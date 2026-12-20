@@ -142,7 +142,7 @@ export const GetTutorResponse = zod.object({
 }).and(zod.object({
   "services": zod.array(zod.object({
   "id": zod.int(),
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
@@ -160,7 +160,7 @@ export const GetTutorResponse = zod.object({
 }).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.')).describe('Her current Services, undated and dated not yet ended. Undated first in the site\'s order of ways to learn, then dated by start.'),
   "pastServices": zod.array(zod.object({
   "id": zod.int(),
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
@@ -189,7 +189,7 @@ export const ListServicesQueryParams = zod.object({
 
 export const ListServicesResponseItem = zod.object({
   "id": zod.int(),
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
@@ -218,7 +218,7 @@ export const ListServicesResponse = zod.array(ListServicesResponseItem)
  * @summary List the ways to learn, each with the published Tutors who offer it
  */
 export const ListWaysToLearnResponseItem = zod.object({
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "label": zod.string(),
   "plural": zod.string(),
   "short": zod.string(),
@@ -615,7 +615,7 @@ export const listWorkspaceServicesResponseEndsAtOneRegExp = new RegExp('^\\d{4}-
 
 export const ListWorkspaceServicesResponseItem = zod.object({
   "id": zod.int(),
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
@@ -654,7 +654,7 @@ export const createWorkspaceServiceBodyMeetingsMin = 1;
 
 
 export const CreateWorkspaceServiceBody = zod.object({
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullish(),
   "note": zod.string().max(createWorkspaceServiceBodyNoteMax).nullish(),
   "description": zod.string().nullish(),
@@ -677,7 +677,7 @@ export const createWorkspaceServiceResponseEndsAtOneRegExp = new RegExp('^\\d{4}
 
 export const CreateWorkspaceServiceResponse = zod.object({
   "id": zod.int(),
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
@@ -723,7 +723,7 @@ export const updateWorkspaceServiceBodyMeetingsMin = 1;
 
 
 export const UpdateWorkspaceServiceBody = zod.object({
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']).optional(),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']).optional(),
   "title": zod.string().nullish(),
   "note": zod.string().max(updateWorkspaceServiceBodyNoteMax).nullish(),
   "description": zod.string().nullish(),
@@ -746,7 +746,7 @@ export const updateWorkspaceServiceResponseEndsAtOneRegExp = new RegExp('^\\d{4}
 
 export const UpdateWorkspaceServiceResponse = zod.object({
   "id": zod.int(),
-  "way": zod.enum(['one-to-one', 'pair', 'group', 'topic-block', 'walking-talking-mock', 'workshop', 'revision-course']),
+  "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),

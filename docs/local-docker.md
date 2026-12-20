@@ -23,8 +23,8 @@ docker compose up api web
 Then open <http://localhost:5173>. The API is also reachable directly on
 <http://localhost:8080>, and PostgreSQL on port 5432.
 
-On first boot the API seeds illustrative tutors and resources, because the
-`dev` script sets `NODE_ENV=development`.
+On first boot the API seeds illustrative tutors, resources and Services,
+because the `dev` script sets `NODE_ENV=development`.
 
 If `deps` fails because it wants to purge `node_modules`, the existing install
 recorded a different store path. Remove the installed packages, then run

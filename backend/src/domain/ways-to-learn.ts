@@ -8,7 +8,6 @@ export const WAYS_TO_LEARN = [
   "one-to-one",
   "pair",
   "group",
-  "topic-block",
   "walking-talking-mock",
   "workshop",
   "revision-course",
@@ -42,16 +41,9 @@ export const waysToLearn: Record<WayToLearn, WayToLearnInfo> = {
   group: {
     label: "Group",
     plural: "Group lessons",
-    short: "Regular lessons for a small group at a similar level.",
+    short: "Lessons for a small group at a similar level, ongoing or on one topic.",
     description:
-      "Regular lessons for a small group of students at a similar level, usually three to six, working through the course together. Usually weekly and ongoing, and often cheaper per student than one-to-one.",
-  },
-  "topic-block": {
-    label: "Topic block",
-    plural: "Topic blocks",
-    short: "A short run of small-group lessons on one topic.",
-    description:
-      "A short run of small-group lessons, usually two to four, on one topic that students often find hard. Booked as a whole, usually with only a few places each time.",
+      "Lessons for a small group of students at a similar level, usually three to six. Either weekly and ongoing, working through the course together, or a short run of two to four lessons on one topic students often find hard, booked as a whole. Often cheaper per student than one-to-one.",
   },
   "walking-talking-mock": {
     label: "Walking-talking mock",

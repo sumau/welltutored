@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { pillButton } from "@/components/PublicPage";
 
 // A page with nothing to show, and the way back to the tutors.
 export function EmptyPage({
@@ -11,18 +12,11 @@ export function EmptyPage({
   testId?: string;
 }) {
   return (
-    <main className="flex-1 flex items-center justify-center px-6 py-24" data-testid={testId}>
-      <div className="max-w-[30em] text-center">
-        <h1 className="font-serif text-[36px] md:text-[44px] leading-[1.1] mb-4">
-          {title}
-        </h1>
-        <p className="text-muted-foreground text-[17px] leading-[1.6] mb-8">
-          {message}
-        </p>
-        <Link
-          href="/"
-          className="inline-flex rounded-full bg-foreground text-background text-[15px] font-semibold px-6 py-3.5 hover:bg-foreground/90 transition-colors"
-        >
+    <main className="flex-1 px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[80px] md:pb-[120px]" data-testid={testId}>
+      <div className="max-w-[1150px] mx-auto">
+        <h1 className="display-title m-0">{title}</h1>
+        <p className="page-lead mt-[20px] mb-[32px]">{message}</p>
+        <Link href="/" className={pillButton}>
           See the tutors
         </Link>
       </div>
