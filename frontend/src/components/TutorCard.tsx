@@ -19,6 +19,7 @@ export function TutorCard({
   href,
   onClick,
   className = "",
+  nameSize = "text-[clamp(26px,2.2vw,30px)]",
   testId,
 }: {
   tutor: Tutor;
@@ -27,6 +28,9 @@ export function TutorCard({
   // Runs before the link is followed; preventing the default stays put.
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
   className?: string;
+  // Her name's font size, as a Tailwind class. Home's narrower cards pass a
+  // smaller one so long names keep to two lines.
+  nameSize?: string;
   testId?: string;
 }) {
   const body = (
@@ -36,7 +40,7 @@ export function TutorCard({
         <span className={`w-[8px] h-[8px] rounded-full ${intakePillDotClasses[tutor.intake]}`} aria-hidden="true" />
         {intakeLabels[tutor.intake]}
       </span>
-      <h3 className="note-card-head m-0 pb-[10px] flex items-start gap-[12px] text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold">
+      <h3 className={`note-card-head m-0 pb-[10px] flex items-start gap-[12px] ${nameSize} leading-[1] tracking-[-0.04em] font-bold`}>
         <span className="flex-1 [text-wrap:balance]">{tutor.name}</span>
         {href && <ArrowRight className="shrink-0 mt-0.5" size={24} strokeWidth={3} aria-hidden="true" />}
       </h3>

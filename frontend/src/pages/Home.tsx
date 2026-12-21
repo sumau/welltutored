@@ -56,9 +56,11 @@ export default function Home() {
           Then the footer: Home has no other sections, so the column stays
           pinned to the end. "Back to the tutors" links scroll here. */}
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[56px] md:pb-[80px] focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
-        <div className="max-w-[1150px] mx-auto grid gap-[40px] lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-[56px] lg:items-start">
+        <div className="max-w-[1150px] mx-auto grid gap-[40px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-[48px] lg:items-start">
           <div className="lg:sticky lg:top-[32px]">
-            <h1 id="home-hero-title" className="display-title m-0" data-testid="hero-title">
+            {/* A step smaller than other pages' titles from lg, so the
+                pinned column stays short: 60px at 1366 wide. */}
+            <h1 id="home-hero-title" className="display-title lg:text-[clamp(42px,4.4vw,60px)] m-0" data-testid="hero-title">
               Tutors that girls can look up to.
             </h1>
             <p className="page-lead mt-[20px] mb-0" data-testid="hero-copy">
@@ -126,6 +128,7 @@ export default function Home() {
                     rest={CARD_REST[index % CARD_REST.length]}
                     href={`/tutors/${tutor.slug}`}
                     className="w-full"
+                    nameSize="text-[clamp(26px,2vw,27px)]"
                     testId={`tutor-card-${tutor.slug}`}
                   />
                 </li>
