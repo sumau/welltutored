@@ -8,23 +8,13 @@ import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";
 import { formatMonth } from "@/lib/services";
 import { publicTutorQueryOptions, publicTutorRequestOptions } from "@/lib/public-tutor-query";
 
-function ListedCard({
-  service,
-  ways,
-  underMonth = false,
-}: {
-  service: ListedService;
-  ways: readonly WayToLearnInfo[] | undefined;
-  underMonth?: boolean;
-}) {
+function ListedCard({ service, ways }: { service: ListedService; ways: readonly WayToLearnInfo[] | undefined }) {
   return (
     <li className="flex">
       <ServiceCard
         service={service}
         tutor={{ name: service.tutorName, slug: service.tutorSlug, tint: service.tutorTint, intake: service.tutorIntake }}
         ways={ways}
-        underMonth={underMonth}
-        className="w-full"
       />
     </li>
   );
@@ -83,7 +73,7 @@ export default function WhatsOn() {
                 </h2>
                 <ul role="list" className={serviceCardGrid}>
                   {list.map((service) => (
-                    <ListedCard key={service.id} service={service} ways={ways} underMonth />
+                    <ListedCard key={service.id} service={service} ways={ways} />
                   ))}
                 </ul>
               </div>
