@@ -4,7 +4,6 @@ import { useCreateEnquiry, type EnquiryReceipt } from "@/client";
 import { ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import type { Tutor } from "@/client";
-import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { pillButton } from "@/components/PublicPage";
 
 interface EnquiryFormProps {
@@ -395,8 +394,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           {isSubmitting ? "Submitting your enquiry." : ""}
         </p>
 
-        {/* The note sits beside the button from sm up, to keep the form short. */}
-        <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-5">
+        <div className="mt-2">
           <button 
             type="submit"
             ref={submitButtonRef}
@@ -406,7 +404,6 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           >
             {isSubmitting ? 'Sending...' : service?.booking ? 'Book a place' : 'Send enquiry'}
           </button>
-          <SafeguardingNote className="sm:border-t-0 sm:pt-0 sm:border-l sm:pl-5" />
         </div>
       </form>
     </div>

@@ -608,23 +608,6 @@ test("a receipt shows the same message when delivery failed, since the enquiry i
     await cleanupForm(rendered);
   }
 });
-test("the safeguarding note under the form opens the Safeguarding dialog", async () => {
-  const rendered = await renderForm();
-  const { onOpenPolicy } = await import("@/lib/policy-dialog");
-  const opened: string[] = [];
-  const stopListening = onOpenPolicy((policy) => opened.push(policy));
-
-  try {
-    await act(async () => {
-      rendered.container.querySelector<HTMLButtonElement>("[data-testid=safeguarding-link]")!.click();
-    });
-    assert.deepEqual(opened, ["safeguarding"]);
-  } finally {
-    stopListening();
-    await cleanupForm(rendered);
-  }
-});
-
 test("the form reports when something has been typed, so the page can warn before leaving", async () => {
   const reports: boolean[] = [];
   const rendered = await renderForm({ onDirtyChange: (dirty) => reports.push(dirty) });
