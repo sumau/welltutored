@@ -24,11 +24,11 @@ export type ServiceCardTutor = {
 
 // A Service as a small tile: white, with the Tutor's tint as a strip along
 // the top, so a Service never reads as a person. Top left, a dated Service
-// shows its start as a calendar leaf, always with the year, so a past one
-// can't pass for one coming up; an undated one has no leaf, since its
-// title already names the Way to learn. Then the pill, the title, who runs
-// it and the short description in full, then at the foot when it is, and its
-// level, length and price. The most students shows only on the enquiry page.
+// shows its start as a calendar leaf, with the year once it has taken
+// place; an undated one has no leaf, since its title already names the Way
+// to learn. Then the pill, the title, who runs it and the short description
+// in full, then at the foot when it is, and its level, length and price. The
+// most students shows only on the enquiry page.
 // Used on What's on and the Tutor's profile.
 //
 // While it can be booked the whole tile opens the enquiry page with the
@@ -56,6 +56,9 @@ export function ServiceCard({
   const grey = state === "took-place" || state === "under-way";
   const pillTone = grey ? "accepting" : state === "full" ? "full" : state;
   const tint = grey ? "#D9D8E0" : tutor.tint;
+  // Once it has taken place the leaf names the year too, so an old date
+  // can't pass for one coming up. Upcoming dates need none.
+  const pastYear = state === "took-place";
 
   const title = serviceTitle(service, ways);
   // An untitled Service's title is already the Way to learn's name, so on
@@ -79,16 +82,14 @@ export function ServiceCard({
         {start && (
           <time
             dateTime={service.startsAt ?? undefined}
-            className="shrink-0 flex flex-col items-center w-[40px] lg:w-[44px] rounded-[3px] overflow-hidden border border-foreground/20 bg-card leading-none"
+            className={`shrink-0 flex flex-col items-center ${pastYear ? "w-[64px] lg:w-[68px]" : "w-[40px] lg:w-[44px]"} rounded-[3px] overflow-hidden border border-foreground/20 bg-card leading-none`}
             data-testid="service-card-date"
           >
             <span className="w-full py-[3px] text-center text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ backgroundColor: tint }}>
               {start.month}
+              {pastYear && <span data-testid="service-card-year">{` ${start.year}`}</span>}
             </span>
-            <span className="pt-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">{start.day}</span>
-            <span className="pt-[2px] pb-[4px] text-[10.5px] font-medium text-foreground/60" data-testid="service-card-year">
-              {start.year}
-            </span>
+            <span className="py-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">{start.day}</span>
           </time>
         )}
         <span
