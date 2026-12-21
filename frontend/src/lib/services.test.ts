@@ -164,6 +164,11 @@ test("public dates show on the UK clock, summer time included", () => {
     formatWhen({ startsAt: "2027-03-02T18:00:00.000Z", endsAt: "2027-03-23T19:30:00.000Z", minutes: 90, schedule: null }),
     "until Tue 23 Mar",
   );
+  // A run into the next year names the year it ends in.
+  assert.equal(
+    formatWhen({ startsAt: "2026-12-01T18:00:00.000Z", endsAt: "2027-01-12T19:30:00.000Z", minutes: 90, schedule: null }),
+    "until Tue 12 Jan 2027",
+  );
   assert.equal(
     formatWhen({ startsAt: "2027-03-02T18:00:00.000Z", endsAt: "2027-03-23T19:30:00.000Z", minutes: 90, schedule: "Tuesdays 18:00" }),
     "Tuesdays 18:00",
