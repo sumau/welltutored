@@ -7,7 +7,6 @@ import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { TutorCard } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
-import { BackLink } from "@/components/PublicPage";
 import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { enquiryReassurance } from "@/lib/enquiry-steps";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
@@ -98,10 +97,9 @@ export default function Enquiry() {
     <main className="flex-1" data-testid="page-enquiry">
       {/* The page opening across the top, as on every public page, then
           what happens next, then the Service or her card, on the left and the form on the right. */}
-      <section className="px-6 md:px-[30px] pt-6 pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
+      <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
         <div className="max-w-[1150px] mx-auto">
-          <BackLink testId="enquiry-back-link" />
-          <h1 id="enquiry-title" className="display-title m-0 mt-[28px] md:mt-[48px] mb-[40px] md:mb-[56px]" data-testid="enquiry-title">
+          <h1 id="enquiry-title" className="display-title m-0 mb-[40px] md:mb-[56px]" data-testid="enquiry-title">
             {booking ? "Book a place" : "Make an enquiry"}
           </h1>
         </div>

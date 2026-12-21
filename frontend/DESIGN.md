@@ -286,8 +286,8 @@ the grid after the usual section padding and a hairline. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
 
 Every public page is built the same way (`src/components/PublicPage.tsx`):
-- **Opening:** an optional "All tutors" back link, the Display title, then
-  the Lead. A profile opens on her bold name; the enquiry page has no Lead.
+- **Opening:** an optional "All tutors" back link (only a profile has one),
+  the Display title, then the Lead. A profile opens on her bold name; the enquiry page has no Lead.
 - **Sections:** each under a Headline, with a hairline between them.
 - **Entries:** in a list (steps, ways, months, Past), each under a 2px indigo
   rule with an Entry heading or a Title.
