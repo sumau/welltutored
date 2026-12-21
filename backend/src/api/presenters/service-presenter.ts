@@ -1,6 +1,5 @@
 import type { ServiceRow, TutorRow } from "../../models";
 import { hasEnded } from "../../domain/services";
-import { toUkLocal } from "../../domain/uk-time";
 import { wayOrder } from "../../domain/ways-to-learn";
 import { normalizeTutorTint } from "../../domain/tutor-accents";
 import { publicTutorSlug } from "../../domain/tutor-slugs";
@@ -47,13 +46,11 @@ export function toListedService(row: {
   };
 }
 
-/** A Service as the Workspace edits it, with its dates in UK clock time. */
-export function toWorkspaceService(service: ServiceRow, now = new Date()) {
+/** A Service as the Workspace edits it; `today` is the UK calendar day. */
+export function toWorkspaceService(service: ServiceRow, today: string) {
   return {
-    ...serviceFields(service),
-    startsAt: service.startsAt ? toUkLocal(service.startsAt) : null,
-    endsAt: service.endsAt ? toUkLocal(service.endsAt) : null,
-    ended: hasEnded(service, now),
+    ...toPublicService(service),
+    ended: hasEnded(service, today),
   };
 }
 
@@ -70,6 +67,6 @@ export function inServiceOrder<T extends Pick<ServiceRow, "id" | "way" | "starts
       if (b.startsAt) return -1;
       return wayOrder(a.way) - wayOrder(b.way) || a.id - b.id;
     }
-    return a.startsAt.getTime() - b.startsAt.getTime() || a.id - b.id;
+    return a.startsAt.localeCompare(b.startsAt) || a.id - b.id;
   });
 }

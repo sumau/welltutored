@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   check,
+  date,
   index,
   integer,
   pgEnum,
@@ -19,7 +20,7 @@ export const servicePriceUnit = pgEnum("service_price_unit", ["per-lesson", "tot
 /**
  * One offer by a Tutor. Every field but `way` and `intake` is optional. It is
  * dated if and only if it has a start: start only is a one-off, start and end
- * a run. `pricePence` 0 is free; null asks about price.
+ * a run. Starts and ends are UK calendar days, `YYYY-MM-DD`, with no time. `pricePence` 0 is free; null asks about price.
  */
 export const servicesTable = pgTable(
   "services",
@@ -39,8 +40,8 @@ export const servicesTable = pgTable(
     minutes: integer("minutes"),
     intake: tutorIntake("intake").notNull().default("accepting"),
     maxStudents: integer("max_students"),
-    startsAt: timestamp("starts_at", { withTimezone: true }),
-    endsAt: timestamp("ends_at", { withTimezone: true }),
+    startsAt: date("starts_at", { mode: "string" }),
+    endsAt: date("ends_at", { mode: "string" }),
     meetings: integer("meetings"),
     schedule: text("schedule"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

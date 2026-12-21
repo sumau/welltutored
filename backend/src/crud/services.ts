@@ -2,14 +2,16 @@ import { and, asc, desc, eq, gte, isNotNull, isNull, lt, or, sql } from "drizzle
 import { db } from "../core/db";
 import { servicesTable, tutorsTable, type InsertService, type ServiceRow } from "../models";
 
-/** When a dated Service ends: its `ends_at`, or its start when it has none. Null when undated. */
+/** A dated Service's last day: its `ends_at`, or its start when it has none. Null when undated. */
 const serviceEnd = sql`coalesce(${servicesTable.endsAt}, ${servicesTable.startsAt})`;
 
 const isPublishedTutor = eq(tutorsTable.profileStatus, "published");
 
+// `today` throughout is the UK calendar day, `YYYY-MM-DD`.
+
 /** Undated, or dated and not yet ended. */
-function isCurrent(now: Date) {
-  return or(isNull(servicesTable.startsAt), gte(serviceEnd, now));
+function isCurrent(today: string) {
+  return or(isNull(servicesTable.startsAt), gte(serviceEnd, today));
 }
 
 /** A Service with the Tutor who offers it. */
@@ -32,19 +34,19 @@ function selectPublished() {
 }
 
 /** Published Tutors' dated Services that haven't ended, soonest start first. */
-export function listUpcomingServices(now: Date) {
+export function listUpcomingServices(today: string) {
   return selectPublished()
-    .where(and(isPublishedTutor, isNotNull(servicesTable.startsAt), gte(serviceEnd, now)))
+    .where(and(isPublishedTutor, isNotNull(servicesTable.startsAt), gte(serviceEnd, today)))
     .orderBy(asc(servicesTable.startsAt), asc(servicesTable.id));
 }
 
 /** Published Tutors' most recently ended Services, latest first; one Tutor's when given. */
-export function listPastServices(now: Date, limit: number, tutorId?: number) {
+export function listPastServices(today: string, limit: number, tutorId?: number) {
   return selectPublished()
     .where(
       and(
         isPublishedTutor,
-        lt(serviceEnd, now),
+        lt(serviceEnd, today),
         tutorId ? eq(servicesTable.tutorId, tutorId) : undefined,
       ),
     )
@@ -53,17 +55,17 @@ export function listPastServices(now: Date, limit: number, tutorId?: number) {
 }
 
 /** One Tutor's current Services, in no set order. */
-export function listCurrentTutorServices(tutorId: number, now: Date) {
+export function listCurrentTutorServices(tutorId: number, today: string) {
   return db
     .select()
     .from(servicesTable)
-    .where(and(eq(servicesTable.tutorId, tutorId), isCurrent(now)));
+    .where(and(eq(servicesTable.tutorId, tutorId), isCurrent(today)));
 }
 
 /** Every published Tutor's current Services, with the Tutor, by Tutor order. */
-export function listCurrentPublishedServices(now: Date) {
+export function listCurrentPublishedServices(today: string) {
   return selectPublished()
-    .where(and(isPublishedTutor, isCurrent(now)))
+    .where(and(isPublishedTutor, isCurrent(today)))
     .orderBy(asc(tutorsTable.sortOrder), asc(tutorsTable.id));
 }
 

@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ServiceDate } from './serviceDate';
 import type { ServiceIntake } from './serviceIntake';
 import type { ServicePriceUnit } from './servicePriceUnit';
 import type { WayToLearn } from './wayToLearn';
@@ -48,10 +49,8 @@ export interface Service {
      * @nullable
      */
   maxStudents: number | null;
-  /** @nullable */
-  startsAt: Date | null;
-  /** @nullable */
-  endsAt: Date | null;
+  startsAt: ServiceDate | null;
+  endsAt: ServiceDate | null;
   /** @nullable */
   meetings: number | null;
   /** @nullable */

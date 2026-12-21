@@ -32,34 +32,34 @@ export function serviceTitle(
   );
 }
 
-/** The current time on the UK clock, as `YYYY-MM-DDTHH:mm`. */
-export function ukNow(now = new Date()) {
+/**
+ * Today on the UK clock, as `YYYY-MM-DD`. A dated Service's start and end are
+ * UK calendar days in the same form, with no time, so they compare as text.
+ */
+export function ukToday(now = new Date()) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/London",
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
     })
       .formatToParts(now)
       .map((part) => [part.type, part.value]),
   );
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 /**
  * Where a Service stands in the Workspace list: "Took place" once ended,
- * "Under way" once a run has started, otherwise its own Intake.
+ * "Under way" from its start day, otherwise its own Intake.
  */
 export function serviceStatus(
   service: Pick<WorkspaceService, "ended" | "startsAt" | "intake">,
-  now = ukNow(),
+  today = ukToday(),
 ): { label: string; muted: boolean } {
   if (service.ended) return { label: "Took place", muted: true };
-  if (service.startsAt && service.startsAt <= now) {
+  if (service.startsAt && service.startsAt <= today) {
     return { label: "Under way", muted: true };
   }
   return { label: serviceIntakeLabels[service.intake], muted: false };
@@ -188,8 +188,8 @@ export function formToServiceInput(values: ServiceFormValues): WorkspaceServiceI
 
 // ---------------------------------------------------------------------------
 // The public site: cards, the enquiry page's summary, and the pre-filled
-// enquiry. Public Services carry their dates as instants; they're shown on
-// the UK clock wherever the visitor is.
+// enquiry. Public Services carry their dates as UK calendar days,
+// `YYYY-MM-DD`, shown as they are wherever the visitor is.
 
 type PublicFields = Pick<
   Service,
@@ -248,16 +248,14 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** An instant's date and time on the UK clock. */
-export function ukClock(iso: string) {
-  const [date, time] = ukNow(new Date(iso)).split("T");
+/** The parts of a `YYYY-MM-DD` calendar day. */
+export function calendarDay(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   // The weekday of a calendar date doesn't depend on the time zone.
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   return {
     year,
     day,
-    time,
     weekday: WEEKDAYS[weekday],
     weekdayLong: WEEKDAYS_LONG[weekday],
     month: MONTHS[month - 1].slice(0, 3),
@@ -266,52 +264,46 @@ export function ukClock(iso: string) {
 }
 
 /** "Tue 4 Mar", or "Tue 4" under a month heading. */
-export function formatDay(iso: string, withMonth = true) {
-  const clock = ukClock(iso);
+export function formatDay(date: string, withMonth = true) {
+  const clock = calendarDay(date);
   return withMonth ? `${clock.weekday} ${clock.day} ${clock.month}` : `${clock.weekday} ${clock.day}`;
 }
 
 /** "March 2027", for What's on's month headings. */
-export function formatMonth(iso: string) {
-  const clock = ukClock(iso);
+export function formatMonth(date: string) {
+  const clock = calendarDay(date);
   return `${clock.monthLong} ${clock.year}`;
 }
 
 /**
  * What follows the date: for a run, its schedule or "until Fri 4 Apr" (with
  * the year, "until Fri 8 Jan 2027", when it ends in a later year than it
- * starts); for a one-off, its time, as "18:00–19:30" when its length is known.
+ * starts); for a one-off, its schedule, such as "18:00–19:30", or nothing.
  */
-export function formatWhen(service: Pick<Service, "startsAt" | "endsAt" | "minutes" | "schedule">) {
+export function formatWhen(service: Pick<Service, "startsAt" | "endsAt" | "schedule">) {
   if (!service.startsAt) return "";
-  if (service.endsAt) {
-    if (service.schedule) return service.schedule;
-    const endYear = ukClock(service.endsAt).year;
-    const year = endYear === ukClock(service.startsAt).year ? "" : ` ${endYear}`;
-    return `until ${formatDay(service.endsAt)}${year}`;
-  }
-  const start = ukClock(service.startsAt).time;
-  if (!service.minutes) return start;
-  const end = new Date(Date.parse(service.startsAt) + service.minutes * 60_000);
-  return `${start}–${ukClock(end.toISOString()).time}`;
+  if (service.schedule) return service.schedule;
+  if (!service.endsAt) return "";
+  const endYear = calendarDay(service.endsAt).year;
+  const year = endYear === calendarDay(service.startsAt).year ? "" : ` ${endYear}`;
+  return `until ${formatDay(service.endsAt)}${year}`;
 }
 
 export type PublicServiceState = "took-place" | "under-way" | "full" | ServiceIntake;
 
 /**
  * What a public card's pill says, first match wins: "Took place" once ended,
- * "Under way" once started, "Full" when the Service or its Tutor is full,
+ * "Under way" from its start day, "Full" when the Service or its Tutor is full,
  * otherwise the Service's own Intake. Only the last two can be booked.
  */
 export function publicServiceState(
   service: Pick<Service, "startsAt" | "endsAt" | "intake">,
   tutorIntake: ServiceIntake,
-  now = new Date(),
+  today = ukToday(),
 ): PublicServiceState {
   if (service.startsAt) {
-    const end = Date.parse(service.endsAt ?? service.startsAt);
-    if (end < now.getTime()) return "took-place";
-    if (Date.parse(service.startsAt) <= now.getTime()) return "under-way";
+    if ((service.endsAt ?? service.startsAt) < today) return "took-place";
+    if (service.startsAt <= today) return "under-way";
   }
   if (service.intake === "full" || tutorIntake === "full") return "full";
   return service.intake;
@@ -361,9 +353,9 @@ export function serviceEnquiryMessage(service: PublicFields, firstName: string, 
   if (!service.startsAt) {
     return `Hi ${firstName},\nI'd like to find out more about ${title ? what : `${what} with you`}.`;
   }
-  const clock = ukClock(service.startsAt);
-  const date = `${clock.weekdayLong} ${clock.day} ${clock.monthLong}`;
-  const when = service.endsAt ? `starting ${date}` : `on ${date} at ${clock.time}`;
+  const day = calendarDay(service.startsAt);
+  const date = `${day.weekdayLong} ${day.day} ${day.monthLong}`;
+  const when = service.endsAt ? `starting ${date}` : `on ${date}`;
   return `Hi ${firstName},\nI'd like to book a place on ${what} ${when}.`;
 }
 

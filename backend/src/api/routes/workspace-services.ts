@@ -17,7 +17,7 @@ import {
 } from "../../crud/services";
 import type { InsertService, ServiceRow } from "../../models";
 import { serviceDatesProblem } from "../../domain/services";
-import { fromUkLocal } from "../../domain/uk-time";
+import { isCalendarDate, ukDate } from "../../domain/uk-time";
 import { requireApproved, requireWorkspaceAccount } from "../deps";
 import { inServiceOrder, toWorkspaceService } from "../presenters/service-presenter";
 
@@ -71,7 +71,7 @@ async function ownService(id: number, tutorId: number, res: Response) {
 
 /**
  * The columns a body sets, merged over `current`: blank text becomes null,
- * and UK clock times become instants. Returns an error message instead when
+ * and dates must be real `YYYY-MM-DD` days. Returns an error message instead when
  * the result doesn't hold together.
  */
 function serviceValues(
@@ -86,15 +86,10 @@ function serviceValues(
     if (body[field] !== undefined) Object.assign(values, { [field]: body[field] });
   }
   for (const field of ["startsAt", "endsAt"] as const) {
-    const local = body[field];
-    if (local === undefined) continue;
-    if (local === null) {
-      values[field] = null;
-      continue;
-    }
-    const instant = fromUkLocal(local);
-    if (!instant) return "Please check the dates.";
-    values[field] = instant;
+    const day = body[field];
+    if (day === undefined) continue;
+    if (day !== null && !isCalendarDate(day)) return "Please check the dates.";
+    values[field] = day;
   }
 
   const next = { ...current, ...values };
@@ -115,11 +110,11 @@ function serviceValues(
 router.get("/workspace/services", async (req, res): Promise<void> => {
   const tutorId = await ownTutorId(req, res);
   if (!tutorId) return;
-  const now = new Date();
+  const today = ukDate(new Date());
   const services = await listTutorServices(tutorId);
   res.json(
     ListWorkspaceServicesResponse.parse(
-      inServiceOrder(services).map((service) => toWorkspaceService(service, now)),
+      inServiceOrder(services).map((service) => toWorkspaceService(service, today)),
     ),
   );
 });
@@ -138,7 +133,7 @@ router.post("/workspace/services", async (req, res): Promise<void> => {
     return;
   }
   const service = await createService({ ...values, way: body.data.way, tutorId });
-  res.status(201).json(CreateWorkspaceServiceResponse.parse(toWorkspaceService(service)));
+  res.status(201).json(CreateWorkspaceServiceResponse.parse(toWorkspaceService(service, ukDate(new Date()))));
 });
 
 router.patch("/workspace/services/:id", async (req, res): Promise<void> => {
@@ -160,7 +155,7 @@ router.patch("/workspace/services/:id", async (req, res): Promise<void> => {
   const service = Object.keys(values).length
     ? await updateService(current.id, values)
     : current;
-  res.json(UpdateWorkspaceServiceResponse.parse(toWorkspaceService(service)));
+  res.json(UpdateWorkspaceServiceResponse.parse(toWorkspaceService(service, ukDate(new Date()))));
 });
 
 router.delete("/workspace/services/:id", async (req, res): Promise<void> => {

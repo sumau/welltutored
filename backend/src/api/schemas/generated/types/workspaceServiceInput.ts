@@ -5,9 +5,9 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ServiceDate } from './serviceDate';
 import type { ServiceIntake } from './serviceIntake';
 import type { ServicePriceUnit } from './servicePriceUnit';
-import type { UkLocalTime } from './ukLocalTime';
 import type { WayToLearn } from './wayToLearn';
 
 /**
@@ -45,8 +45,8 @@ export interface WorkspaceServiceInput {
      * @nullable
      */
   maxStudents?: number | null;
-  startsAt?: UkLocalTime | null;
-  endsAt?: UkLocalTime | null;
+  startsAt?: ServiceDate | null;
+  endsAt?: ServiceDate | null;
   /**
      * @minimum 1
      * @nullable

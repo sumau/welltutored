@@ -532,9 +532,9 @@ export default function WorkspaceServiceEditor() {
                   name="startsAt"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClass}>Starts (UK time)</FormLabel>
+                      <FormLabel className={labelClass}>Starts</FormLabel>
                       <FormControl>
-                        <Input {...field} type="datetime-local" className={fieldClass} />
+                        <Input {...field} type="date" className={fieldClass} />
                       </FormControl>
                       <FormMessage className="text-xs" />
                     </FormItem>
@@ -547,9 +547,9 @@ export default function WorkspaceServiceEditor() {
                     <FormItem>
                       <FormLabel className={labelClass}>Ends (optional)</FormLabel>
                       <FormControl>
-                        <Input {...field} type="datetime-local" min={values.startsAt || undefined} className={fieldClass} />
+                        <Input {...field} type="date" min={values.startsAt || undefined} className={fieldClass} />
                       </FormControl>
-                      <FormDescription className="text-xs">For a run. A one-off leaves What's on as it starts.</FormDescription>
+                      <FormDescription className="text-xs">For a run. A one-off leaves What's on after its day.</FormDescription>
                       <FormMessage className="text-xs" />
                     </FormItem>
                   )}
@@ -574,7 +574,7 @@ export default function WorkspaceServiceEditor() {
                     <FormItem>
                       <FormLabel className={labelClass}>When it meets (optional)</FormLabel>
                       <FormControl>
-                        <Input {...field} className={fieldClass} placeholder="e.g. Tuesdays 18:00–19:30" />
+                        <Input {...field} className={fieldClass} placeholder="e.g. Tuesdays 18:00–19:30, or 10:00–13:00" />
                       </FormControl>
                       <FormMessage className="text-xs" />
                     </FormItem>

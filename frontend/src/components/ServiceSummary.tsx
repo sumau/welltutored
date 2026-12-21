@@ -10,7 +10,7 @@ import {
   formatWhen,
   serviceIntakeLabels,
   serviceTitle,
-  ukClock,
+  calendarDay,
   wayLabel,
 } from "@/lib/services";
 
@@ -32,7 +32,7 @@ export function ServiceSummary({
   ways: readonly WayToLearnInfo[] | undefined;
   className?: string;
 }) {
-  const start = service.startsAt ? ukClock(service.startsAt) : null;
+  const start = service.startsAt ? calendarDay(service.startsAt) : null;
   const facts = [formatShape(service), formatMaxStudents(service), formatServicePrice(service)]
     .filter(Boolean)
     .join(" · ");

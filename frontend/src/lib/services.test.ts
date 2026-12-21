@@ -18,7 +18,7 @@ import {
   serviceStatus,
   serviceTitle,
   serviceToForm,
-  ukNow,
+  ukToday,
 } from "./services";
 
 const workshop: WorkspaceService = {
@@ -34,10 +34,10 @@ const workshop: WorkspaceService = {
   minutes: 90,
   intake: "limited",
   maxStudents: 6,
-  startsAt: "2027-01-12T18:00",
+  startsAt: "2027-01-12",
   endsAt: null,
   meetings: 1,
-  schedule: null,
+  schedule: "18:00–19:30",
   ended: false,
 };
 
@@ -107,18 +107,19 @@ test("an untitled Service shows its Way to learn's name", () => {
   assert.equal(serviceTitle(workshop, ways), "Essay writing");
 });
 
-test("the Workspace list says Took place, then Under way, then the Service's Intake", () => {
-  const now = "2027-01-12T18:30";
+test("the Workspace list says Took place, then Under way from its start day, then the Service's Intake", () => {
+  const today = "2027-01-12";
 
-  assert.deepEqual(serviceStatus({ ...workshop, ended: true }, now), { label: "Took place", muted: true });
-  assert.deepEqual(serviceStatus(workshop, now), { label: "Under way", muted: true });
-  assert.deepEqual(serviceStatus(workshop, "2027-01-12T17:59"), { label: "Few places left", muted: false });
-  assert.deepEqual(serviceStatus({ ...workshop, startsAt: null }, now), { label: "Few places left", muted: false });
+  assert.deepEqual(serviceStatus({ ...workshop, ended: true }, today), { label: "Took place", muted: true });
+  assert.deepEqual(serviceStatus(workshop, today), { label: "Under way", muted: true });
+  assert.deepEqual(serviceStatus(workshop, "2027-01-11"), { label: "Few places left", muted: false });
+  assert.deepEqual(serviceStatus({ ...workshop, startsAt: null }, today), { label: "Few places left", muted: false });
 });
 
-test("ukNow reads the UK clock, an hour ahead of UTC in summer", () => {
-  assert.equal(ukNow(new Date("2027-07-01T12:05:00Z")), "2027-07-01T13:05");
-  assert.equal(ukNow(new Date("2027-01-01T12:05:00Z")), "2027-01-01T12:05");
+test("ukToday turns at UK midnight, an hour before UTC's in summer", () => {
+  assert.equal(ukToday(new Date("2027-07-01T22:59:00Z")), "2027-07-01");
+  assert.equal(ukToday(new Date("2027-07-01T23:00:00Z")), "2027-07-02");
+  assert.equal(ukToday(new Date("2027-01-01T23:59:00Z")), "2027-01-01");
 });
 
 const ways = [
@@ -128,8 +129,7 @@ const ways = [
 
 const publicWorkshop: Service = {
   ...workshop,
-  // 18:00 on the UK clock in January (GMT).
-  startsAt: "2027-01-12T18:00:00.000Z",
+  startsAt: "2027-01-12",
   endsAt: null,
 };
 
@@ -152,51 +152,44 @@ test("lengths, meeting counts and most students read plainly", () => {
   assert.equal(formatMaxStudents({ maxStudents: null }), "");
 });
 
-test("public dates show on the UK clock, summer time included", () => {
+test("public dates are calendar days; a one-off's time is its schedule", () => {
   assert.equal(formatDay(publicWorkshop.startsAt!), "Tue 12 Jan");
   assert.equal(formatDay(publicWorkshop.startsAt!, false), "Tue 12");
   assert.equal(formatMonth(publicWorkshop.startsAt!), "January 2027");
   assert.equal(formatWhen(publicWorkshop), "18:00–19:30");
-  // 23:30 UTC on 31 May is 00:30 on 1 June in London.
-  assert.equal(formatDay("2027-05-31T23:30:00.000Z"), "Tue 1 Jun");
-  assert.equal(formatWhen({ startsAt: "2027-05-31T23:30:00.000Z", endsAt: null, minutes: null, schedule: null }), "00:30");
-  assert.equal(
-    formatWhen({ startsAt: "2027-03-02T18:00:00.000Z", endsAt: "2027-03-23T19:30:00.000Z", minutes: 90, schedule: null }),
-    "until Tue 23 Mar",
-  );
+  assert.equal(formatWhen({ startsAt: "2027-06-01", endsAt: null, schedule: null }), "");
+  assert.equal(formatWhen({ startsAt: "2027-03-02", endsAt: "2027-03-23", schedule: null }), "until Tue 23 Mar");
   // A run into the next year names the year it ends in.
-  assert.equal(
-    formatWhen({ startsAt: "2026-12-01T18:00:00.000Z", endsAt: "2027-01-12T19:30:00.000Z", minutes: 90, schedule: null }),
-    "until Tue 12 Jan 2027",
-  );
-  assert.equal(
-    formatWhen({ startsAt: "2027-03-02T18:00:00.000Z", endsAt: "2027-03-23T19:30:00.000Z", minutes: 90, schedule: "Tuesdays 18:00" }),
-    "Tuesdays 18:00",
-  );
+  assert.equal(formatWhen({ startsAt: "2026-12-01", endsAt: "2027-01-12", schedule: null }), "until Tue 12 Jan 2027");
+  assert.equal(formatWhen({ startsAt: "2027-03-02", endsAt: "2027-03-23", schedule: "Tuesdays 18:00" }), "Tuesdays 18:00");
 });
 
 test("a public card's state: took place, under way, full, then its own Intake", () => {
-  const before = new Date("2027-01-01T00:00:00Z");
-  const during = new Date("2027-01-20T00:00:00Z");
-  const after = new Date("2027-03-01T00:00:00Z");
-  const run = { startsAt: "2027-01-12T18:00:00Z", endsAt: "2027-02-02T19:30:00Z", intake: "full" as const };
+  const before = "2027-01-11";
+  const during = "2027-01-20";
+  const after = "2027-03-01";
+  const run = { startsAt: "2027-01-12", endsAt: "2027-02-02", intake: "full" as const };
   assert.equal(publicServiceState(run, "accepting", after), "took-place");
   assert.equal(publicServiceState(run, "accepting", during), "under-way");
   assert.equal(publicServiceState(run, "accepting", before), "full");
   assert.equal(publicServiceState({ ...run, intake: "limited" }, "full", before), "full");
   assert.equal(publicServiceState({ ...run, intake: "limited" }, "accepting", before), "limited");
-  // A one-off ends at its start, so it never shows as under way.
-  assert.equal(publicServiceState({ ...run, endsAt: null }, "accepting", during), "took-place");
+  assert.equal(publicServiceState(run, "accepting", "2027-01-12"), "under-way");
+  assert.equal(publicServiceState(run, "accepting", "2027-02-02"), "under-way");
+  assert.equal(publicServiceState(run, "accepting", "2027-02-03"), "took-place");
+  // A one-off is under way on its day and has taken place the day after.
+  assert.equal(publicServiceState({ ...run, endsAt: null }, "accepting", "2027-01-12"), "under-way");
+  assert.equal(publicServiceState({ ...run, endsAt: null }, "accepting", "2027-01-13"), "took-place");
   assert.equal(publicServiceState({ startsAt: null, endsAt: null, intake: "accepting" }, "limited", after), "accepting");
 });
 
 test("the enquiry about a Service names it, its dates, and a subject that's never blank", () => {
   assert.equal(
     serviceEnquiryMessage(publicWorkshop, "Maya", ways),
-    'Hi Maya,\nI\'d like to book a place on "Essay writing" (workshop) on Tuesday 12 January at 18:00.',
+    'Hi Maya,\nI\'d like to book a place on "Essay writing" (workshop) on Tuesday 12 January.',
   );
   assert.equal(
-    serviceEnquiryMessage({ ...publicWorkshop, endsAt: "2027-02-02T19:30:00Z" }, "Maya", ways),
+    serviceEnquiryMessage({ ...publicWorkshop, endsAt: "2027-02-02" }, "Maya", ways),
     'Hi Maya,\nI\'d like to book a place on "Essay writing" (workshop) starting Tuesday 12 January.',
   );
   assert.equal(
