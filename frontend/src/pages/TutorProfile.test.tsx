@@ -168,6 +168,12 @@ test("each current Service is a card linking to the enquiry page, with her Avail
   assert.match(markup, /Places available/);
 });
 
+test("a card gives the most students between the length and the price", () => {
+  const group: Service = { ...oneToOne, maxStudents: 6 };
+  const markup = render(<TutorServices tutor={{ ...profile, services: [group] }} ways={ways} />);
+  assert.match(markup, /GCSE · 1 hr · Up to 6 students · £45 per lesson/);
+});
+
 test("an undated card reads Times to suit you when she has no Availability", () => {
   const markup = render(<TutorServices tutor={{ ...profile, availability: "" }} ways={ways} />);
   assert.match(markup, /Times to suit you/);

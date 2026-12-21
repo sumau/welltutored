@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import type { Service, ServiceIntake, WayToLearnInfo } from "@/client";
 import { intakePillClasses, intakePillDotClasses } from "@/lib/intake";
 import {
+  formatMaxStudents,
   formatServicePrice,
   formatShape,
   formatWhen,
@@ -24,7 +25,7 @@ export type ServiceCardTutor = {
 
 // A Service as a small tile, used on What's on and the Tutor's profile. The
 // Tutor's tint is only a strip along the top, so a Service never reads as a
-// person. The most students is left off; it shows on the enquiry page.
+// person.
 //
 // While it can be booked the whole tile opens the enquiry page with the
 // Service chosen. Once it has started or ended, or when it or its Tutor is
@@ -68,7 +69,9 @@ export function ServiceCard({
       ? formatWhen(service)
       : [start.weekdayLong, formatWhen(service)].filter(Boolean).join(", ")
     : availability || "Times to suit you";
-  const facts = [service.level?.trim(), formatShape(service), formatServicePrice(service)].filter(Boolean).join(" · ");
+  const facts = [service.level?.trim(), formatShape(service), formatMaxStudents(service), formatServicePrice(service)]
+    .filter(Boolean)
+    .join(" · ");
 
   const body = (
     <>
