@@ -80,14 +80,6 @@
 
   --input: 35 22% 80%;
   --ring: 15 58% 48%;
-  --sidebar: 39 39% 88%;
-  --sidebar-foreground: 218 18% 18%;
-  --sidebar-border: 35 22% 80%;
-  --sidebar-primary: 15 58% 48%;
-  --sidebar-primary-foreground: 40 44% 94%;
-  --sidebar-accent: 160 23% 77%;
-  --sidebar-accent-foreground: 218 18% 18%;
-  --sidebar-ring: 15 58% 48%;
 
   --app-font-sans: 'DM Sans', sans-serif;
   --app-font-serif: 'Fraunces', serif;
@@ -123,14 +115,6 @@
   --destructive-border: 3 55% 50%;
   --input: 218 12% 32%;
   --ring: 15 62% 59%;
-  --sidebar: 218 16% 22%;
-  --sidebar-foreground: 40 44% 94%;
-  --sidebar-border: 218 12% 32%;
-  --sidebar-primary: 15 62% 59%;
-  --sidebar-primary-foreground: 218 18% 18%;
-  --sidebar-accent: 160 20% 34%;
-  --sidebar-accent-foreground: 40 44% 94%;
-  --sidebar-ring: 15 62% 59%;
 }
 
 /* The public site, prototype "Colour bands": white and indigo ink, with
