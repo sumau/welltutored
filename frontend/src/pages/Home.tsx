@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useListTutors } from "@/client";
 import { Link } from "wouter";
+import { ChevronDown } from "lucide-react";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
@@ -41,19 +42,12 @@ export default function Home() {
   );
 
   // One subject at a time; null is "All". Only subjects some listed tutor
-  // teaches get a chip, so a choice never empties the grid.
+  // teaches are offered, so a choice never empties the grid.
   const [subject, setSubject] = React.useState<string | null>(null);
   const subjects = Array.from(new Set(listedTutors.flatMap((t) => subjectsOf(t.slug)))).sort();
   const shownTutors = subject
     ? listedTutors.filter((t) => subjectsOf(t.slug).includes(subject))
     : listedTutors;
-  const chip = (active: boolean) =>
-    `inline-flex items-center h-[34px] px-[14px] rounded-full border text-[15px] font-semibold transition-colors ${
-      active
-        ? "bg-foreground text-background border-foreground"
-        : "bg-transparent text-foreground border-border hover:border-foreground"
-    }`;
-
   return (
     <main className="flex-1" data-testid="page-home">
       {/* First screen: a split layout. From lg the left column (title,
@@ -73,20 +67,27 @@ export default function Home() {
               <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
             </p>
 
+            {/* A native select, so phones open their own picker. 16px text
+                stops iOS zooming in when it's tapped. */}
             {subjects.length > 1 && (
-              <div className="mt-[28px]" role="group" aria-labelledby="home-subject-label" data-testid="subject-filter">
-                <p id="home-subject-label" className="m-0 mb-[10px] text-[13px] uppercase tracking-wider font-semibold text-muted-foreground">
+              <div className="mt-[28px]" data-testid="subject-filter">
+                <label htmlFor="home-subject" className="block mb-[8px] text-[13px] uppercase tracking-wider font-semibold text-muted-foreground">
                   Subject
-                </p>
-                <div className="flex flex-wrap gap-[8px]">
-                  <button type="button" className={chip(subject === null)} aria-pressed={subject === null} onClick={() => setSubject(null)} data-testid="subject-all">
-                    All
-                  </button>
-                  {subjects.map((s) => (
-                    <button key={s} type="button" className={chip(subject === s)} aria-pressed={subject === s} onClick={() => setSubject(s)} data-testid={`subject-${s.toLowerCase()}`}>
-                      {s}
-                    </button>
-                  ))}
+                </label>
+                <div className="relative w-full max-w-[280px]">
+                  <select
+                    id="home-subject"
+                    value={subject ?? ""}
+                    onChange={(e) => setSubject(e.target.value || null)}
+                    className="appearance-none w-full h-[44px] pl-[18px] pr-[44px] rounded-full border border-border bg-transparent text-[16px] font-semibold text-foreground cursor-pointer hover:border-foreground"
+                    data-testid="subject-select"
+                  >
+                    <option value="">All subjects</option>
+                    {subjects.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-[16px] top-1/2 -translate-y-1/2" size={18} strokeWidth={2.5} aria-hidden="true" />
                 </div>
               </div>
             )}
