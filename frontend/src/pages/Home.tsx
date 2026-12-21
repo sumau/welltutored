@@ -68,10 +68,11 @@ export default function Home() {
             </p>
 
             {/* A native select, so phones open their own picker. 16px text
-                stops iOS zooming in when it's tapped. */}
+                stops iOS zooming in when it's tapped. "All subjects" says
+                what it is, so the label is for screen readers only. */}
             {subjects.length > 1 && (
               <div className="mt-[28px]" data-testid="subject-filter">
-                <label htmlFor="home-subject" className="block mb-[8px] text-[13px] uppercase tracking-wider font-semibold text-muted-foreground">
+                <label htmlFor="home-subject" className="sr-only">
                   Subject
                 </label>
                 <div className="relative w-full max-w-[280px]">
