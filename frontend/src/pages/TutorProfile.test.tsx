@@ -189,6 +189,8 @@ test("past Services are grey Took place cards that aren't links", () => {
   const markup = render(<TutorPastServices tutor={{ ...profile, pastServices: [past] }} ways={ways} />);
   assert.match(markup, /Took place/);
   assert.match(markup, /Essay planning/);
+  // The leaf carries the year, so a past date can't pass for one coming up.
+  assert.match(markup, /data-testid="service-card-year"[^>]*>2026</);
   assert.doesNotMatch(markup, /href="\/enquire/);
 });
 

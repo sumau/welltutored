@@ -278,12 +278,18 @@ export function formatMonth(iso: string) {
 }
 
 /**
- * What follows the date: for a run, its schedule or "until Fri 4 Apr"; for
- * a one-off, its time, as "18:00–19:30" when its length is known.
+ * What follows the date: for a run, its schedule or "until Fri 4 Apr" (with
+ * the year, "until Fri 8 Jan 2027", when it ends in a later year than it
+ * starts); for a one-off, its time, as "18:00–19:30" when its length is known.
  */
 export function formatWhen(service: Pick<Service, "startsAt" | "endsAt" | "minutes" | "schedule">) {
   if (!service.startsAt) return "";
-  if (service.endsAt) return service.schedule || `until ${formatDay(service.endsAt)}`;
+  if (service.endsAt) {
+    if (service.schedule) return service.schedule;
+    const endYear = ukClock(service.endsAt).year;
+    const year = endYear === ukClock(service.startsAt).year ? "" : ` ${endYear}`;
+    return `until ${formatDay(service.endsAt)}${year}`;
+  }
   const start = ukClock(service.startsAt).time;
   if (!service.minutes) return start;
   const end = new Date(Date.parse(service.startsAt) + service.minutes * 60_000);

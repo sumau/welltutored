@@ -24,7 +24,8 @@ export type ServiceCardTutor = {
 
 // A Service as a small tile: white, with the Tutor's tint as a strip along
 // the top, so a Service never reads as a person. Top left, a dated Service
-// shows its start as a calendar leaf; an undated one has no leaf, since its
+// shows its start as a calendar leaf, always with the year, so a past one
+// can't pass for one coming up; an undated one has no leaf, since its
 // title already names the Way to learn. Then the pill, the title, who runs
 // it and the short description in full, then at the foot when it is, and its
 // level, length and price. The most students shows only on the enquiry page.
@@ -84,7 +85,10 @@ export function ServiceCard({
             <span className="w-full py-[3px] text-center text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ backgroundColor: tint }}>
               {start.month}
             </span>
-            <span className="py-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">{start.day}</span>
+            <span className="pt-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">{start.day}</span>
+            <span className="pt-[2px] pb-[4px] text-[10.5px] font-medium text-foreground/60" data-testid="service-card-year">
+              {start.year}
+            </span>
           </time>
         )}
         <span
