@@ -56,7 +56,7 @@ export function Shell({
   };
 
   return (
-    <div className="public-site min-h-[100dvh] flex flex-col font-sans bg-background text-foreground overflow-x-hidden selection:bg-primary/40 selection:text-foreground">
+    <div className="public-site min-h-[100dvh] flex flex-col font-sans bg-background text-foreground overflow-x-clip selection:bg-primary/40 selection:text-foreground">
       {/* Navigation */}
       <nav className="h-[82px] w-full max-w-[1210px] mx-auto px-6 md:px-[30px] flex items-center justify-between relative z-40">
         <Link href="/" onClick={openHome} className="group flex items-center gap-2.5 font-bold text-[19px] tracking-tight rounded-full hover:text-primary-border transition-colors" data-testid="nav-home">
