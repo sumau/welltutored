@@ -22,14 +22,9 @@ export type ServiceCardTutor = {
   intake: ServiceIntake;
 };
 
-// A Service as a small tile: white, with the Tutor's tint as a strip along
-// the top, so a Service never reads as a person. Top left, a dated Service
-// shows its start as a calendar leaf, with the year once it has taken
-// place; an undated one has no leaf, since its title already names the Way
-// to learn. Then the pill, the title, who runs it and the short description
-// in full, then at the foot when it is, and its level, length and price. The
-// most students shows only on the enquiry page.
-// Used on What's on and the Tutor's profile.
+// A Service as a small tile, used on What's on and the Tutor's profile. The
+// Tutor's tint is only a strip along the top, so a Service never reads as a
+// person. The most students is left off; it shows on the enquiry page.
 //
 // While it can be booked the whole tile opens the enquiry page with the
 // Service chosen. Once it has started or ended, or when it or its Tutor is
@@ -44,15 +39,16 @@ export function ServiceCard({
   service: Service;
   tutor: ServiceCardTutor;
   ways: readonly WayToLearnInfo[] | undefined;
-  // The profile leaves out her name, since the page is hers.
+  // The profile leaves out the Tutor's name, since the page is theirs.
   showTutor?: boolean;
-  // Her Availability, in place of "Times to suit you" on an undated tile.
+  // The Tutor's Availability, in place of "Times to suit you" on an undated
+  // tile.
   availability?: string;
 }) {
   const state = publicServiceState(service, tutor.intake);
   const bookable = isBookable(state);
-  // Once it has started or ended it is grey, with a grey dot: not hers to
-  // book.
+  // Once it has started or ended it is grey, with a grey dot: it can no
+  // longer be booked.
   const grey = state === "took-place" || state === "under-way";
   const pillTone = grey ? "accepting" : state === "full" ? "full" : state;
   const tint = grey ? "#D9D8E0" : tutor.tint;
@@ -102,7 +98,7 @@ export function ServiceCard({
       </div>
       <div className="pt-[14px]">
         {wayLine && <span className="block text-[13px] font-semibold leading-[1.3] text-foreground/80 mb-[2px]">{wayLine}</span>}
-        {/* Medium, not bold: on the public site only her name is bold. */}
+        {/* Medium, not bold: on the public site only the Tutor's name is bold. */}
         <h3 className="m-0 font-medium tracking-[-0.02em] leading-[1.1] text-[20px] lg:text-[22px] [text-wrap:balance]">{title}</h3>
         {service.note && <p className="m-0 mt-[8px] text-[14.5px] leading-[1.5] text-foreground/75">{service.note}</p>}
       </div>
