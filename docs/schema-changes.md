@@ -99,6 +99,13 @@ Record each new kind of prompt here, with what you answered
 A new table, with new enums, prompts nothing: adding `services` (issue #182)
 went straight to `Changes applied`.
 
+Changing a column's type prompts nothing either, even when the cast throws data
+away. Moving `services.starts_at` and `ends_at` from `timestamptz` to `date`
+printed two `ALTER COLUMN ... SET DATA TYPE date` statements and applied them.
+Each row kept its calendar day in the session's time zone, UTC on Neon, and lost
+its time. So a UK time between midnight and 01:00 in summer lands on the
+previous day. Before such a push, look at the rows it will cast.
+
 Dropping columns prompts once, after listing a data-loss line for each dropped
 column that still holds rows. Dropping `support`, `bio` and `rate` from `tutors`
 and `tutor_profile_drafts` (issue #182) showed:

@@ -11,7 +11,7 @@ import {
   publicServiceStateLabels,
   serviceEnquiryHref,
   serviceTitle,
-  ukClock,
+  calendarDay,
   wayLabel,
 } from "@/lib/services";
 
@@ -65,7 +65,7 @@ export function ServiceCard({
   // the profile (no Tutor to name) the Way isn't repeated.
   const way = wayLabel(service.way, ways);
   const wayLine = showTutor ? `${way} with ${tutor.name}` : service.title?.trim() ? way : "";
-  const start = service.startsAt ? ukClock(service.startsAt) : null;
+  const start = service.startsAt ? calendarDay(service.startsAt) : null;
   // The leaf already gives the date, so the line says only the rest.
   const when = start
     ? service.endsAt

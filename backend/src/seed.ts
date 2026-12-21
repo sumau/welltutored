@@ -7,6 +7,7 @@ import {
   type ResourceSectionRow,
 } from "./models";
 import { normalizeResourceType } from "./domain/resource-types";
+import { ukDate } from "./domain/uk-time";
 import type { WayToLearn } from "./domain/ways-to-learn";
 
 const tutorSeeds = [
@@ -336,11 +337,9 @@ type ServiceSeed = Omit<typeof servicesTable.$inferInsert, "tutorId" | "way"> & 
 };
 
 /** A date this many days after the seed runs, at the given UTC hour. */
-function daysFromNow(days: number, hour: number): Date {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  date.setUTCHours(hour, 0, 0, 0);
-  return date;
+/** The UK calendar day `days` from today, as `YYYY-MM-DD`. */
+function daysFromNow(days: number): string {
+  return ukDate(new Date(Date.now() + days * 86_400_000));
 }
 
 // Services under most ways to learn, with pair lessons and revision courses
@@ -382,8 +381,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     priceUnit: "total",
     minutes: 60,
     maxStudents: 5,
-    startsAt: daysFromNow(21, 18),
-    endsAt: daysFromNow(35, 19),
+    startsAt: daysFromNow(21),
+    endsAt: daysFromNow(35),
     meetings: 3,
     schedule: "Weekly, 6pm",
   },
@@ -398,7 +397,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     priceUnit: "total",
     minutes: 90,
     maxStudents: 8,
-    startsAt: daysFromNow(48, 10),
+    startsAt: daysFromNow(48),
+    schedule: "10:00–11:30",
   },
   {
     tutorSlug: "sophie-williams",
@@ -410,7 +410,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     pricePence: 1000,
     priceUnit: "total",
     minutes: 105,
-    startsAt: daysFromNow(131, 9),
+    startsAt: daysFromNow(131),
+    schedule: "09:00–10:45",
   },
   // Past Services, for the Past sections on What's on and the profiles.
   {
@@ -423,7 +424,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     pricePence: 1000,
     priceUnit: "total",
     minutes: 90,
-    startsAt: daysFromNow(-14, 10),
+    startsAt: daysFromNow(-14),
+    schedule: "10:00–11:30",
   },
   {
     tutorSlug: "maya-shah",
@@ -436,7 +438,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     priceUnit: "total",
     minutes: 90,
     maxStudents: 8,
-    startsAt: daysFromNow(-30, 10),
+    startsAt: daysFromNow(-30),
+    schedule: "10:00–11:30",
   },
   {
     tutorSlug: "clara-montgomery-abernethy",
@@ -449,8 +452,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     priceUnit: "total",
     minutes: 120,
     maxStudents: 6,
-    startsAt: daysFromNow(-55, 9),
-    endsAt: daysFromNow(-52, 11),
+    startsAt: daysFromNow(-55),
+    endsAt: daysFromNow(-52),
     meetings: 4,
     schedule: "Monday to Thursday mornings",
   },
@@ -465,8 +468,8 @@ const serviceSeeds = (): ServiceSeed[] => [
     priceUnit: "total",
     minutes: 60,
     maxStudents: 5,
-    startsAt: daysFromNow(-70, 17),
-    endsAt: daysFromNow(-56, 18),
+    startsAt: daysFromNow(-70),
+    endsAt: daysFromNow(-56),
     meetings: 3,
     schedule: "Weekly, 5pm",
   },

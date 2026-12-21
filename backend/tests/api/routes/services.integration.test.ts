@@ -16,6 +16,7 @@ import contentRouter from "../../../src/api/routes/content";
 import servicesRouter from "../../../src/api/routes/services";
 import workspaceRouter from "../../../src/api/routes/workspace";
 import { publicTutorSlug } from "../../../src/domain/tutor-slugs";
+import { ukDate } from "../../../src/domain/uk-time";
 import { WAYS_TO_LEARN } from "../../../src/domain/ways-to-learn";
 
 // Public lists can hold other files' Services, so every check on them looks
@@ -41,7 +42,8 @@ let otherTutorId: number;
 let draftTutorId: number;
 
 const DAY = 24 * 3_600_000;
-const fromNow = (days: number) => new Date(Date.now() + days * DAY);
+/** The UK calendar day `days` from today. */
+const fromNow = (days: number) => ukDate(new Date(Date.now() + days * DAY));
 
 async function request<T = any>(
   path: string,
@@ -194,31 +196,32 @@ test("dates are UK clock times, stored as the instant", async () => {
     "/api/workspace/services",
     asTutor("POST", {
       way: "revision-course",
-      startsAt: "2027-07-14T18:00",
-      endsAt: "2027-07-28T19:30",
+      startsAt: "2027-07-14",
+      endsAt: "2027-07-28",
       meetings: 3,
       schedule: "Wednesdays 18:00–19:30",
     }),
   );
   assert.equal(created.status, 201);
-  assert.equal(created.body.startsAt, "2027-07-14T18:00");
-  assert.equal(created.body.endsAt, "2027-07-28T19:30");
+  assert.equal(created.body.startsAt, "2027-07-14");
+  assert.equal(created.body.endsAt, "2027-07-28");
   assert.equal(created.body.meetings, 3);
 
   const [row] = await db
     .select()
     .from(servicesTable)
     .where(inArray(servicesTable.id, [created.body.id]));
-  assert.equal(row.startsAt?.toISOString(), "2027-07-14T17:00:00.000Z");
+  assert.equal(row.startsAt, "2027-07-14");
 });
 
 test("the Workspace rejects a Service that doesn't hold together", async () => {
   const cases: Record<string, unknown>[] = [
     { way: "workshop", note: "x".repeat(141) },
     { way: "workshop", priceUnit: "total" },
-    { way: "workshop", endsAt: "2027-07-14T18:00" },
-    { way: "workshop", startsAt: "2027-07-14T18:00", endsAt: "2027-07-14T17:59" },
-    { way: "workshop", startsAt: "2027-02-30T18:00" },
+    { way: "workshop", endsAt: "2027-07-14" },
+    { way: "workshop", startsAt: "2027-07-14", endsAt: "2027-07-13" },
+    { way: "workshop", startsAt: "2027-02-30" },
+    { way: "workshop", startsAt: "2027-07-14T18:00" },
     { way: "workshop", maxStudents: 0 },
     { way: "chess" },
   ];
@@ -238,7 +241,7 @@ test("the Workspace rejects a Service that doesn't hold together", async () => {
 test("an update changes only what it's given, checked against what's there", async () => {
   const created = await request(
     "/api/workspace/services",
-    asTutor("POST", { way: "workshop", title: "Circle theorems", pricePence: 1500, startsAt: "2027-07-14T18:00" }),
+    asTutor("POST", { way: "workshop", title: "Circle theorems", pricePence: 1500, startsAt: "2027-07-14" }),
   );
   const path = `/api/workspace/services/${created.body.id}`;
 
@@ -246,10 +249,10 @@ test("an update changes only what it's given, checked against what's there", asy
   assert.equal(updated.status, 200);
   assert.deepEqual(
     { title: updated.body.title, intake: updated.body.intake, pricePence: updated.body.pricePence, startsAt: updated.body.startsAt },
-    { title: null, intake: "limited", pricePence: 1500, startsAt: "2027-07-14T18:00" },
+    { title: null, intake: "limited", pricePence: 1500, startsAt: "2027-07-14" },
   );
 
-  const endBeforeStart = await request(path, asTutor("PATCH", { endsAt: "2027-07-13T18:00" }));
+  const endBeforeStart = await request(path, asTutor("PATCH", { endsAt: "2027-07-13" }));
   assert.equal(endBeforeStart.status, 400);
   const unitWithoutPrice = await request(path, asTutor("PATCH", { pricePence: null, priceUnit: "total" }));
   assert.equal(unitWithoutPrice.status, 400);
@@ -274,11 +277,12 @@ test("a Tutor can't see, change or delete another Tutor's Service", async () => 
 
 test("public pages show current and past Services by published Tutors only", async () => {
   await db.delete(servicesTable).where(inArray(servicesTable.tutorId, [tutorId, otherTutorId, draftTutorId]));
-  const [ongoingPair, ongoingOne, underWay, soon, later, ended, endedLonger, otherPast, draftSoon] =
+  const [ongoingPair, ongoingOne, underWay, today, soon, later, ended, endedLonger, otherPast, draftSoon] =
     await insertServices([
       { tutorId, way: "pair", title: `Pair ${runId}` },
       { tutorId, way: "one-to-one", title: `One ${runId}` },
       { tutorId, way: "group", title: `Under way ${runId}`, startsAt: fromNow(-3), endsAt: fromNow(4) },
+      { tutorId, way: "workshop", title: `Today ${runId}`, startsAt: fromNow(0) },
       { tutorId, way: "workshop", title: `Soon ${runId}`, startsAt: fromNow(2) },
       { tutorId, way: "walking-talking-mock", title: `Later ${runId}`, startsAt: fromNow(10) },
       { tutorId, way: "workshop", title: `Ended ${runId}`, startsAt: fromNow(-1) },
@@ -291,7 +295,7 @@ test("public pages show current and past Services by published Tutors only", asy
   assert.equal(profile.status, 200);
   assert.deepEqual(
     profile.body.services.map((item: { id: number }) => item.id),
-    [ongoingOne.id, ongoingPair.id, underWay.id, soon.id, later.id],
+    [ongoingOne.id, ongoingPair.id, underWay.id, today.id, soon.id, later.id],
   );
   assert.deepEqual(
     profile.body.pastServices.map((item: { id: number }) => item.id),
@@ -301,7 +305,7 @@ test("public pages show current and past Services by published Tutors only", asy
 
   const upcoming = await request<Listed[]>("/api/services?when=upcoming");
   assert.equal(upcoming.status, 200);
-  assert.deepEqual(ownIds(upcoming.body), [underWay.id, soon.id, later.id]);
+  assert.deepEqual(ownIds(upcoming.body), [underWay.id, today.id, soon.id, later.id]);
   assert.equal(ownIds(upcoming.body).includes(draftSoon.id), false);
   assert.equal(
     upcoming.body.find((item) => item.id === soon.id)?.tutorSlug,

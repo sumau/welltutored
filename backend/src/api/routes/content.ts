@@ -23,6 +23,7 @@ import {
 } from "../../crud/resources";
 import { listCurrentTutorServices, listPastServices } from "../../crud/services";
 import { PAST_SERVICES_SHOWN } from "../../domain/services";
+import { ukDate } from "../../domain/uk-time";
 import { setPublicTutorCacheHeaders } from "../public-cache";
 import { inServiceOrder, toPublicService } from "../presenters/service-presenter";
 import { toResourceSummary } from "../presenters/resource-presenter";
@@ -81,11 +82,11 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
     return;
   }
 
-  const now = new Date();
+  const today = ukDate(new Date());
   const [resources, services, pastServices] = await Promise.all([
     listPublishedResources(),
-    listCurrentTutorServices(tutor.id, now),
-    listPastServices(now, PAST_SERVICES_SHOWN, tutor.id),
+    listCurrentTutorServices(tutor.id, today),
+    listPastServices(today, PAST_SERVICES_SHOWN, tutor.id),
   ]);
   setPublicTutorCacheHeaders(res);
   res.json(

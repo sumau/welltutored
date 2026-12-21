@@ -447,6 +447,12 @@ export const ServiceIntake = {
 } as const;
 
 /**
+ * A UK calendar day, as `YYYY-MM-DD`, with no time.
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+export type ServiceDate = string;
+
+/**
  * One offer by a Tutor. Dated if and only if it has `startsAt`.
  */
 export interface Service {
@@ -485,10 +491,8 @@ export interface Service {
      * @nullable
      */
   maxStudents: number | null;
-  /** @nullable */
-  startsAt: string | null;
-  /** @nullable */
-  endsAt: string | null;
+  startsAt: ServiceDate | null;
+  endsAt: ServiceDate | null;
   /** @nullable */
   meetings: number | null;
   /** @nullable */
@@ -501,12 +505,6 @@ export type TutorProfile = Tutor & {
   /** Her 6 most recently ended Services, latest first. */
   pastServices: Service[];
 };
-
-/**
- * A UK clock time (Europe/London, BST included), as `YYYY-MM-DDTHH:mm`.
- * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
- */
-export type UkLocalTime = string;
 
 export type ListedServiceTutorIntake = typeof ListedServiceTutorIntake[keyof typeof ListedServiceTutorIntake];
 
@@ -575,8 +573,8 @@ export interface WorkspaceService {
      * @nullable
      */
   maxStudents: number | null;
-  startsAt: UkLocalTime | null;
-  endsAt: UkLocalTime | null;
+  startsAt: ServiceDate | null;
+  endsAt: ServiceDate | null;
   /** @nullable */
   meetings: number | null;
   /** @nullable */
@@ -620,8 +618,8 @@ export interface WorkspaceServiceInput {
      * @nullable
      */
   maxStudents?: number | null;
-  startsAt?: UkLocalTime | null;
-  endsAt?: UkLocalTime | null;
+  startsAt?: ServiceDate | null;
+  endsAt?: ServiceDate | null;
   /**
      * @minimum 1
      * @nullable
@@ -663,8 +661,8 @@ export interface WorkspaceServiceUpdate {
      * @nullable
      */
   maxStudents?: number | null;
-  startsAt?: UkLocalTime | null;
-  endsAt?: UkLocalTime | null;
+  startsAt?: ServiceDate | null;
+  endsAt?: ServiceDate | null;
   /**
      * @minimum 1
      * @nullable

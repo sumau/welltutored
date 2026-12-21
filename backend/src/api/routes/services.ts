@@ -10,6 +10,7 @@ import {
   listUpcomingServices,
 } from "../../crud/services";
 import { PAST_SERVICES_SHOWN } from "../../domain/services";
+import { ukDate } from "../../domain/uk-time";
 import { WAYS_TO_LEARN, waysToLearn } from "../../domain/ways-to-learn";
 import { normalizeTutorTint } from "../../domain/tutor-accents";
 import { publicTutorSlug } from "../../domain/tutor-slugs";
@@ -24,17 +25,17 @@ router.get("/services", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Give `when` as upcoming or past." });
     return;
   }
-  const now = new Date();
+  const today = ukDate(new Date());
   const rows =
     query.data.when === "upcoming"
-      ? await listUpcomingServices(now)
-      : await listPastServices(now, PAST_SERVICES_SHOWN);
+      ? await listUpcomingServices(today)
+      : await listPastServices(today, PAST_SERVICES_SHOWN);
   setPublicTutorCacheHeaders(res);
   res.json(ListServicesResponse.parse(rows.map(toListedService)));
 });
 
 router.get("/ways-to-learn", async (_req, res): Promise<void> => {
-  const rows = await listCurrentPublishedServices(new Date());
+  const rows = await listCurrentPublishedServices(ukDate(new Date()));
   setPublicTutorCacheHeaders(res);
   res.json(
     ListWaysToLearnResponse.parse(

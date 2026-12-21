@@ -185,7 +185,7 @@ test("no current Services hides the section", () => {
 });
 
 test("past Services are grey Took place cards that aren't links", () => {
-  const past: Service = { ...oneToOne, id: 9, way: "workshop", title: "Essay planning", startsAt: "2026-01-10T10:00:00Z" };
+  const past: Service = { ...oneToOne, id: 9, way: "workshop", title: "Essay planning", startsAt: "2026-01-10" };
   const markup = render(<TutorPastServices tutor={{ ...profile, pastServices: [past] }} ways={ways} />);
   assert.match(markup, /Took place/);
   assert.match(markup, /Essay planning/);
@@ -195,7 +195,7 @@ test("past Services are grey Took place cards that aren't links", () => {
 });
 
 test("an upcoming dated card leaves the year off its leaf", () => {
-  const upcoming: Service = { ...oneToOne, id: 11, way: "workshop", title: "Essay planning", startsAt: "2099-03-04T10:00:00Z" };
+  const upcoming: Service = { ...oneToOne, id: 11, way: "workshop", title: "Essay planning", startsAt: "2099-03-04" };
   const markup = render(<TutorServices tutor={{ ...profile, services: [upcoming] }} ways={ways} />);
   assert.match(markup, /data-testid="service-card-date"/);
   assert.doesNotMatch(markup, /service-card-year/);

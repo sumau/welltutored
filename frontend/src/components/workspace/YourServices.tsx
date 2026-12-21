@@ -26,7 +26,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { intakePillDotClasses } from "@/lib/intake";
-import { serviceStatus, serviceTitle, ukNow } from "@/lib/services";
+import { serviceStatus, serviceTitle, ukToday } from "@/lib/services";
 
 // "Your Services" on the Workspace dashboard: the signed-in Tutor's current
 // Services in the API's order (ongoing by Way to learn, then dated by start),
@@ -36,7 +36,7 @@ export function YourServices() {
   const { data: ways } = useListWaysToLearn();
   const deleteService = useDeleteWorkspaceService();
   const queryClient = useQueryClient();
-  const now = ukNow();
+  const today = ukToday();
 
   const current = services?.filter((service) => !service.ended) ?? [];
   const past = services?.filter((service) => service.ended).reverse() ?? [];
@@ -57,7 +57,7 @@ export function YourServices() {
   const list = (items: WorkspaceService[]) => (
     <ul role="list" className="grid gap-2">
       {items.map((service) => (
-        <ServiceRow key={service.id} service={service} ways={ways} now={now} onDelete={() => handleDelete(service.id)} />
+        <ServiceRow key={service.id} service={service} ways={ways} today={today} onDelete={() => handleDelete(service.id)} />
       ))}
     </ul>
   );
@@ -110,16 +110,16 @@ export function YourServices() {
 function ServiceRow({
   service,
   ways,
-  now,
+  today,
   onDelete,
 }: {
   service: WorkspaceService;
   ways: WayToLearnInfo[] | undefined;
-  now: string;
+  today: string;
   onDelete: () => void;
 }) {
   const title = serviceTitle(service, ways);
-  const status = serviceStatus(service, now);
+  const status = serviceStatus(service, today);
   const wayLabel = ways?.find((info) => info.way === service.way)?.label;
 
   return (

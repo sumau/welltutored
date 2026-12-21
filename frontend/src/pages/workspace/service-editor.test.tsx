@@ -41,7 +41,7 @@ const workshop: WorkspaceService = {
   minutes: 90,
   intake: "limited",
   maxStudents: 6,
-  startsAt: "2027-01-12T18:00",
+  startsAt: "2027-01-12",
   endsAt: null,
   meetings: null,
   schedule: null,
