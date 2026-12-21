@@ -205,7 +205,7 @@ export function TutorServices({ tutor, ways }: { tutor: TutorProfileData; ways: 
       <ul role="list" className={serviceCardGrid}>
         {tutor.services.map((service) => (
           <li key={service.id} className="flex">
-            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} availability={tutor.availability || undefined} className="w-full" />
+            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} availability={tutor.availability || undefined} />
           </li>
         ))}
       </ul>
@@ -231,7 +231,7 @@ export function TutorPastServices({ tutor, ways }: { tutor: TutorProfileData; wa
       <ul role="list" className={serviceCardGrid}>
         {tutor.pastServices.map((service) => (
           <li key={service.id} className="flex">
-            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} className="w-full" />
+            <ServiceCard service={service} tutor={tutor} ways={ways} showTutor={false} />
           </li>
         ))}
       </ul>
