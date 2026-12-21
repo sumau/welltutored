@@ -3,9 +3,6 @@ import { useListTutors } from "@/client";
 import { Link } from "wouter";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
-import { enquirySteps } from "@/lib/enquiry-steps";
-import { EnquiryStepList } from "@/components/EnquiryStepList";
-import { ClosingBand, pillButton } from "@/components/PublicPage";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
 import {
@@ -62,7 +59,8 @@ export default function Home() {
       {/* First screen: a split layout. From lg the left column (title,
           lead, subject filter) sticks while the tutor cards scroll past it on
           the right, two per row. Below lg it all stacks, one card per row.
-          "Back to the tutors" links scroll here. */}
+          Then the footer: Home has no other sections, so the column stays
+          pinned to the end. "Back to the tutors" links scroll here. */}
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[56px] md:pb-[80px] focus:outline-none" id="tutors" tabIndex={-1} aria-labelledby="home-hero-title">
         <div className="max-w-[1150px] mx-auto grid gap-[40px] lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-[56px] lg:items-start">
           <div className="lg:sticky lg:top-[32px]">
@@ -92,6 +90,13 @@ export default function Home() {
                 </div>
               </div>
             )}
+
+            {/* The way to classes, now that Home has no closing band: on
+                phones What's on is otherwise hidden in the menu. */}
+            <p className="mt-[28px] mb-0 text-[16px] text-muted-foreground">
+              Rather a small class?{" "}
+              <Link href="/whats-on" className="font-semibold text-foreground underline underline-offset-4 decoration-primary" data-testid="link-home-whats-on">See what's on</Link>
+            </p>
           </div>
 
           <div>
@@ -125,40 +130,18 @@ export default function Home() {
               ))}
             </ul>
           )}
+          {/* Marks the end of the list, and catches anyone whose subject
+              isn't there. */}
+          {!tutorsLoading && !tutorsError && listedTutors.length > 0 && (
+            <p className="mt-[56px] mb-0 text-center text-[17px] text-muted-foreground" data-testid="home-list-end">
+              Can't see your subject?{" "}
+              <Link href="/enquire" className="font-semibold text-foreground underline underline-offset-4 decoration-primary" data-testid="link-home-ask">Ask us</Link>
+            </p>
+          )}
           </div>
         </div>
       </section>
 
-      {/* How an enquiry works */}
-      <section className="section-rule px-6 md:px-[30px] py-[56px] md:py-[80px]" aria-labelledby="home-enquiry-title">
-        <div className="max-w-[1150px] mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-[24px] mb-[40px]">
-            <h2 id="home-enquiry-title" className="heading-section m-0">
-              How an enquiry works
-            </h2>
-            <Link
-              href="/enquire"
-              className={pillButton}
-              data-testid="button-home-enquire"
-            >
-              Make an enquiry
-            </Link>
-          </div>
-          <EnquiryStepList steps={enquirySteps("home")} columns />
-        </div>
-      </section>
-
-      {/* The other way in, answering What's on's "Rather learn
-          one-to-one?" band. */}
-      <ClosingBand
-        title="Rather learn in a small class?"
-        text="Our tutors also run short group courses, workshops and walking-talking mocks, each on a set date with a few places to book."
-        action={
-          <Link href="/whats-on" className={pillButton} data-testid="button-home-classes">
-            See what's on
-          </Link>
-        }
-      />
     </main>
   );
 }

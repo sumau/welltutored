@@ -115,7 +115,7 @@ test("renders the homepage structure and a localized tutor loading state immedia
   const rendered = await renderHome(async () => request);
 
   assert.equal(rendered.container.querySelector("[data-testid=hero-title]")?.textContent, "Tutors that girls can look up to.");
-  assert.ok(rendered.container.querySelector("[data-testid=button-home-enquire]"));
+  assert.ok(rendered.container.querySelector("[data-testid=link-home-whats-on]"));
   assert.ok(rendered.container.querySelector("[data-testid=tutor-loading-state]"));
   assert.equal(rendered.container.querySelector("[data-testid=loading-state]"), null);
   const skeletonGrid = rendered.container.querySelector("[data-testid=tutor-card-skeleton-2]")?.closest("[aria-hidden]");
@@ -246,7 +246,7 @@ test("keeps the homepage visible and offers retry when tutors fail to load", asy
   });
 
   assert.ok(rendered.container.querySelector("[data-testid=hero-title]"));
-  assert.ok(rendered.container.querySelector("[data-testid=button-home-enquire]"));
+  assert.ok(rendered.container.querySelector("[data-testid=link-home-whats-on]"));
   assert.ok(rendered.container.querySelector("[data-testid=error-state]"));
   assert.equal(rendered.container.querySelector("[data-testid=tutor-grid]"), null);
   assert.equal(rendered.container.querySelector("[data-testid=button-retry]")?.textContent?.trim(), "Try again");
