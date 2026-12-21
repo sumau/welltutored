@@ -63,7 +63,8 @@ export default function Home() {
             <h1 id="home-hero-title" className="display-title lg:text-[clamp(42px,4.4vw,60px)] m-0" data-testid="hero-title">
               Tutors that girls can look up to.
             </h1>
-            <p className="page-lead mt-[20px] mb-0" data-testid="hero-copy">
+            {/* 16px on phones, so it keeps to two lines from 375 wide. */}
+            <p className="page-lead max-sm:text-[16px] mt-[20px] mb-0" data-testid="hero-copy">
               <strong>Learn from hand-picked women</strong>{" "}
               who know their subjects,{" "}
               <Link href="/ways-to-learn" className="underline underline-offset-4 decoration-primary hover:text-foreground" data-testid="link-hero-ways-to-learn">in the way that suits you</Link>.
