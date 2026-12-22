@@ -71,6 +71,7 @@ export default function Home() {
                     rest={CARD_REST[index % CARD_REST.length]}
                     href={`/tutors/${tutor.slug}`}
                     className="w-full"
+                    showIcons
                     testId={`tutor-card-${tutor.slug}`}
                   />
                 </li>

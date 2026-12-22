@@ -2,8 +2,8 @@ import * as React from "react";
 import type { Tutor } from "@/client";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
 
-// One line each of name, subject and university; the summary's four lines
-// are held by the card even when empty.
+// A subject icon, then one line each of name, subject and university. The card
+// holds the icon row and the summary's four lines even when they're empty.
 const placeholderTutor = {
   name: "Tutor",
   subjects: ["Subject"],
@@ -34,6 +34,7 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
                 tutor={placeholderTutor}
                 rest={CARD_REST[index]}
                 className="w-full"
+                showIcons
                 testId={`tutor-card-skeleton-${index + 1}`}
               />
             </div>
