@@ -1,8 +1,8 @@
 # Well Tutored architecture
 
 For whoever needs to know how the code fits together: routes, authentication,
-API boundaries and publishing rules. Why the less obvious decisions were made is
-in [adr/](adr/).
+API boundaries, the data model and publishing rules. Why the less obvious
+decisions were made is in [adr/](adr/).
 
 ## Overview
 
@@ -193,6 +193,31 @@ next to the components they test.
 The Zod schemas in `api/schemas` are generated from `backend/openapi.yaml`,
 as [api-contract.md](api-contract.md) explains.
 
+## Data model
+
+`backend/src/models` defines every table and column. This section covers what
+the columns don't show: how the tables relate, and which values are worked out
+rather than stored.
+
+```mermaid
+erDiagram
+  tutors ||--o| tutor_profile_drafts : "unpublished edits"
+  tutors ||--o{ services : "offers"
+  tutors ||--o{ resources : "writes"
+  tutors ||--o{ enquiries : "receives"
+  tutors |o--o| workspace_accounts : "signs in as"
+```
+
+These values come from another record:
+
+| Value | Set on | How it gets there |
+| --- | --- | --- |
+| A Tutor's [Intake](../GLOSSARY.md#the-public-site) | Each of her Services | Worked out on every read and never stored: the most open Intake among her Services that can still be booked, or `full` when there are none. `deriveTutorIntake` in `backend/src/domain/services.ts` holds the rule. |
+| An Enquiry's subject and level | The Service it is about, or the Tutor when no Service is chosen | Copied as text when the Enquiry is sent, so later edits don't change it. |
+
+An Enquiry is linked to its Tutor but not to a Service: which Service it is
+about shows only in its text.
+
 ## Publishing rules
 
 These rules apply to everything the Workspace publishes:
@@ -201,9 +226,8 @@ These rules apply to everything the Workspace publishes:
 - Public routes read published tutor and resource state.
 - Publishing validates the complete object before changing its status.
 - Discarding a tutor profile draft restores the published profile.
-- A Tutor's [Intake](../GLOSSARY.md#the-public-site) isn't part of her profile
-  or its draft. The API works it out from her Services on each read, so saving
-  a Service changes it at once.
+- A Tutor's Intake isn't part of her profile or its draft, so saving a Service
+  changes it at once ([Data model](#data-model)).
 - Archived tutors must be restored before editing.
 - A tutor account can edit its own resources; an Owner can manage all Workspace
   records.
