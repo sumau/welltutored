@@ -3,13 +3,12 @@ import { getGetTutorQueryKey, useGetTutor, useListTutors, useListWaysToLearn } f
 import { ArrowRight } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
-import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { TutorCard } from "@/components/TutorCard";
 import { EmptyPage } from "@/pages/not-found";
-import { BackLink } from "@/components/PublicPage";
-import { enquirySteps } from "@/lib/enquiry-steps";
+import { SafeguardingNote } from "@/components/SafeguardingNote";
+import { enquiryReassurance } from "@/lib/enquiry-steps";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceSummary } from "@/components/ServiceSummary";
 import {
@@ -97,16 +96,23 @@ export default function Enquiry() {
   return (
     <main className="flex-1" data-testid="page-enquiry">
       {/* The page opening across the top, as on every public page, then
-          the steps on the left and the form on the right. */}
-      <section className="px-6 md:px-[30px] pt-6 pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
+          what happens next, then the Service or her card, on the left and the form on the right. */}
+      <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
         <div className="max-w-[1150px] mx-auto">
-          <BackLink testId="enquiry-back-link" />
-          <h1 id="enquiry-title" className="display-title m-0 mt-[28px] md:mt-[48px] mb-[40px] md:mb-[56px]" data-testid="enquiry-title">
+          <h1 id="enquiry-title" className="display-title m-0 mb-[40px] md:mb-[56px]" data-testid="enquiry-title">
             {booking ? "Book a place" : "Make an enquiry"}
           </h1>
         </div>
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-[40px] lg:gap-[64px] items-start">
-          <div className="flex flex-col gap-[32px] lg:self-stretch">
+          <div className="flex flex-col gap-[32px]">
+            {/* What happens next and how students are kept safe, under the
+                title, so they're read before the form. */}
+            <div className="flex flex-col gap-[20px] max-w-[420px]" data-testid="enquiry-notes">
+              <p className="m-0 text-[17px] leading-[1.55] text-foreground" data-testid="enquiry-reassurance">
+                {enquiryReassurance(chosenTutor?.firstName, booking)}
+              </p>
+              <SafeguardingNote />
+            </div>
             {chosenTutor && service ? (
               <div className="flex flex-col gap-[18px] max-w-[420px]">
                 <ServiceSummary service={service} tutor={chosenTutor} ways={ways} />
@@ -121,11 +127,9 @@ export default function Enquiry() {
                   More about {chosenTutor.firstName} <ArrowRight size={14} />
                 </Link>
               </div>
-            ) : (
-              <EnquiryStepList steps={enquirySteps("enquire", chosenTutor?.firstName)} testId="enquiry-steps" />
-            )}
+            ) : null}
             {/* Her card once she's chosen, so it's clear who the enquiry is
-                for, its foot level with the form's. It links back to her profile. */}
+                for, under the notes. It links back to her profile. */}
             {chosenTutor && !service && (
               <TutorCard
                 key={chosenTutor.slug}
@@ -135,7 +139,7 @@ export default function Enquiry() {
                   if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
                 }}
                 rest="1.5deg"
-                className="hidden lg:flex lg:mt-auto max-w-[400px] [animation:deal-in_600ms_cubic-bezier(.16,1,.3,1)_backwards]"
+                className="hidden lg:flex mt-[16px] max-w-[400px] [animation:deal-in_600ms_cubic-bezier(.16,1,.3,1)_backwards]"
                 testId="enquiry-tutor-card"
               />
             )}

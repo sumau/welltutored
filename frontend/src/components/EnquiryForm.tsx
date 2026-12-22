@@ -4,7 +4,6 @@ import { useCreateEnquiry, type EnquiryReceipt } from "@/client";
 import { ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import type { Tutor } from "@/client";
-import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { pillButton } from "@/components/PublicPage";
 
 interface EnquiryFormProps {
@@ -88,14 +87,15 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   };
 
   const errors: Record<string, string> = {};
+  // In the order the fields appear, so a failed submit focuses the first one.
+  if (!form.tutorSlug) errors.tutorSlug = "Choose a tutor.";
+  if (!form.subjectLevel.trim()) errors.subjectLevel = "Enter the subject and level.";
   if (!form.name.trim()) errors.name = "Enter the parent or guardian's name.";
   if (!form.email.trim()) {
     errors.email = "Enter an email address.";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
     errors.email = "Enter a valid email address.";
   }
-  if (!form.tutorSlug) errors.tutorSlug = "Choose a tutor.";
-  if (!form.subjectLevel.trim()) errors.subjectLevel = "Enter the subject and level.";
   if (!form.studentName.trim()) errors.studentName = "Enter the student's name.";
   if (!form.studentAge) errors.studentAge = "Choose the student's age.";
   if (!form.message.trim()) {
@@ -115,7 +115,8 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
       receiptRef.current?.focus();
     } else if (focusFirstFieldOnReset.current) {
       focusFirstFieldOnReset.current = false;
-      fieldRefs.current.name?.focus();
+      // The first field shown: a booking hides the tutor and subject.
+      (fieldRefs.current.tutorSlug ?? fieldRefs.current.subjectLevel ?? fieldRefs.current.name)?.focus();
     }
   }, [receipt]);
 
@@ -224,49 +225,9 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         data-testid="enquiry-form"
         noValidate
       >
-        {/* Parent Details */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label htmlFor="enquiry-parent-name" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
-            Parent or guardian name *
-            <input 
-              id="enquiry-parent-name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              ref={(element) => { fieldRefs.current.name = element; }}
-              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
-              placeholder="e.g. Eleanor James"
-              value={form.name}
-              onChange={e => update("name", e.target.value)}
-              onBlur={() => markTouched("name")}
-              aria-invalid={showError("name")}
-              aria-describedby={showError("name") ? "enquiry-parent-name-error" : undefined}
-              data-testid="input-parent-name"
-            />
-            {showError("name") && <span id="enquiry-parent-name-error" className="font-normal text-destructive" role="alert">{errors.name}</span>}
-          </label>
-          <label htmlFor="enquiry-parent-email" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
-            Email address *
-            <input 
-              id="enquiry-parent-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              ref={(element) => { fieldRefs.current.email = element; }}
-              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
-              placeholder="you@example.com"
-              value={form.email}
-              onChange={e => update("email", e.target.value)}
-              onBlur={() => markTouched("email")}
-              aria-invalid={showError("email")}
-              aria-describedby={showError("email") ? "enquiry-parent-email-error" : undefined}
-              data-testid="input-parent-email"
-            />
-            {showError("email") && <span id="enquiry-parent-email-error" className="font-normal text-destructive" role="alert">{errors.email}</span>}
-          </label>
-        </div>
-
-        {/* Tutor and subject, side by side so the form fits a laptop screen */}
+        {/* Tutor and subject first: the tutor chosen sets her card, the line
+            under the title and the opening message. Side by side so the form
+            fits a laptop screen. */}
         {!service && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {tutors.length > 0 && (
@@ -316,6 +277,48 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           </label>
         </div>
         )}
+
+        {/* Parent Details */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label htmlFor="enquiry-parent-name" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+            Parent or guardian name *
+            <input 
+              id="enquiry-parent-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              ref={(element) => { fieldRefs.current.name = element; }}
+              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
+              placeholder="e.g. Eleanor James"
+              value={form.name}
+              onChange={e => update("name", e.target.value)}
+              onBlur={() => markTouched("name")}
+              aria-invalid={showError("name")}
+              aria-describedby={showError("name") ? "enquiry-parent-name-error" : undefined}
+              data-testid="input-parent-name"
+            />
+            {showError("name") && <span id="enquiry-parent-name-error" className="font-normal text-destructive" role="alert">{errors.name}</span>}
+          </label>
+          <label htmlFor="enquiry-parent-email" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+            Email address *
+            <input 
+              id="enquiry-parent-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              ref={(element) => { fieldRefs.current.email = element; }}
+              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={e => update("email", e.target.value)}
+              onBlur={() => markTouched("email")}
+              aria-invalid={showError("email")}
+              aria-describedby={showError("email") ? "enquiry-parent-email-error" : undefined}
+              data-testid="input-parent-email"
+            />
+            {showError("email") && <span id="enquiry-parent-email-error" className="font-normal text-destructive" role="alert">{errors.email}</span>}
+          </label>
+        </div>
 
         {/* Student Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -395,8 +398,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           {isSubmitting ? "Submitting your enquiry." : ""}
         </p>
 
-        {/* The note sits beside the button from sm up, to keep the form short. */}
-        <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-5">
+        <div className="mt-2">
           <button 
             type="submit"
             ref={submitButtonRef}
@@ -406,7 +408,6 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
           >
             {isSubmitting ? 'Sending...' : service?.booking ? 'Book a place' : 'Send enquiry'}
           </button>
-          <SafeguardingNote className="sm:border-t-0 sm:pt-0 sm:border-l sm:pl-5" />
         </div>
       </form>
     </div>

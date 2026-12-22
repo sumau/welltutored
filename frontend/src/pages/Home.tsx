@@ -97,7 +97,7 @@ export default function Home() {
               Make an enquiry
             </Link>
           </div>
-          <EnquiryStepList steps={enquirySteps("home")} columns />
+          <EnquiryStepList steps={enquirySteps()} columns />
         </div>
       </section>
 

@@ -286,8 +286,8 @@ the grid after the usual section padding and a hairline. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
 
 Every public page is built the same way (`src/components/PublicPage.tsx`):
-- **Opening:** an optional "All tutors" back link, the Display title, then
-  the Lead. A profile opens on her bold name; the enquiry page has no Lead.
+- **Opening:** an optional "All tutors" back link (only a profile has one),
+  the Display title, then the Lead. A profile opens on her bold name; the enquiry page has no Lead.
 - **Sections:** each under a Headline, with a hairline between them.
 - **Entries:** in a list (steps, ways, months, Past), each under a 2px indigo
   rule with an Entry heading or a Title.
@@ -432,8 +432,7 @@ On a tutor's profile, her approach is a note card in her tint, headed
 
 ### Enquiry card
 On the enquiry page, once a tutor is chosen in the form, her tutor card
-appears under the steps, and steps 1 and 3 name her, so it's clear who the
-enquiry is for. It is
+appears beside the form, so it's clear who the enquiry is for. It is
 hidden below `lg` (1024px). It links back to her profile, and asks first if
 the form has been filled in.
 
@@ -445,7 +444,7 @@ follows the line, so the line isn't stranded under the button.
 A tutor's profile has no form of its own: the enquiry form lives only on
 `/enquire`. Her profile ends "Ask about lessons with her name", one line
 saying she replies herself, and a "Make an enquiry" pill to `/enquire` with
-her chosen. It has no Safeguarding note: that sits under the form. A full
+her chosen. It has no Safeguarding note: that sits on the enquiry page. A full
 tutor's ending says she is full for now and links to the other tutors.
 
 ### Ways to learn
@@ -459,8 +458,10 @@ way keeps its anchor, so a profile can link to it.
 ### Enquiry steps
 The three steps of an enquiry, worded once (`src/lib/enquiry-steps.ts`)
 and drawn one way (`EnquiryStepList`): each step under a 2px indigo rule,
-with a quiet "Step 1" label, a 20px title and muted text. Home sets them as
-three columns; `/enquire` stacks them beside the form.
+with a quiet "Step 1" label, a 20px title and muted text, set as three
+columns on Home. `/enquire` leaves them out: one line under the title
+says what happens next, naming the chosen tutor, and for a booking that she
+will email to confirm the place.
 
 ### Enquiry receipt
 Once sent, the form gives way to her note card: her tint, the outcome as an
@@ -468,7 +469,8 @@ Entry heading over the card's rule, the message on ruled lines, then a
 "Back to her name's profile" pill and a quieter "Send another enquiry" link.
 
 ### Safeguarding note
-One fixed paragraph under the enquiry form, where the details are given.
+One fixed paragraph on the enquiry page, under the title and the line
+saying what happens next, beside the form where the details are given.
 Home and tutor profiles leave it out; the footer's Safeguarding link covers
 every page. A Hairline rule
 above, an indigo shield icon, 15px muted text short enough to fit one line on

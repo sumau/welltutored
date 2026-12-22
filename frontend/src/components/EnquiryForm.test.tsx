@@ -185,9 +185,9 @@ function fillCompleteForm(container: HTMLDivElement, overrides: Record<string, s
 }
 
 test("empty submission focuses the first invalid field and exposes its error", async () => {
-  const rendered = await renderForm();
+  const rendered = await renderForm({ initialTutorSlug: "" });
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
-  const name = rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-name")!;
+  const tutor = rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")!;
 
   const submitButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
   assert.equal(submitButton.disabled, false);
@@ -196,13 +196,13 @@ test("empty submission focuses the first invalid field and exposes its error", a
     submitForm(form);
   });
 
-  assert.equal(document.activeElement, name);
-  assert.equal(name.getAttribute("aria-invalid"), "true");
-  assert.equal(name.getAttribute("aria-describedby"), "enquiry-parent-name-error");
+  assert.equal(document.activeElement, tutor);
+  assert.equal(tutor.getAttribute("aria-invalid"), "true");
+  assert.equal(tutor.getAttribute("aria-describedby"), "enquiry-tutor-error");
 
-  const error = rendered.container.querySelector("#enquiry-parent-name-error")!;
+  const error = rendered.container.querySelector("#enquiry-tutor-error")!;
   assert.equal(error.getAttribute("role"), "alert");
-  assert.equal(error.textContent, "Enter the parent or guardian's name.");
+  assert.equal(error.textContent, "Choose a tutor.");
 
   await cleanupForm(rendered);
 });
@@ -245,10 +245,10 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     ),
   );
   const expectedIds = [
-    "enquiry-parent-name",
-    "enquiry-parent-email",
     "enquiry-tutor",
     "enquiry-subject-level",
+    "enquiry-parent-name",
+    "enquiry-parent-email",
     "enquiry-student-name",
     "enquiry-student-age",
     "enquiry-message",
@@ -258,10 +258,10 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
   assert.deepEqual(controls.map((control) => control.id || control.dataset.testid), expectedIds);
 
   const values = [
-    "Eleanor James",
-    "eleanor@example.com",
     "alice-smith",
     "GCSE English Literature",
+    "Eleanor James",
+    "eleanor@example.com",
     "Maya",
     "13-15",
     "Maya would benefit from essay planning support.",
@@ -305,19 +305,19 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     assert.equal(email.getAttribute("aria-invalid"), "true");
     assert.equal(email.getAttribute("aria-describedby"), "enquiry-parent-email-error");
 
-    const tutorSelect = rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")!;
+    const studentName = rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")!;
     await act(async () => {
       setFieldValue(email, "eleanor@example.com");
-      tabToNext(email, tutorSelect);
+      tabToNext(email, studentName);
     });
-    assert.equal(document.activeElement, tutorSelect);
+    assert.equal(document.activeElement, studentName);
 
     const controlsAfterRecovery = Array.from(
       form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>(
         "input, select, textarea, button[type=submit]",
       ),
     );
-    for (let index = 3; index < controlsAfterRecovery.length - 1; index += 1) {
+    for (let index = 5; index < controlsAfterRecovery.length - 1; index += 1) {
       const control = controlsAfterRecovery[index];
       await act(async () => {
         tabToNext(controlsAfterRecovery[index - 1], control);
@@ -353,7 +353,7 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
       activateButtonWithKeyboard(resetButton, "Enter");
     });
     assert.equal(rendered.container.querySelector("[data-testid=enquiry-success]"), null);
-    assert.equal(document.activeElement, rendered.container.querySelector("#enquiry-parent-name"));
+    assert.equal(document.activeElement, rendered.container.querySelector("#enquiry-tutor"));
   } finally {
     globalThis.fetch = originalFetch;
     await cleanupForm(rendered);
@@ -608,23 +608,6 @@ test("a receipt shows the same message when delivery failed, since the enquiry i
     await cleanupForm(rendered);
   }
 });
-test("the safeguarding note under the form opens the Safeguarding dialog", async () => {
-  const rendered = await renderForm();
-  const { onOpenPolicy } = await import("@/lib/policy-dialog");
-  const opened: string[] = [];
-  const stopListening = onOpenPolicy((policy) => opened.push(policy));
-
-  try {
-    await act(async () => {
-      rendered.container.querySelector<HTMLButtonElement>("[data-testid=safeguarding-link]")!.click();
-    });
-    assert.deepEqual(opened, ["safeguarding"]);
-  } finally {
-    stopListening();
-    await cleanupForm(rendered);
-  }
-});
-
 test("the form reports when something has been typed, so the page can warn before leaving", async () => {
   const reports: boolean[] = [];
   const rendered = await renderForm({ onDirtyChange: (dirty) => reports.push(dirty) });

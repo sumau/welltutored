@@ -117,22 +117,21 @@ async function chooseTutor(container: HTMLDivElement, slug: string) {
   });
 }
 
-test("choosing a tutor rewrites the link in place and names her in the steps", async () => {
+test("choosing a tutor rewrites the link in place and names her under the title", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
   try {
     const historyLength = history.length;
 
     assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")?.value, "alice-smith");
-    assert.match(rendered.container.textContent ?? "", /You've chosen Alice\./);
+    assert.match(rendered.container.textContent ?? "", /Alice reads every enquiry/);
 
     await chooseTutor(rendered.container, "bea-jones");
     assert.equal(location.pathname + location.search, "/enquire?tutor=bea-jones");
-    assert.match(rendered.container.textContent ?? "", /You've chosen Bea\./);
-    assert.match(rendered.container.textContent ?? "", /Bea replies/);
+    assert.match(rendered.container.textContent ?? "", /Bea reads every enquiry/);
 
     await chooseTutor(rendered.container, "");
     assert.equal(location.pathname + location.search, "/enquire");
-    assert.match(rendered.container.textContent ?? "", /Pick one in the form\./);
+    assert.match(rendered.container.textContent ?? "", /The tutor reads every enquiry/);
 
     // Replaced, not pushed: Back still leaves the page.
     assert.equal(history.length, historyLength);
@@ -147,6 +146,23 @@ test("a link naming no tutor who can be chosen is cleared", async () => {
     assert.equal(location.pathname + location.search, "/enquire");
     assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")?.value, "");
   } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("the safeguarding note under the title opens the Safeguarding dialog", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire");
+  const { onOpenPolicy } = await import("@/lib/policy-dialog");
+  const opened: string[] = [];
+  const stopListening = onOpenPolicy((policy) => opened.push(policy));
+
+  try {
+    await act(async () => {
+      rendered.container.querySelector<HTMLButtonElement>("[data-testid=safeguarding-link]")!.click();
+    });
+    assert.deepEqual(opened, ["safeguarding"]);
+  } finally {
+    stopListening();
     await cleanupEnquiry(rendered);
   }
 });

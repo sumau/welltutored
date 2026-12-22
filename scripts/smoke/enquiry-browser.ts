@@ -191,13 +191,13 @@ async function runTutorProfileSmokeCheck(
     );
   }
 
-  await tabUntil(page, "enquiry-parent-name", timeoutMs);
+  await tabUntil(page, "enquiry-tutor", timeoutMs);
+  await tabTo(page, "enquiry-subject-level");
+  await fillFocused(page, "GCSE English Literature");
+  await tabTo(page, "enquiry-parent-name");
   await fillFocused(page, "Eleanor James");
   await tabTo(page, "enquiry-parent-email");
   await fillFocused(page, "eleanor@example.com");
-  await tabTo(page, "enquiry-tutor");
-  await tabTo(page, "enquiry-subject-level");
-  await fillFocused(page, "GCSE English Literature");
   await tabTo(page, "enquiry-student-name");
   await fillFocused(page, "Maya");
   await tabTo(page, "enquiry-student-age");
@@ -325,11 +325,7 @@ async function runBrowserSmokeCheck() {
       timeout: timeoutMs,
     });
 
-    await tabUntil(page, "enquiry-parent-name", timeoutMs);
-    await fillFocused(page, "Eleanor James");
-    await tabTo(page, "enquiry-parent-email");
-    await fillFocused(page, "not-an-email");
-    await tabTo(page, "enquiry-tutor");
+    await tabUntil(page, "enquiry-tutor", timeoutMs);
     await page.keyboard.press("ArrowDown");
     if (!(await page.locator("#enquiry-tutor").inputValue())) {
       throw new BrowserSmokeCheckError(
@@ -338,6 +334,10 @@ async function runBrowserSmokeCheck() {
     }
     await tabTo(page, "enquiry-subject-level");
     await fillFocused(page, "GCSE English Literature");
+    await tabTo(page, "enquiry-parent-name");
+    await fillFocused(page, "Eleanor James");
+    await tabTo(page, "enquiry-parent-email");
+    await fillFocused(page, "not-an-email");
     await tabTo(page, "enquiry-student-name");
     await fillFocused(page, "Maya");
     await tabTo(page, "enquiry-student-age");
@@ -374,8 +374,6 @@ async function runBrowserSmokeCheck() {
 
     await page.keyboard.press("Control+A");
     await fillFocused(page, "eleanor@example.com");
-    await tabTo(page, "enquiry-tutor");
-    await tabTo(page, "enquiry-subject-level");
     await tabTo(page, "enquiry-student-name");
     await tabTo(page, "enquiry-student-age");
     await tabTo(page, "enquiry-message");

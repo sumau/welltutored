@@ -2,7 +2,7 @@ import * as React from "react";
 import { ShieldCheck } from "lucide-react";
 import { openPolicy } from "@/lib/policy-dialog";
 
-// The one safeguarding note, under every enquiry form, where a parent or
+// The one safeguarding note, beside the enquiry form, where a parent or
 // guardian gives the student's details. `className` only places it.
 export function SafeguardingNote({ className = "" }: { className?: string }) {
   return (
