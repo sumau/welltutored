@@ -1,8 +1,9 @@
 # Data model
 
-For whoever is adding or changing a field: how the tables relate, where each
-value comes from, and when visitors see a change. The tables and columns
-themselves are defined in `backend/src/models`.
+For whoever is adding or changing a field: how the tables relate, what is in
+code rather than the database, where each value comes from, and when visitors
+see a change. The tables and columns themselves are defined in
+`backend/src/models`.
 
 ## How the tables relate
 
@@ -17,6 +18,28 @@ erDiagram
 
 An Enquiry is linked to its Tutor but not to a Service: which Service it is
 about shows only in its text.
+
+## What lives in code and what in the database
+
+What a Tutor or visitor enters is in the database, and needs no code change.
+What is the same for the whole site is in code, and changes with a pull request
+and a [Deploy](../GLOSSARY.md#delivery). The main examples:
+
+| In code | Where | What the database holds |
+| --- | --- | --- |
+| [Ways to learn](../GLOSSARY.md#the-public-site), with their labels and descriptions | `backend/src/domain/ways-to-learn.ts` | Each Service's choice, as an enum |
+| How each Intake is worded and coloured | `frontend/src/lib/intake.ts` | Each Service's Intake, as an enum |
+| The colours a Tutor can choose for her cards | `tutor-accents.ts`, in both `backend/src/domain` and `frontend/src/lib` | Each Tutor's choice, as text |
+| The types of Resource | `resource-types.ts`, in both `backend/src/domain` and `frontend/src/lib` | Each Resource's type, as text |
+| Whether visitors see Resources | `frontend/src/lib/features.ts` | Nothing |
+
+Where the database holds an enum, adding a choice also needs a schema push
+([schema-changes.md](schema-changes.md)). Where it holds text, the code alone
+decides what is allowed. A list kept in both the backend and the frontend has
+to be changed in both.
+
+The Tutors, Services and Resources in `backend/src/seed.ts` are sample content
+for development, not the live site's.
 
 ## Where values come from
 
