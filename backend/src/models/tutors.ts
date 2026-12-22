@@ -11,6 +11,7 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
+/** The Intake of a Service. A Tutor's own is worked out from hers, not stored. */
 export const tutorIntake = pgEnum("tutor_intake", [
   "accepting",
   "limited",
@@ -50,7 +51,6 @@ export const tutorsTable = pgTable("tutors", {
     .notNull()
     .default([]),
   availability: text("availability").notNull().default(""),
-  intake: tutorIntake("intake").notNull().default("accepting"),
   tint: text("tint").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
