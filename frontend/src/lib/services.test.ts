@@ -12,6 +12,7 @@ import {
   publicServiceState,
   serviceEnquiryMessage,
   serviceEnquirySubject,
+  serviceOptionLabel,
   duplicateServiceForm,
   formToServiceInput,
   newServiceForm,
@@ -125,6 +126,7 @@ test("ukToday turns at UK midnight, an hour before UTC's in summer", () => {
 const ways = [
   { way: "workshop" as const, label: "Workshop", plural: "Workshops" },
   { way: "pair" as const, label: "Pair", plural: "Pair lessons" },
+  { way: "one-to-one" as const, label: "One-to-one", plural: "One-to-one lessons" },
 ];
 
 const publicWorkshop: Service = {
@@ -199,4 +201,14 @@ test("the enquiry about a Service names it, its dates, and a subject that's neve
   assert.equal(serviceEnquirySubject(publicWorkshop, ways), "GCSE English");
   assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: null, subject: null }, ways), "Essay writing");
   assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, ways), "Workshops");
+});
+
+test("an option under How would you like to learn names the Way to learn, the subject and level, and the date", () => {
+  assert.equal(serviceOptionLabel(publicWorkshop, ways), "Workshop · GCSE English · Tue 12 Jan");
+  assert.equal(serviceOptionLabel({ ...publicWorkshop, endsAt: "2027-02-02" }, ways), "Workshop · GCSE English · From Tue 12 Jan");
+  assert.equal(
+    serviceOptionLabel({ ...publicWorkshop, way: "one-to-one", level: "A level", startsAt: null }, ways),
+    "One-to-one · A level English",
+  );
+  assert.equal(serviceOptionLabel({ ...publicWorkshop, level: null, subject: null }, ways), "Workshop · Essay writing · Tue 12 Jan");
 });

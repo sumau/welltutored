@@ -10,37 +10,56 @@ interface EnquiryFormProps {
   tutors?: Tutor[];
   // The tutor to start with in the list, such as one named in the link.
   initialTutorSlug?: string;
-  onTutorChange?: (slug: string) => void;
-  // Whether anything has been typed or picked beyond the tutor, so the page
-  // can warn before leaving it.
+  // The Service to start with, from "Ask about this" or "Book a place".
+  initialServiceId?: number;
+  // The chosen tutor's open Services, once loaded, and whose they are, so a
+  // list still loading for a tutor just left isn't shown under the new one.
+  tutorServices?: { tutorSlug: string; options: ServiceOption[] };
+  // Which tutor and Service are chosen, so the page can show her card or the
+  // Service and keep the link in step. 0 is Not sure yet.
+  onChoiceChange?: (tutorSlug: string, serviceId: number) => void;
+  // Whether anything has been typed or picked beyond the tutor and the way
+  // to learn, so the page can warn before leaving it.
   onDirtyChange?: (dirty: boolean) => void;
-  // Asking about a Service: the page shows it, so the tutor and subject
-  // fields are left out (both still sent), the message names the Service,
-  // and a dated one is booked rather than asked about.
-  service?: ServiceEnquiry;
 }
 
-export type ServiceEnquiry = {
+// One of her Services under "How would you like to learn?", with what
+// choosing it fills in.
+export type ServiceOption = {
+  id: number;
+  label: string;
   message: string;
   subjectLevel: string;
-  // A dated Service: "Book a place", and a "Request sent" success screen.
+  // A dated Service: "Book a place", and a receipt that says she'll confirm it.
   booking: boolean;
 };
 
+type Choice = { tutors: Tutor[]; tutorSlug: string; option?: ServiceOption };
+
 // The message starts as a short note to the chosen tutor, ready to send or
-// to change, and follows the tutor until it is edited.
-function startingMessage(tutors: Tutor[], tutorSlug: string, service?: ServiceEnquiry) {
-  if (service) return service.message;
+// to change, and follows the tutor and the way to learn until it is edited.
+function startingMessage({ tutors, tutorSlug, option }: Choice) {
+  if (option) return option.message;
   const firstName = tutors.find((tutor) => tutor.slug === tutorSlug)?.firstName;
   return `Hi ${firstName || "there"},\nI'd like to find out more about lessons with you and how you work.`;
 }
 
-export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange, onDirtyChange, service }: EnquiryFormProps) {
-  const initialSubjectLevel = service?.subjectLevel ?? "";
+const fieldClass = "rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors";
+
+export function EnquiryForm({
+  tutors = [],
+  initialTutorSlug = "",
+  initialServiceId = 0,
+  tutorServices,
+  onChoiceChange,
+  onDirtyChange,
+}: EnquiryFormProps) {
   const createEnquiry = useCreateEnquiry();
   const [receipt, setReceipt] = useState<EnquiryReceipt | null>(null);
-  // Who the enquiry went to, for the receipt's tint and the way back to her.
+  // Who the enquiry went to, for the receipt's tint and the way back to her,
+  // and whether it was a booking, for its wording.
   const [sentTo, setSentTo] = useState<Tutor | undefined>(undefined);
+  const [sentBooking, setSentBooking] = useState(false);
   // The address she will reply to, shown on the receipt so a typo can be caught.
   const [replyTo, setReplyTo] = useState("");
   const [submitError, setSubmitError] = useState("");
@@ -53,33 +72,52 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   const focusFirstFieldOnReset = useRef(false);
   const fieldRefs = useRef<Record<string, HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null>>({});
 
-  const [form, setForm] = useState({
+  const optionsFor = (tutorSlug: string) =>
+    tutorServices && tutorServices.tutorSlug === tutorSlug ? tutorServices.options : [];
+  const optionFor = (tutorSlug: string, serviceId: number) =>
+    optionsFor(tutorSlug).find((option) => option.id === serviceId);
+  const blankForm = () => ({
     name: "",
     email: "",
     tutorSlug: initialTutorSlug,
+    serviceId: initialServiceId,
     studentName: "",
     studentAge: "",
-    subjectLevel: initialSubjectLevel,
-    message: startingMessage(tutors, initialTutorSlug, service)
+    message: startingMessage({ tutors, tutorSlug: initialTutorSlug, option: optionFor(initialTutorSlug, initialServiceId) }),
   });
+  const [form, setForm] = useState(blankForm);
 
-  // Tell the page which tutor is chosen, so it can show her card.
+  const options = optionsFor(form.tutorSlug);
+  const chosen = options.find((option) => option.id === form.serviceId);
+  const chosenTutor = tutors.find((tutor) => tutor.slug === form.tutorSlug);
+
+  // Tell the page what's chosen, so it can show her card or the Service.
+  const chosenId = chosen?.id ?? 0;
   useEffect(() => {
-    onTutorChange?.(form.tutorSlug);
-  }, [form.tutorSlug, onTutorChange]);
+    onChoiceChange?.(form.tutorSlug, chosenId);
+  }, [form.tutorSlug, chosenId, onChoiceChange]);
 
-  const messageEdited = form.message.trim() !== "" && form.message !== startingMessage(tutors, form.tutorSlug, service);
-  const isDirty = !receipt && ([form.name, form.email, form.studentName, form.studentAge, form.subjectLevel === initialSubjectLevel ? "" : form.subjectLevel]
+  // Choosing a tutor or a way to learn alone doesn't count: only what's typed.
+  const messageEdited = form.message.trim() !== "" && form.message !== startingMessage({ tutors, tutorSlug: form.tutorSlug, option: chosen });
+  const isDirty = !receipt && ([form.name, form.email, form.studentName, form.studentAge]
     .some((value) => value.trim() !== "") || messageEdited);
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const update = (key: keyof typeof form, value: string) => {
+  const update = (key: "name" | "email" | "studentName" | "studentAge" | "message", value: string) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+    setSubmitError("");
+  };
+
+  // A new tutor or way to learn: the message follows unless it was edited.
+  // A new tutor starts again at Not sure yet, since her Services differ.
+  const choose = (tutorSlug: string, serviceId: number) => {
     setForm(prev => {
-      const next = { ...prev, [key]: value };
-      if (key === "tutorSlug" && prev.message === startingMessage(tutors, prev.tutorSlug, service)) {
-        next.message = startingMessage(tutors, value, service);
+      const before = startingMessage({ tutors, tutorSlug: prev.tutorSlug, option: optionFor(prev.tutorSlug, prev.serviceId) });
+      const next = { ...prev, tutorSlug, serviceId: tutorSlug === prev.tutorSlug ? serviceId : 0 };
+      if (prev.message === before) {
+        next.message = startingMessage({ tutors, tutorSlug, option: optionFor(next.tutorSlug, next.serviceId) });
       }
       return next;
     });
@@ -89,7 +127,6 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
   const errors: Record<string, string> = {};
   // In the order the fields appear, so a failed submit focuses the first one.
   if (!form.tutorSlug) errors.tutorSlug = "Choose a tutor.";
-  if (!form.subjectLevel.trim()) errors.subjectLevel = "Enter the subject and level.";
   if (!form.name.trim()) errors.name = "Enter the parent or guardian's name.";
   if (!form.email.trim()) {
     errors.email = "Enter an email address.";
@@ -115,8 +152,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
       receiptRef.current?.focus();
     } else if (focusFirstFieldOnReset.current) {
       focusFirstFieldOnReset.current = false;
-      // The first field shown: a booking hides the tutor and subject.
-      (fieldRefs.current.tutorSlug ?? fieldRefs.current.subjectLevel ?? fieldRefs.current.name)?.focus();
+      (fieldRefs.current.tutorSlug ?? fieldRefs.current.name)?.focus();
     }
   }, [receipt]);
 
@@ -147,24 +183,27 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
     submissionInFlight.current = true;
     setIsSubmitting(true);
 
+    // The subject and level come from the Service chosen, or are her subject
+    // for Not sure yet; the message says which.
     createEnquiry.mutate({
-      data: form
+      data: {
+        name: form.name,
+        email: form.email,
+        tutorSlug: form.tutorSlug,
+        studentName: form.studentName,
+        studentAge: form.studentAge,
+        subjectLevel: chosen?.subjectLevel ?? chosenTutor?.subject ?? "",
+        message: form.message,
+      }
     }, {
       onSuccess: (result) => {
         submissionInFlight.current = false;
         setIsSubmitting(false);
-        setSentTo(tutors.find((tutor) => tutor.slug === form.tutorSlug));
+        setSentTo(chosenTutor);
+        setSentBooking(Boolean(chosen?.booking));
         setReplyTo(form.email.trim());
         setReceipt(result);
-        setForm({
-          name: "",
-          email: "",
-          tutorSlug: initialTutorSlug,
-          studentName: "",
-          studentAge: "",
-          subjectLevel: initialSubjectLevel,
-          message: startingMessage(tutors, initialTutorSlug, service)
-        });
+        setForm(blankForm());
         setAttemptedSubmit(false);
         setTouched({});
       },
@@ -195,7 +234,7 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         {/* One message whatever the delivery state: the enquiry is saved either
             way, and only the Workspace needs the real state. */}
         <p className="note-card-body text-[17px] m-0 mt-[14px]">
-          {service?.booking ? "She'll confirm your place by email to " : "She'll reply by email to "}
+          {sentBooking ? "She'll confirm your place by email to " : "She'll reply by email to "}
           <span className="[overflow-wrap:anywhere]">{replyTo}</span>. You don't need to do anything else.
         </p>
         <div className="mt-[28px] flex flex-wrap items-center gap-x-[24px] gap-y-[14px]">
@@ -225,57 +264,62 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
         data-testid="enquiry-form"
         noValidate
       >
-        {/* Tutor and subject first: the tutor chosen sets her card, the line
-            under the title and the opening message. Side by side so the form
-            fits a laptop screen. */}
-        {!service && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {tutors.length > 0 && (
-            <label htmlFor="enquiry-tutor" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
-              Tutor you are interested in *
-              <span className="relative flex items-center">
-                <select
-                  id="enquiry-tutor"
-                  name="tutorSlug"
-                  ref={(element) => { fieldRefs.current.tutorSlug = element; }}
-                  className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors appearance-none w-full pr-12"
-                  value={form.tutorSlug}
-                  onChange={e => update("tutorSlug", e.target.value)}
-                  onBlur={() => markTouched("tutorSlug")}
-                  aria-invalid={showError("tutorSlug")}
-                  aria-describedby={showError("tutorSlug") ? "enquiry-tutor-error" : undefined}
-                  data-testid="input-tutor-select"
-                >
-                  <option value="">Select a tutor</option>
-                  {tutors.map(t => (
-                    <option key={t.slug} value={t.slug}>{t.name} ({t.subject})</option>
-                  ))}
-                </select>
-                <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />
-              </span>
-              {showError("tutorSlug") && <span id="enquiry-tutor-error" className="font-normal text-destructive" role="alert">{errors.tutorSlug}</span>}
-            </label>
-          )}
-          <label htmlFor="enquiry-subject-level" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
-            Subject and level *
-            <input 
-              id="enquiry-subject-level"
-              name="subjectLevel"
-              type="text"
-              autoComplete="off"
-              ref={(element) => { fieldRefs.current.subjectLevel = element; }}
-              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
-              placeholder="e.g. GCSE English Literature"
-              value={form.subjectLevel}
-              onChange={e => update("subjectLevel", e.target.value)}
-              onBlur={() => markTouched("subjectLevel")}
-              aria-invalid={showError("subjectLevel")}
-              aria-describedby={showError("subjectLevel") ? "enquiry-subject-level-error" : undefined}
-              data-testid="input-subject-level"
-            />
-            {showError("subjectLevel") && <span id="enquiry-subject-level-error" className="font-normal text-destructive" role="alert">{errors.subjectLevel}</span>}
+        {/* The tutor first: the tutor chosen sets her card, the line under
+            the title, the opening message and the ways to learn below. */}
+        {tutors.length > 0 && (
+          <label htmlFor="enquiry-tutor" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+            Tutor you are interested in *
+            <span className="relative flex items-center">
+              <select
+                id="enquiry-tutor"
+                name="tutorSlug"
+                ref={(element) => { fieldRefs.current.tutorSlug = element; }}
+                className={`${fieldClass} appearance-none w-full pr-12`}
+                value={form.tutorSlug}
+                onChange={e => choose(e.target.value, 0)}
+                onBlur={() => markTouched("tutorSlug")}
+                aria-invalid={showError("tutorSlug")}
+                aria-describedby={showError("tutorSlug") ? "enquiry-tutor-error" : undefined}
+                data-testid="input-tutor-select"
+              >
+                <option value="">Select a tutor</option>
+                {tutors.map(t => (
+                  <option key={t.slug} value={t.slug}>{t.name} ({t.subject})</option>
+                ))}
+              </select>
+              <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />
+            </span>
+            {showError("tutorSlug") && <span id="enquiry-tutor-error" className="font-normal text-destructive" role="alert">{errors.tutorSlug}</span>}
           </label>
-        </div>
+        )}
+
+        {/* Her open Services, then Not sure yet, chosen to start with. Hidden
+            until a tutor is chosen, and when she has none open. */}
+        {options.length > 0 && (
+          <fieldset className="m-0 p-0 border-0 min-w-0" data-testid="enquiry-how-to-learn">
+            <legend className="p-0 mb-1.5 text-[14px] font-semibold text-foreground">How would you like to learn?</legend>
+            <div className="flex flex-col gap-2">
+              {[...options.map((option) => ({ id: option.id, label: option.label })), { id: 0, label: "Not sure yet" }].map(({ id, label }) => (
+                <label
+                  key={id}
+                  htmlFor={`enquiry-way-${id || "not-sure"}`}
+                  className={`${fieldClass} flex items-center gap-3 cursor-pointer has-[:checked]:border-foreground has-[:focus-visible]:border-foreground`}
+                >
+                  <input
+                    id={`enquiry-way-${id || "not-sure"}`}
+                    type="radio"
+                    name="serviceId"
+                    value={id}
+                    checked={form.serviceId === id || (id === 0 && !chosen)}
+                    onChange={() => choose(form.tutorSlug, id)}
+                    className="shrink-0 w-[18px] h-[18px] accent-foreground"
+                    data-testid={`input-way-${id || "not-sure"}`}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         )}
 
         {/* Parent Details */}
@@ -403,10 +447,23 @@ export function EnquiryForm({ tutors = [], initialTutorSlug = "", onTutorChange,
             type="submit"
             ref={submitButtonRef}
             disabled={isSubmitting || createEnquiry.isPending}
-            className="shrink-0 rounded-full bg-primary text-primary-foreground text-[16px] font-semibold px-7 py-3.5 hover:bg-primary-border transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            // In her tint once she's chosen, as her card is: on a phone, where
+            // the card isn't shown, it's where her colour comes through. The
+            // tints are mid-tones, so the text is dark.
+            className={`shrink-0 rounded-full text-[16px] font-semibold px-7 py-3.5 transition-[background-color,filter] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+              chosenTutor ? "text-foreground hover:brightness-95" : "bg-primary text-primary-foreground hover:bg-primary-border"
+            }`}
+            style={chosenTutor ? { backgroundColor: chosenTutor.tint } : undefined}
             data-testid="button-submit-enquiry"
           >
-            {isSubmitting ? 'Sending...' : service?.booking ? 'Book a place' : 'Send enquiry'}
+            {/* Names her once she's chosen; a booking needs her chosen. */}
+            {isSubmitting
+              ? 'Sending...'
+              : !chosenTutor
+                ? 'Send enquiry'
+                : chosen?.booking
+                  ? `Book a place with ${chosenTutor.firstName}`
+                  : `Send enquiry to ${chosenTutor.firstName}`}
           </button>
         </div>
       </form>
