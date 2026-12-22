@@ -16,6 +16,7 @@ import {
   publicServiceState,
   serviceEnquiryMessage,
   serviceEnquirySubject,
+  serviceOptionLabel,
 } from "@/lib/services";
 import {
   publicTutorQueryOptions,
@@ -39,30 +40,42 @@ export default function Enquiry() {
   // copied link keeps her and Back still leaves the page.
   const search = new URLSearchParams(useSearch());
   const chosenSlug = search.get("tutor") ?? "";
-  // "Ask about this" and "Book a place" add ?service=<id>. The Service is
-  // found among her current ones in GET /tutors/{slug}; there's no database
-  // link between an Enquiry and a Service.
+  // "Ask about this" and "Book a place" add ?service=<id>, and choosing a way
+  // to learn on the form rewrites it. The Service is found among her current
+  // ones in GET /tutors/{slug}; there's no database link between an Enquiry
+  // and a Service.
   const serviceId = Number(search.get("service")) || 0;
+  // A Service named in the link on arrival is shown above the form on a
+  // phone too. One chosen on the form isn't, so the page doesn't jump.
+  const [arrivedServiceId] = React.useState(serviceId);
   const profileQuery = useGetTutor(chosenSlug, {
     query: {
       ...publicTutorQueryOptions,
-      enabled: Boolean(serviceId && chosenSlug),
+      enabled: Boolean(chosenSlug),
       queryKey: getGetTutorQueryKey(chosenSlug),
     },
     request: publicTutorRequestOptions,
   });
-  const { data: ways } = useListWaysToLearn({
-    query: { ...publicTutorQueryOptions, enabled: Boolean(serviceId) },
+  const { data: ways, isLoading: waysLoading } = useListWaysToLearn({
+    query: { ...publicTutorQueryOptions, enabled: Boolean(chosenSlug) },
     request: publicTutorRequestOptions,
   });
   const [location, navigate] = useLocation();
-  const chooseTutor = React.useCallback((slug: string) => {
-    if (slug === chosenSlug) return;
-    navigate(slug ? `${location}?tutor=${encodeURIComponent(slug)}` : location, { replace: true });
-  }, [chosenSlug, location, navigate]);
+  // The form says what's chosen; the link follows, replaced so Back still
+  // leaves the page.
+  const choose = React.useCallback((slug: string, id: number) => {
+    if (slug === chosenSlug && id === serviceId) return;
+    const params = new URLSearchParams();
+    if (slug) params.set("tutor", slug);
+    if (slug && id) params.set("service", String(id));
+    const query = params.toString();
+    navigate(query ? `${location}?${query}` : location, { replace: true });
+  }, [chosenSlug, serviceId, location, navigate]);
   const [formDirty, setFormDirty] = React.useState(false);
 
-  if (isLoading || (serviceId && chosenSlug && profileQuery.isLoading)) {
+  // Only on arrival with a Service, so the form starts with it chosen.
+  // Changing the tutor or the way to learn later doesn't swap the form out.
+  if (isLoading || (serviceId === arrivedServiceId && serviceId && chosenSlug && (profileQuery.isLoading || waysLoading))) {
     return <LoadingState message="Loading enquiry form..." />;
   }
   if (error) {
@@ -76,10 +89,13 @@ export default function Enquiry() {
 
   const contactableTutors = tutors?.filter((tutor) => tutor.intake !== "full") ?? [];
   const chosenTutor = contactableTutors.find((tutor) => tutor.slug === chosenSlug);
-  // A stale link (started, ended, full, deleted or not hers) isn't an error:
-  // it's the plain form with her chosen, as ?tutor= alone gives.
-  const listed = chosenTutor && profileQuery.data?.services.find((service) => service.id === serviceId);
-  const service = listed && isBookable(publicServiceState(listed, chosenTutor.intake)) ? listed : undefined;
+  // Her open Services, the ones that can be asked about or booked. Full,
+  // under way and past ones are left out. A stale ?service= (started, ended,
+  // full, deleted or not hers) isn't an error: the form starts at Not sure yet.
+  const openServices = chosenTutor && profileQuery.data && !waysLoading
+    ? profileQuery.data.services.filter((listed) => isBookable(publicServiceState(listed, chosenTutor.intake)))
+    : [];
+  const service = openServices.find((listed) => listed.id === serviceId);
   const booking = Boolean(service?.startsAt);
 
   // Not an error: every tutor is full for now.
@@ -99,8 +115,11 @@ export default function Enquiry() {
           what happens next, then the Service or her card, on the left and the form on the right. */}
       <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
         <div className="max-w-[1150px] mx-auto">
-          <h1 id="enquiry-title" className="display-title m-0 mb-[40px] md:mb-[56px]" data-testid="enquiry-title">
-            {booking ? "Book a place" : "Make an enquiry"}
+          {/* Both titles in one cell, the other hidden, so a choice on the
+              form never changes its height. */}
+          <h1 id="enquiry-title" className="display-title m-0 mb-[40px] md:mb-[56px] grid" data-testid="enquiry-title">
+            <span className={`[grid-area:1/1] ${booking ? "" : "invisible"}`} aria-hidden={!booking}>Book a place</span>
+            <span className={`[grid-area:1/1] ${booking ? "invisible" : ""}`} aria-hidden={booking}>Make an enquiry</span>
           </h1>
         </div>
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-[40px] lg:gap-[64px] items-start">
@@ -114,7 +133,7 @@ export default function Enquiry() {
               <SafeguardingNote />
             </div>
             {chosenTutor && service ? (
-              <div className="flex flex-col gap-[18px] max-w-[420px]">
+              <div className={`${service.id === arrivedServiceId ? "flex" : "hidden lg:flex"} flex-col gap-[18px] max-w-[420px]`}>
                 <ServiceSummary service={service} tutor={chosenTutor} ways={ways} />
                 <Link
                   href={`/tutors/${chosenTutor.slug}`}
@@ -156,20 +175,25 @@ export default function Enquiry() {
 
           <div>
             <EnquiryForm
-              key={service?.id ?? "plain"}
               tutors={contactableTutors}
               initialTutorSlug={chosenTutor ? chosenSlug : ""}
-              onTutorChange={chooseTutor}
-              onDirtyChange={setFormDirty}
-              service={
-                chosenTutor && service
+              initialServiceId={service?.id ?? 0}
+              tutorServices={
+                chosenTutor && openServices.length
                   ? {
-                      message: serviceEnquiryMessage(service, chosenTutor.firstName, ways),
-                      subjectLevel: serviceEnquirySubject(service, ways),
-                      booking,
+                      tutorSlug: chosenTutor.slug,
+                      options: openServices.map((listed) => ({
+                        id: listed.id,
+                        label: serviceOptionLabel(listed, ways),
+                        message: serviceEnquiryMessage(listed, chosenTutor.firstName, ways),
+                        subjectLevel: serviceEnquirySubject(listed, ways),
+                        booking: Boolean(listed.startsAt),
+                      })),
                     }
                   : undefined
               }
+              onChoiceChange={choose}
+              onDirtyChange={setFormDirty}
             />
           </div>
         </div>

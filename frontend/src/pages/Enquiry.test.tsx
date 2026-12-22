@@ -5,7 +5,7 @@ import * as React from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Tutor } from "@/client";
+import type { Service, Tutor, TutorProfile } from "@/client";
 
 const alice: Tutor = {
   id: 1,
@@ -29,6 +29,43 @@ const alice: Tutor = {
 };
 const bea: Tutor = { ...alice, id: 2, slug: "bea-jones", name: "Bea Jones", firstName: "Bea", lastName: "Jones" };
 
+const oneToOne: Service = {
+  id: 7,
+  way: "one-to-one",
+  title: null,
+  note: null,
+  description: null,
+  subject: "English",
+  level: "GCSE",
+  pricePence: 4500,
+  priceUnit: "per-lesson",
+  minutes: 60,
+  intake: "accepting",
+  maxStudents: null,
+  startsAt: null,
+  endsAt: null,
+  meetings: null,
+  schedule: null,
+};
+const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00" };
+const fullPair: Service = { ...oneToOne, id: 9, way: "pair", intake: "full" };
+const aliceProfile: TutorProfile = { ...alice, services: [oneToOne, workshop, fullPair], pastServices: [] };
+const ways = [
+  { way: "one-to-one" as const, label: "One-to-one", plural: "One-to-one lessons", short: "", description: "", tutors: [] },
+  { way: "workshop" as const, label: "Workshop", plural: "Workshops", short: "", description: "", tutors: [] },
+  { way: "pair" as const, label: "Pair", plural: "Pair lessons", short: "", description: "", tutors: [] },
+];
+
+function respond(url: string) {
+  const path = new URL(url, "http://localhost").pathname;
+  const body =
+    path === "/api/tutors/alice-smith" ? aliceProfile
+    : path === "/api/tutors/bea-jones" ? { ...bea, services: [], pastServices: [] }
+    : path === "/api/ways-to-learn" ? ways
+    : [alice, bea];
+  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+}
+
 type RenderedEnquiry = {
   container: HTMLDivElement;
   root: Root;
@@ -39,6 +76,15 @@ type RenderedEnquiry = {
 
 function installDom(url: string) {
   const dom = new JSDOM("<!doctype html><html><body></body></html>", { url });
+  // wouter hears a link change through events it adds to history's methods,
+  // but only on the window there when it loads. Each test gets its own.
+  for (const type of ["pushState", "replaceState"] as const) {
+    const original = dom.window.history[type].bind(dom.window.history);
+    dom.window.history[type] = (...args: Parameters<History["pushState"]>) => {
+      original(...args);
+      dom.window.dispatchEvent(new dom.window.Event(type));
+    };
+  }
 
   Object.assign(globalThis, {
     window: dom.window,
@@ -68,10 +114,7 @@ function installDom(url: string) {
 async function renderEnquiry(url: string): Promise<RenderedEnquiry> {
   const dom = installDom(url);
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () =>
-    new Response(JSON.stringify([alice, bea]), {
-      headers: { "content-type": "application/json" },
-    });
+  globalThis.fetch = async (input) => respond(String(input instanceof Request ? input.url : input));
   const [{ createRoot }, { default: Enquiry }] = await Promise.all([
     import("react-dom/client"),
     import("./Enquiry"),
@@ -92,11 +135,17 @@ async function renderEnquiry(url: string): Promise<RenderedEnquiry> {
       </QueryClientProvider>,
     );
   });
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
+  await settle();
 
   return { container, root, queryClient, dom, originalFetch };
+}
+
+async function settle() {
+  for (let round = 0; round < 3; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
 }
 
 async function cleanupEnquiry({ container, root, queryClient, dom, originalFetch }: RenderedEnquiry) {
@@ -115,6 +164,19 @@ async function chooseTutor(container: HTMLDivElement, slug: string) {
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(select, slug);
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
+  await settle();
+}
+
+function visibleTitle(container: HTMLDivElement) {
+  return Array.from(container.querySelectorAll("[data-testid=enquiry-title] span"))
+    .find((span) => !span.classList.contains("invisible"))?.textContent;
+}
+
+async function chooseWay(container: HTMLDivElement, id: number | "not-sure") {
+  await act(async () => {
+    container.querySelector<HTMLInputElement>(`#enquiry-way-${id}`)!.click();
+  });
+  await settle();
 }
 
 test("choosing a tutor rewrites the link in place and names her under the title", async () => {
@@ -163,6 +225,84 @@ test("the safeguarding note under the title opens the Safeguarding dialog", asyn
     assert.deepEqual(opened, ["safeguarding"]);
   } finally {
     stopListening();
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("her open Services are listed; full ones are left out", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
+  try {
+    const labels = Array.from(rendered.container.querySelectorAll("[data-testid=enquiry-how-to-learn] label"))
+      .map((label) => label.textContent);
+    assert.deepEqual(labels, ["One-to-one · GCSE English", "Workshop · GCSE English · Sat 7 Mar", "Not sure yet"]);
+  } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("arriving from Book a place starts with the workshop chosen and its summary shown, on a phone too", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
+  try {
+    const { container } = rendered;
+    assert.equal(container.querySelector<HTMLInputElement>("#enquiry-way-8")?.checked, true);
+    assert.equal(visibleTitle(container), "Book a place");
+    assert.match(container.textContent ?? "", /Alice will email you to confirm your place/);
+    const summary = container.querySelector("[data-testid=service-summary]")!.parentElement!;
+    assert.equal(summary.classList.contains("hidden"), false);
+    assert.equal(container.querySelector("[data-testid=enquiry-tutor-card]"), null);
+  } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("choosing on the form keeps what's typed, follows in the link and title, and adds no summary on a phone", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
+  try {
+    const { container } = rendered;
+    const historyLength = history.length;
+    const name = container.querySelector<HTMLInputElement>("#enquiry-parent-name")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(name, "Eleanor James");
+      name.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    await chooseWay(container, 8);
+    assert.equal(location.search, "?tutor=alice-smith&service=8");
+    assert.equal(visibleTitle(container), "Book a place");
+    assert.equal(container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value, "Eleanor James");
+    const summary = container.querySelector("[data-testid=service-summary]")!.parentElement!;
+    assert.equal(summary.classList.contains("hidden"), true);
+    assert.equal(summary.classList.contains("lg:flex"), true);
+
+    await chooseWay(container, "not-sure");
+    assert.equal(location.search, "?tutor=alice-smith");
+    assert.equal(visibleTitle(container), "Make an enquiry");
+    assert.equal(container.querySelector("[data-testid=service-summary]"), null);
+    assert.equal(history.length, historyLength);
+  } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("a link to a Service that isn't open falls back to Not sure yet", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=9");
+  try {
+    assert.equal(location.search, "?tutor=alice-smith");
+    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-way-not-sure")?.checked, true);
+    assert.equal(visibleTitle(rendered.container), "Make an enquiry");
+  } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("changing the tutor drops the Service from the link", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=7");
+  try {
+    await chooseTutor(rendered.container, "bea-jones");
+    assert.equal(location.search, "?tutor=bea-jones");
+    // Bea has no open Services, so the field is hidden.
+    assert.equal(rendered.container.querySelector("[data-testid=enquiry-how-to-learn]"), null);
+  } finally {
     await cleanupEnquiry(rendered);
   }
 });

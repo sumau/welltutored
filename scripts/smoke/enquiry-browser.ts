@@ -49,6 +49,18 @@ async function tabTo(
   await expectActive(page, expectedId);
 }
 
+// From the tutor to the parent's name. When she has open Services, "How
+// would you like to learn?" sits between: Tab lands once on its chosen
+// option, Not sure yet to start with, and the next Tab leaves the group.
+async function tabPastWaysToLearn(page: Page) {
+  await page.keyboard.press("Tab");
+  if ((await activeElementId(page)).startsWith("enquiry-way-")) {
+    await expectActive(page, "enquiry-way-not-sure");
+    await page.keyboard.press("Tab");
+  }
+  await expectActive(page, "enquiry-parent-name");
+}
+
 async function fillFocused(
   page: Page,
   value: string,
@@ -192,9 +204,7 @@ async function runTutorProfileSmokeCheck(
   }
 
   await tabUntil(page, "enquiry-tutor", timeoutMs);
-  await tabTo(page, "enquiry-subject-level");
-  await fillFocused(page, "GCSE English Literature");
-  await tabTo(page, "enquiry-parent-name");
+  await tabPastWaysToLearn(page);
   await fillFocused(page, "Eleanor James");
   await tabTo(page, "enquiry-parent-email");
   await fillFocused(page, "eleanor@example.com");
@@ -332,9 +342,7 @@ async function runBrowserSmokeCheck() {
         "Keyboard selection did not choose the available tutor.",
       );
     }
-    await tabTo(page, "enquiry-subject-level");
-    await fillFocused(page, "GCSE English Literature");
-    await tabTo(page, "enquiry-parent-name");
+    await tabPastWaysToLearn(page);
     await fillFocused(page, "Eleanor James");
     await tabTo(page, "enquiry-parent-email");
     await fillFocused(page, "not-an-email");
@@ -410,7 +418,6 @@ async function runBrowserSmokeCheck() {
       ["enquiry-parent-name", "Eleanor James"],
       ["enquiry-parent-email", "eleanor@example.com"],
       ["enquiry-tutor", await page.locator("#enquiry-tutor").inputValue()],
-      ["enquiry-subject-level", "GCSE English Literature"],
       ["enquiry-student-name", "Maya"],
       ["enquiry-student-age", "13-15"],
       ["enquiry-message", "Maya would benefit from essay planning support."],

@@ -359,6 +359,18 @@ export function serviceEnquiryMessage(service: PublicFields, firstName: string, 
   return `Hi ${firstName},\nI'd like to book a place on ${what} ${when}.`;
 }
 
+/**
+ * A Service as one option under "How would you like to learn?": its Way to
+ * learn, then "<level> <subject>" (or its title when both are blank), then
+ * the date when it has one, so a booking shows as one before it's chosen:
+ * "Workshop · GCSE English · Sat 7 Mar", "One-to-one · A level English".
+ */
+export function serviceOptionLabel(service: PublicFields, ways: WayNames) {
+  const what = [service.level, service.subject].filter((part) => part?.trim()).join(" ") || service.title?.trim();
+  const when = service.startsAt ? `${service.endsAt ? "From " : ""}${formatDay(service.startsAt)}` : "";
+  return [wayLabel(service.way, ways), what, when].filter(Boolean).join(" · ");
+}
+
 /** Paragraphs of a long description, split on blank lines. */
 export function descriptionParagraphs(text: string) {
   return text.trim().split(/\n\s*\n/).filter(Boolean);
