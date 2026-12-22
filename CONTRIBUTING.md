@@ -21,17 +21,30 @@ Issues live in `sumau/welltutored` on GitHub.
   marked as such. Tick each box as its step lands on `main`, link the pull
   requests, and close the issue when the last box is ticked.
 - Plans live in issues, not in `*-PLAN.md` files in the repo.
-- Plan each change with `/grill-with-docs` from the mattpocock-skills plugin,
-  which [.claude/settings.json](.claude/settings.json) enables. It records the
-  terms it settles in [GLOSSARY.md](GLOSSARY.md) and its decisions as ADRs.
-  Its config is in [docs/agents/](docs/agents/).
-- Design work uses `/impeccable`. The same settings file enables it and pins
-  it to one commit, so everyone runs the same version; to upgrade, change the
-  commit in a pull request. Install it once per clone with
-  `claude plugin install impeccable@impeccable --scope project`. Its shared
-  settings are in `frontend/.impeccable/`.
-- Triage uses the labels `needs-triage`, `needs-info`, `ready-for-agent`,
-  `ready-for-human` and `wontfix`.
+- Plan each change with `/grill-with-docs` from the mattpocock-skills plugin.
+  It records the terms it settles in [GLOSSARY.md](GLOSSARY.md) and its
+  decisions as ADRs. Its config is in [docs/agents/](docs/agents/).
+- Design work uses `/impeccable`. Its shared settings are in
+  `frontend/.impeccable/`.
+- Triage uses the labels in
+  [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+
+## Claude Code skills
+
+Skills come from the repo, never from a personal install, so everyone runs
+the same ones.
+
+- A skill used as published comes from a plugin that
+  [.claude/settings.json](.claude/settings.json) enables and pins to one
+  commit. To upgrade, change the commit in a pull request.
+- A skill this project changes lives in `.claude/skills/`, with its source
+  and commit noted in its `SKILL.md` and its licence kept beside it.
+
+Install the plugins once per clone: open Claude Code in the clone and trust
+the folder, which adds the pinned marketplaces, then run
+`claude plugin install <plugin> --scope project` for each entry in
+`enabledPlugins` in that settings file. The install fails if you run it
+before that first session.
 
 ## Make a change
 

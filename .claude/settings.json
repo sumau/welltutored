@@ -1,5 +1,12 @@
 {
   "extraKnownMarketplaces": {
+    "mattpocock": {
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills",
+        "ref": "49dd158d1076134a641b33efb035946536778336"
+      }
+    },
     "impeccable": {
       "source": {
         "source": "github",
@@ -9,7 +16,7 @@
     }
   },
   "enabledPlugins": {
-    "mattpocock-skills@claude-plugins-official": true,
+    "mattpocock-skills@mattpocock": true,
     "impeccable@impeccable": true
   }
 }
