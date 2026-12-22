@@ -186,6 +186,6 @@ _Avoid_: Docs lint, link check
 
 **Docs Review**:
 Claude's reading of the docs against the code for statements the code no
-longer supports, run by hand with `/technical-documentation` in facts mode. It
-advises and never blocks; the Docs Check is the gate.
+longer supports and for contradictions between docs, run by hand with
+`/docs-review`. It advises and never blocks; the Docs Check is the gate.
 _Avoid_: Docs audit, AI review

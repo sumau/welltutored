@@ -37,8 +37,10 @@ the same ones.
 - A skill used as published comes from a plugin that
   [.claude/settings.json](.claude/settings.json) enables and pins to one
   commit. To upgrade, change the commit in a pull request.
-- A skill this project changes lives in `.claude/skills/`, with its source
-  and commit noted in its `SKILL.md` and its licence kept beside it.
+- To change a published skill, don't copy it. Pin it the same way, and write a
+  small skill in `.claude/skills/` that calls it and adds only what differs.
+- When a plugin bundles skills the project doesn't want, pin only the folder of
+  the one it does, as the `wondelai` entry in that settings file does.
 
 Install the plugins once per clone: open Claude Code in the clone and trust
 the folder, which adds the pinned marketplaces, then run
