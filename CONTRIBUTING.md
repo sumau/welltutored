@@ -21,15 +21,17 @@ Issues live in `sumau/welltutored` on GitHub.
   marked as such. Tick each box as its step lands on `main`, link the pull
   requests, and close the issue when the last box is ticked.
 - Plans live in issues, not in `*-PLAN.md` files in the repo.
-- Plan each change with `/grill-with-docs` from the mattpocock-skills plugin,
-  which [.claude/settings.json](.claude/settings.json) enables. It records the
-  terms it settles in [GLOSSARY.md](GLOSSARY.md) and its decisions as ADRs.
-  Its config is in [docs/agents/](docs/agents/).
-- Design work uses `/impeccable`. The same settings file enables it and pins
-  it to one commit, so everyone runs the same version; to upgrade, change the
-  commit in a pull request. Install it once per clone with
-  `claude plugin install impeccable@impeccable --scope project`. Its shared
-  settings are in `frontend/.impeccable/`.
+- [.claude/settings.json](.claude/settings.json) enables the two Claude Code
+  plugins below and pins each to one commit, so everyone runs the same
+  version; to upgrade one, change its commit in a pull request. Install both
+  once per clone with
+  `claude plugin install mattpocock-skills@mattpocock --scope project` and
+  `claude plugin install impeccable@impeccable --scope project`.
+- Plan each change with `/grill-with-docs` from the mattpocock-skills plugin.
+  It records the terms it settles in [GLOSSARY.md](GLOSSARY.md) and its
+  decisions as ADRs. Its config is in [docs/agents/](docs/agents/).
+- Design work uses `/impeccable`. Its shared settings are in
+  `frontend/.impeccable/`.
 - Triage uses the labels `needs-triage`, `needs-info`, `ready-for-agent`,
   `ready-for-human` and `wontfix`.
 
