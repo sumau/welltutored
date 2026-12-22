@@ -213,6 +213,7 @@ export const ListServicesResponseItem = zod.object({
   "meetings": zod.int().nullable(),
   "schedule": zod.string().nullable()
 }).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.').and(zod.object({
+  "subjects": zod.array(zod.string()).describe('What the Service covers, its own subject or all its Tutor\'s when it has none.'),
   "tutorName": zod.string(),
   "tutorSlug": zod.string(),
   "tutorTint": zod.string(),

@@ -22,6 +22,7 @@ const serviceWithTutor = {
     id: tutorsTable.id,
     name: tutorsTable.name,
     tint: tutorsTable.tint,
+    subjects: tutorsTable.subjects,
     sortOrder: tutorsTable.sortOrder,
   },
 };

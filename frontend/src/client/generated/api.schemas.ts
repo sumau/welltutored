@@ -523,6 +523,8 @@ export const ListedServiceTutorIntake = {
 } as const;
 
 export type ListedService = Service & {
+  /** What the Service covers, its own subject or all its Tutor's when it has none. */
+  subjects: string[];
   tutorName: string;
   tutorSlug: string;
   tutorTint: string;

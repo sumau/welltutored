@@ -187,6 +187,61 @@ test("lists full tutors after the ones taking students", async () => {
   await cleanupHome(rendered);
 });
 
+const mathsTutor = { ...tutor, id: 2, slug: "nora-lewis", name: "Nora Lewis", subjects: ["Maths", "Physics"] };
+const twoTutors = async () =>
+  new Response(JSON.stringify([tutor, mathsTutor]), { headers: { "content-type": "application/json" } });
+const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); });
+const cardIds = ({ container }: RenderedHome) =>
+  Array.from(container.querySelectorAll("[data-testid^=tutor-card-]"), (card) => card.getAttribute("data-testid"));
+const subjectSelect = ({ container }: RenderedHome) =>
+  container.querySelector<HTMLSelectElement>("[data-testid=subject-filter]");
+
+test("choosing a subject keeps only its tutors, and puts it in the address", async () => {
+  const rendered = await renderHome(twoTutors);
+  await settle();
+
+  const select = subjectSelect(rendered)!;
+  assert.deepEqual(Array.from(select.options, (option) => option.text), ["All subjects", "English", "Maths", "Physics"]);
+
+  const choose = (value: string) =>
+    act(async () => {
+      select.value = value;
+      select.dispatchEvent(new rendered.dom.window.Event("change", { bubbles: true }));
+    });
+  await choose("Maths");
+  assert.deepEqual(cardIds(rendered), ["tutor-card-nora-lewis"]);
+  assert.equal(window.location.search, "?subject=maths");
+
+  await choose("");
+  assert.equal(cardIds(rendered).length, 2);
+  assert.equal(window.location.search, "");
+
+  await cleanupHome(rendered);
+});
+
+test("opening an address with a subject filters by it, or shows everyone if no tutor teaches it", async () => {
+  const filtered = await renderHome(twoTutors, "http://localhost/?subject=physics");
+  await settle();
+  assert.equal(subjectSelect(filtered)?.value, "Physics");
+  assert.deepEqual(cardIds(filtered), ["tutor-card-nora-lewis"]);
+  await cleanupHome(filtered);
+
+  const unknown = await renderHome(twoTutors, "http://localhost/?subject=law");
+  await settle();
+  assert.equal(subjectSelect(unknown)?.value, "");
+  assert.equal(cardIds(unknown).length, 2);
+  await cleanupHome(unknown);
+});
+
+test("there is no subject filter with only one subject to choose", async () => {
+  const rendered = await renderHome(async () =>
+    new Response(JSON.stringify([tutor]), { headers: { "content-type": "application/json" } }),
+  );
+  await settle();
+  assert.equal(subjectSelect(rendered), null);
+  await cleanupHome(rendered);
+});
+
 test("says so when no tutors are listed", async () => {
   const rendered = await renderHome(async () =>
     new Response(JSON.stringify([]), {

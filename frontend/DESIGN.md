@@ -164,7 +164,8 @@ white.
 
 The public site rejects four looks: old-school academic (crests, Latin, serif
 parchment), pink and "girly" branding, stock photographs of smiling students,
-and marketplace UI (search bars, filters, star ratings, price-sorted grids).
+and marketplace UI (search bars, filter panels, star ratings, price-sorted
+grids). One subject dropdown is the only filter.
 
 **Key Characteristics:**
 - One ink colour, School Indigo, for all text, buttons and the footer.
@@ -284,8 +285,8 @@ with the lists and forms below them.
 
 The Home hero is the tutors. The headline and tagline sit straight on the
 white page, with 40px of top padding (88px from `md`). The tagline breaks
-only between its phrases. The tutor grid follows 56px below (88px from
-`md`): one centred column of cards no wider than 440px, two from `md`
+only between its phrases. The subject dropdown follows 28px below (40px from
+`md`), and the tutor grid 44px below that (56px from `md`): one centred column of cards no wider than 440px, two from `md`
 (768px), three from `lg` (1024px), 40px apart and 64px between rows (56px in
 one column). A short last row sits in the middle. "How an enquiry works"
 follows the grid after the section padding and a hairline. Desktop
@@ -382,7 +383,7 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   fill. Subjects that share an icon show it once. The subjects are written
   below, so the icons are hidden from screen readers.
 - **Arrival:** on Home the cards are dealt onto the page once, 90ms apart
-  (`.deal-in`).
+  (`.deal-in`), and not again when the subject filter brings them back.
 - **Loading:** while the tutors load, nothing shows: two invisible cards,
   each as tall as a card with icons and one line of name, subject and university,
   hold their space in the first two boxes of the same grid, so the real
@@ -499,6 +500,14 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
 - **Selects:** the same field, with an indigo chevron at the right so it
   reads as a list to open.
 - **Focus:** the border turns School Indigo.
+- **Subject filter** (`SubjectFilter`): the same select, 260px wide (full width
+  up to that on a phone), with no written label since it starts at "All
+  subjects". On Home it is centred between the tagline and the cards; on
+  What's on it sits at the left under the Lead. It offers only subjects that
+  find something and is left out when there are fewer than two. The choice is
+  kept in the page address (`?subject=maths`), and an address naming any other
+  subject shows everything. On What's on, months with no match disappear, and
+  so does Past.
 - **Error:** a plain Error Red message under the field; a submit failure shows
   in a pale red box with a red border.
 
@@ -552,8 +561,8 @@ except where they preview a tutor's tint.
   teenage girls, not little girls.
 - **Don't** use stock photographs of smiling students. Only the real tutors
   represent Well Tutored.
-- **Don't** add marketplace UI: search bars, filters, star ratings or
-  price-sorted grids.
+- **Don't** add marketplace UI: search bars, star ratings, price-sorted
+  grids, or any filter beyond the one subject dropdown.
 - **Don't** add shadows outside paper, gradients or a brand accent
   colour to public pages.
 - **Don't** use a tint as text colour or as a pale wash.

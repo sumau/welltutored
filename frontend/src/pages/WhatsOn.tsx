@@ -5,7 +5,9 @@ import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
 import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";
+import { SubjectFilter } from "@/components/SubjectFilter";
 import { formatMonth } from "@/lib/services";
+import { covers, useSubjectFilter } from "@/lib/subject-filter";
 import { publicTutorQueryOptions, publicTutorRequestOptions } from "@/lib/public-tutor-query";
 
 function ListedCard({ service, ways }: { service: ListedService; ways: readonly WayToLearnInfo[] | undefined }) {
@@ -33,19 +35,22 @@ export function byMonth(services: readonly ListedService[]) {
 
 // What's on: every published Tutor's dated Services that haven't ended, of
 // any Way to learn, under month headings (a run under way stays until it
-// ends), then the 6 most recently ended under Past. No filters.
+// ends), then the 6 most recently ended under Past. A chosen subject narrows
+// both; Past still draws on those 6. Only subjects with something upcoming
+// are offered.
 export default function WhatsOn() {
   const options = { query: publicTutorQueryOptions, request: publicTutorRequestOptions };
   const upcomingQuery = useListServices({ when: "upcoming" }, options);
   const pastQuery = useListServices({ when: "past" }, options);
   const { data: ways } = useListWaysToLearn(options);
+  const { offered, subject, chooseSubject, matching } = useSubjectFilter(upcomingQuery.data ?? []);
 
   if (upcomingQuery.isLoading) return <LoadingState message="Loading what's on..." />;
   if (upcomingQuery.error || !upcomingQuery.data) {
     return <ErrorState message="Could not load what's on." onRetry={upcomingQuery.refetch} />;
   }
-  const months = byMonth(upcomingQuery.data);
-  const past = pastQuery.data ?? [];
+  const months = byMonth(matching);
+  const past = (pastQuery.data ?? []).filter((service) => covers(service, subject));
 
   return (
     <main className="flex-1" data-testid="page-whats-on">
@@ -56,6 +61,13 @@ export default function WhatsOn() {
             <strong>Timetabled sessions with our tutors.</strong>{" "}
             Ask for a place and she'll get back to you.
           </p>
+          <SubjectFilter
+            offered={offered}
+            subject={subject}
+            onChoose={chooseSubject}
+            status={`${matching.length} upcoming, ${past.length} past shown.`}
+            className="mt-[28px]"
+          />
         </div>
       </section>
 

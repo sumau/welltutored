@@ -34,11 +34,12 @@ export function toPublicService(service: ServiceRow) {
 
 /** A Service on What's on, with the Tutor who offers it. */
 export function toListedService(
-  row: { service: ServiceRow; tutor: Pick<TutorRow, "name" | "tint"> },
+  row: { service: ServiceRow; tutor: Pick<TutorRow, "name" | "tint" | "subjects"> },
   tutorIntake: Intake,
 ) {
   return {
     ...toPublicService(row.service),
+    subjects: row.service.subject ? [row.service.subject] : row.tutor.subjects,
     tutorName: row.tutor.name,
     tutorSlug: publicTutorSlug(row.tutor.name),
     tutorTint: normalizeTutorTint(row.tutor.tint),
