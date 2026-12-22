@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import {
   ArchiveWorkspaceTutorParams,
   ArchiveWorkspaceTutorResponse,
@@ -9,15 +9,14 @@ import {
   RestoreWorkspaceTutorParams,
   RestoreWorkspaceTutorResponse,
 } from "../schemas";
-import { publicTutorSlug } from "../../domain/tutor-slugs";
 import {
   createTutor,
   deleteTutor,
   findTutor,
-  listTutorDrafts,
   listTutors,
   newDraftTutor,
   setTutorProfileStatus,
+  type TutorProfileStatus,
 } from "../../crud/tutors";
 import {
   requireOwner,
@@ -38,18 +37,9 @@ router.get("/workspace/tutors", async (req, res): Promise<void> => {
     tutors.map((tutor) => tutor.id),
     ukDate(new Date()),
   );
-  const drafts = await listTutorDrafts();
-  const draftsByTutorId = new Map(drafts.map((draft) => [draft.tutorId, draft]));
   res.json(
     ListWorkspaceTutorsResponse.parse(
-      tutors.map((tutor) =>
-        toTutorResponse(
-            tutor,
-          intakes.get(tutor.id)!,
-          [],
-          publicTutorSlug(tutor.name),
-        ),
-      ),
+      tutors.map((tutor) => toTutorResponse(tutor, intakes.get(tutor.id)!)),
     ),
   );
 });
@@ -79,51 +69,49 @@ router.post("/workspace/tutors", async (req, res): Promise<void> => {
   );
 });
 
-router.post("/workspace/tutors/:id", async (req, res): Promise<void> => {
+/** Archive and restore differ only in the status they set. */
+async function changeProfileStatus(
+  req: Request,
+  res: Response,
+  profileStatus: TutorProfileStatus,
+  schemas: {
+    params: typeof ArchiveWorkspaceTutorParams;
+    response: typeof ArchiveWorkspaceTutorResponse;
+  },
+): Promise<void> {
   const account = await workspaceAccount(req, res);
   if (!account || !requireOwner(account, res)) return;
 
-  const params = ArchiveWorkspaceTutorParams.safeParse(req.params);
+  const params = schemas.params.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: "Invalid tutor profile." });
     return;
   }
 
-  const tutor = await findTutor(params.data.id);
-  if (!tutor) {
+  if (!(await findTutor(params.data.id))) {
     res.status(404).json({ error: "Tutor profile not found." });
     return;
   }
 
-  const archived = await setTutorProfileStatus(params.data.id, "archived");
+  const tutor = await setTutorProfileStatus(params.data.id, profileStatus);
+  const intake = await findTutorIntake(tutor.id, ukDate(new Date()));
 
-  const intake = await findTutorIntake(archived.id, ukDate(new Date()));
+  res.json(schemas.response.parse(toTutorResponse(tutor, intake)));
+}
 
-  res.json(ArchiveWorkspaceTutorResponse.parse(toTutorResponse(archived, intake)));
-});
+router.post("/workspace/tutors/:id", (req, res) =>
+  changeProfileStatus(req, res, "archived", {
+    params: ArchiveWorkspaceTutorParams,
+    response: ArchiveWorkspaceTutorResponse,
+  }),
+);
 
-router.put("/workspace/tutors/:id", async (req, res): Promise<void> => {
-  const account = await workspaceAccount(req, res);
-  if (!account || !requireOwner(account, res)) return;
-
-  const params = RestoreWorkspaceTutorParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid tutor profile." });
-    return;
-  }
-
-  const tutor = await findTutor(params.data.id);
-  if (!tutor) {
-    res.status(404).json({ error: "Tutor profile not found." });
-    return;
-  }
-
-  const restored = await setTutorProfileStatus(params.data.id, "draft");
-
-  const intake = await findTutorIntake(restored.id, ukDate(new Date()));
-
-  res.json(RestoreWorkspaceTutorResponse.parse(toTutorResponse(restored, intake)));
-});
+router.put("/workspace/tutors/:id", (req, res) =>
+  changeProfileStatus(req, res, "draft", {
+    params: RestoreWorkspaceTutorParams,
+    response: RestoreWorkspaceTutorResponse,
+  }),
+);
 
 router.delete("/workspace/tutors/:id", async (req, res): Promise<void> => {
   const account = await workspaceAccount(req, res);

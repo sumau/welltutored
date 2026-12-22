@@ -5,28 +5,9 @@ import * as React from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { Tutor } from "@/client";
+import { makeTutor } from "@/lib/sample-records";
 
-const tutor: Tutor = {
-  id: 1,
-  slug: "alice-smith",
-  name: "Alice Smith",
-  firstName: "Alice",
-  lastName: "Smith",
-  initials: "AS",
-  subjects: ["English"],
-  profileSummary: "A supportive English tutor.",
-  university: "University of Oxford",
-  qualification: "BA English",
-  experience: "",
-  education: "",
-  teachingIntro: "Clear explanations and practical guidance.",
-  teachingPoints: [{ title: "Clarity", body: "Lessons are structured around the student's goals." }],
-  availability: "Weekday evenings after 4pm",
-  intake: "accepting",
-  tint: "#123456",
-  resources: [],
-};
+const tutor = makeTutor({});
 
 type RenderedHome = {
   container: HTMLDivElement;

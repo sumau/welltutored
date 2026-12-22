@@ -8,6 +8,7 @@ import { inArray } from "drizzle-orm";
 import { db, pool } from "../../../src/core/db";
 import { resourcesTable, tutorsTable } from "../../../src/models";
 import contentRouter from "../../../src/api/routes/content";
+import { tutorRow } from "../../tutor-row";
 
 // Every resource here has the run id in its title, excerpt or tutor name, so
 // searching for it keeps other test files' resources out of the results.
@@ -70,21 +71,11 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${address.port}`;
 
   await cleanUp();
-  const tutorDefaults = {
-    initials: "RT",
-    subjects: ["History"],
-    university: "University of Bristol",
-    qualification: "First-class BA (Hons), History",
-    teachingPoints: [
-      { title: "Clarity", body: "We make difficult sources easier to understand." },
-    ],
-    availability: "Weekday evenings after 4pm",
-  };
   const [tutor, draftTutor] = await db
     .insert(tutorsTable)
     .values([
-      { ...tutorDefaults, slug: `resources-tutor-${runId}`, name: tutorName, profileStatus: "published", tint },
-      { ...tutorDefaults, slug: `resources-draft-tutor-${runId}`, name: draftTutorName, profileStatus: "draft", tint: `#${runId.slice(6, 12)}` },
+      tutorRow({ slug: `resources-tutor-${runId}`, name: tutorName, tint }),
+      tutorRow({ slug: `resources-draft-tutor-${runId}`, name: draftTutorName, profileStatus: "draft", tint: `#${runId.slice(6, 12)}` }),
     ])
     .returning({ id: tutorsTable.id });
 

@@ -33,6 +33,22 @@ import { isPublishableProfile } from "../../domain/workspace-validation";
 
 const router: IRouter = Router();
 
+/** The Tutor as her profile page edits her, with her Intake and published resources. */
+async function profileResponse(tutor: Tutor, slug?: string) {
+  const [resources, intake] = await Promise.all([
+    listPublishedResourcesByTutor(tutor.id),
+    findTutorIntake(tutor.id, ukDate(new Date())),
+  ]);
+  return toTutorResponse(
+    tutor,
+    intake,
+    resources.map(({ resource, author }) =>
+      toResourceSummary(resource, author, author.slug),
+    ),
+    slug,
+  );
+}
+
 router.patch("/workspace/profile", async (req, res): Promise<void> => {
   const account = await workspaceAccount(req, res);
   if (!account || !requireApproved(account, res)) return;
@@ -129,30 +145,18 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
   }
 
   const nextProfile = {
+    ...publishableProfile,
     name: nextName,
-    firstName: nextFirstName,
-    lastName: nextLastName,
-    initials: publishableProfile.initials,
-    subjects: publishableProfile.subjects,
-    profileSummary: publishableProfile.profileSummary,
-    university: publishableProfile.university,
-    qualification: publishableProfile.qualification,
-    experience: publishableProfile.experience,
-    education: publishableProfile.education,
     teachingIntro: truncateAtWordBoundary(publishableProfile.teachingIntro, 200),
-    teachingPoints: publishableProfile.teachingPoints,
-    availability: publishableProfile.availability,
-    tint: publishableProfile.tint,
   };
 
-  const profileValues = nextProfile;
   let tutor: Tutor;
   try {
     if (nextProfileStatus === "draft") {
-      const draft = await saveTutorDraft(existingTutor.id, profileValues);
+      const draft = await saveTutorDraft(existingTutor.id, nextProfile);
       tutor = applyTutorDraft(existingTutor, draft);
     } else {
-      tutor = await publishTutorProfile(existingTutor.id, profileValues);
+      tutor = await publishTutorProfile(existingTutor.id, nextProfile);
     }
   } catch (error) {
     if (isUniqueViolation(error)) {
@@ -163,21 +167,14 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     }
     throw error;
   }
-  const resources = await listPublishedResourcesByTutor(tutor.id);
-  const intake = await findTutorIntake(tutor.id, ukDate(new Date()));
   res.json(
-    UpdateWorkspaceProfileResponse.parse({
-      ...toTutorResponse(
+    UpdateWorkspaceProfileResponse.parse(
+      await profileResponse(
         tutor,
-        intake,
-        resources.map(({ resource, author }) =>
-          toResourceSummary(resource, author, author.slug),
-        ),
-        nextProfileStatus === "draft"
-          ? publicTutorSlug(existingTutor.name)
-          : publicTutorSlug(tutor.name),
+        // A draft can change the name, but the live profile keeps its address.
+        nextProfileStatus === "draft" ? publicTutorSlug(existingTutor.name) : undefined,
       ),
-    }),
+    ),
   );
 });
 
@@ -203,20 +200,7 @@ router.delete("/workspace/profile/draft", async (req, res): Promise<void> => {
 
   await deleteTutorDraft(tutor.id);
 
-  const resources = await listPublishedResourcesByTutor(tutor.id);
-  const intake = await findTutorIntake(tutor.id, ukDate(new Date()));
-
-  res.json(
-    DiscardWorkspaceProfileDraftResponse.parse(
-      toTutorResponse(
-        tutor,
-        intake,
-        resources.map(({ resource, author }) =>
-          toResourceSummary(resource, author, author.slug),
-        ),
-      ),
-    ),
-  );
+  res.json(DiscardWorkspaceProfileDraftResponse.parse(await profileResponse(tutor)));
 });
 
 export default router;

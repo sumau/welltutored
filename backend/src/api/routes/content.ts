@@ -9,11 +9,6 @@ import {
   ListTutorsResponse,
 } from "../schemas";
 import type { resourcesTable, tutorsTable } from "../../models";
-import { completeTeachingPoints } from "../../domain/teaching-points";
-import { truncateAtWordBoundary } from "../../domain/text";
-import { tutorNameFields } from "../../domain/tutor-names";
-import { publicTutorSlug } from "../../domain/tutor-slugs";
-import { normalizeTutorTint } from "../../domain/tutor-accents";
 import { findPublishedTutor, listPublishedTutors } from "../../crud/tutors";
 import {
   findPublishedResource,
@@ -27,6 +22,7 @@ import { ukDate } from "../../domain/uk-time";
 import { setPublicTutorCacheHeaders } from "../public-cache";
 import { inServiceOrder, toPublicService } from "../presenters/service-presenter";
 import { toResourceSummary } from "../presenters/resource-presenter";
+import { toPublicTutor } from "../presenters/tutor-presenter";
 
 const router: IRouter = Router();
 
@@ -48,26 +44,13 @@ router.get("/tutors", async (_req, res): Promise<void> => {
     ukDate(new Date()),
   );
 
-  const payload = tutors.map((tutor) => ({
-    id: tutor.id,
-    slug: publicTutorSlug(tutor.name),
-    ...tutorNameFields(tutor),
-    initials: tutor.initials,
-    subjects: tutor.subjects,
-    profileSummary: tutor.profileSummary,
-    university: tutor.university,
-    qualification: tutor.qualification,
-    experience: tutor.experience,
-    education: tutor.education,
-    teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
-    teachingPoints: completeTeachingPoints(tutor.teachingPoints),
-    availability: tutor.availability,
-    intake: intakes.get(tutor.id)!,
-    tint: normalizeTutorTint(tutor.tint),
-    resources: resources
-      .filter((row) => row.resource.tutorId === tutor.id)
-      .map(toResource),
-  }));
+  const payload = tutors.map((tutor) =>
+    toPublicTutor(
+      tutor,
+      intakes.get(tutor.id)!,
+      resources.filter((row) => row.resource.tutorId === tutor.id).map(toResource),
+    ),
+  );
 
   setPublicTutorCacheHeaders(res);
   res.json(ListTutorsResponse.parse(payload));
@@ -96,24 +79,11 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
   setPublicTutorCacheHeaders(res);
   res.json(
     GetTutorResponse.parse({
-      id: tutor.id,
-      slug: publicTutorSlug(tutor.name),
-      ...tutorNameFields(tutor),
-      initials: tutor.initials,
-      subjects: tutor.subjects,
-      profileSummary: tutor.profileSummary,
-      university: tutor.university,
-      qualification: tutor.qualification,
-      experience: tutor.experience,
-      education: tutor.education,
-      teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
-      teachingPoints: completeTeachingPoints(tutor.teachingPoints),
-      availability: tutor.availability,
-      intake: deriveTutorIntake(services, today),
-      tint: normalizeTutorTint(tutor.tint),
-      resources: resources
-        .filter((row) => row.resource.tutorId === tutor.id)
-        .map(toResource),
+      ...toPublicTutor(
+        tutor,
+        deriveTutorIntake(services, today),
+        resources.filter((row) => row.resource.tutorId === tutor.id).map(toResource),
+      ),
       services: inServiceOrder(services).map(toPublicService),
       pastServices: pastServices.map((row) => toPublicService(row.service)),
     }),

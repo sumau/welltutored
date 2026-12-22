@@ -1,7 +1,7 @@
 import { and, asc, count, eq, ne } from "drizzle-orm";
 import { db } from "../core/db";
 import { tutorProfileDraftsTable, tutorsTable } from "../models";
-import { applyTutorDraft } from "../domain/tutor-drafts";
+import { applyTutorDraft, type TutorProfileValues } from "../domain/tutor-drafts";
 import { splitTutorName, tutorInitials } from "../domain/tutor-names";
 import { publicTutorSlug, tutorSlugBase } from "../domain/tutor-slugs";
 import {
@@ -11,12 +11,6 @@ import {
 
 export type Tutor = typeof tutorsTable.$inferSelect;
 export type TutorProfileStatus = Tutor["profileStatus"];
-
-/** The profile fields a Workspace edit writes, to a draft or to the published row. */
-export type TutorProfileValues = Omit<
-  typeof tutorProfileDraftsTable.$inferInsert,
-  "id" | "tutorId" | "createdAt" | "updatedAt"
->;
 
 export async function findPublishedTutor(slug: string) {
   const [directMatch] = await db
@@ -209,10 +203,6 @@ export function listOtherTutorTints(id: number) {
     .select({ id: tutorsTable.id, tint: tutorsTable.tint })
     .from(tutorsTable)
     .where(ne(tutorsTable.id, id));
-}
-
-export function listTutorDrafts() {
-  return db.select().from(tutorProfileDraftsTable);
 }
 
 export async function findTutorDraft(tutorId: number) {

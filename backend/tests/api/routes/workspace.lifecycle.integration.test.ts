@@ -20,6 +20,7 @@ import {
 import contentRouter from "../../../src/api/routes/content";
 import workspaceRouter from "../../../src/api/routes/workspace";
 import { PUBLIC_TUTOR_CACHE_CONTROL } from "../../../src/api/public-cache";
+import { tutorRow } from "../../tutor-row";
 
 const runId = randomUUID().replaceAll("-", "").slice(0, 12);
 const ownerUserId = `workspace-lifecycle-owner-${runId}`;
@@ -190,24 +191,17 @@ before(async () => {
       ]),
     );
 
-  await db.insert(tutorsTable).values({
-    slug: secondTutorSlug,
-    profileStatus: "published",
-    name: secondTutorName,
-    firstName: "Lifecycle",
-    lastName: "Tutor Two",
-    initials: "LTT",
-    subjects: ["English"],
-    university: "University of Bristol",
-    qualification: "First-class BA (Hons), English",
-    teachingPoints: [
-      { title: "Clarity", body: "We make difficult texts easier to understand." },
-      { title: "Practice", body: "We build confidence through focused questions." },
-      { title: "Progress", body: "We adapt lessons to each student's goals." },
-    ],
-    availability: "Weekday evenings after 4pm",
-    tint: baselineTutorTint,
-  });
+  await db.insert(tutorsTable).values(
+    tutorRow({
+      slug: secondTutorSlug,
+      name: secondTutorName,
+      firstName: "Lifecycle",
+      lastName: "Tutor Two",
+      initials: "LTT",
+      subjects: ["English"],
+      tint: baselineTutorTint,
+    }),
+  );
 
   await db.insert(workspaceAccountsTable).values([
     {

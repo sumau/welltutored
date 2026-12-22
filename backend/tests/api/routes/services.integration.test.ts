@@ -20,6 +20,7 @@ import workspaceRouter from "../../../src/api/routes/workspace";
 import { publicTutorSlug } from "../../../src/domain/tutor-slugs";
 import { ukDate } from "../../../src/domain/uk-time";
 import { WAYS_TO_LEARN } from "../../../src/domain/ways-to-learn";
+import { tutorRow } from "../../tutor-row";
 
 // Public lists can hold other files' Services, so every check on them looks
 // only at this run's Tutors, whose names carry the run id.
@@ -118,20 +119,12 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${address.port}`;
 
   await cleanUp();
-  const tutorDefaults = {
-    initials: "ST",
-    subjects: ["Maths"],
-    university: "University of Leeds",
-    qualification: "MMath",
-    teachingPoints: [{ title: "Clarity", body: "We make every step of the method visible." }],
-    availability: "Weekday evenings",
-  };
   const rows = await db
     .insert(tutorsTable)
     .values([
-      { ...tutorDefaults, slug: `services-tutor-${runId}`, name: tutorName, profileStatus: "published", tint: `#${runId.slice(0, 6)}` },
-      { ...tutorDefaults, slug: `services-other-${runId}`, name: otherTutorName, profileStatus: "published", tint: `#${runId.slice(6, 12)}` },
-      { ...tutorDefaults, slug: `services-draft-${runId}`, name: draftTutorName, profileStatus: "draft", tint: `#${runId.slice(3, 9)}` },
+      tutorRow({ slug: `services-tutor-${runId}`, name: tutorName, subjects: ["Maths"], tint: `#${runId.slice(0, 6)}` }),
+      tutorRow({ slug: `services-other-${runId}`, name: otherTutorName, subjects: ["Maths"], tint: `#${runId.slice(6, 12)}` }),
+      tutorRow({ slug: `services-draft-${runId}`, name: draftTutorName, subjects: ["Maths"], profileStatus: "draft", tint: `#${runId.slice(3, 9)}` }),
     ])
     .returning({ id: tutorsTable.id });
   [tutorId, otherTutorId, draftTutorId] = rows.map((row) => row.id);

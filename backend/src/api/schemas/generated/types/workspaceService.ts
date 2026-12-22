@@ -5,56 +5,9 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { ServiceDate } from './serviceDate';
-import type { ServiceIntake } from './serviceIntake';
-import type { ServicePriceUnit } from './servicePriceUnit';
-import type { WayToLearn } from './wayToLearn';
+import type { Service } from './service';
 
-export interface WorkspaceService {
-  id: number;
-  way: WayToLearn;
-  /** @nullable */
-  title: string | null;
-  /**
-     * The short description, shown in full on cards.
-     * @nullable
-     */
-  note: string | null;
-  /**
-     * The long description, paragraphs split on blank lines.
-     * @nullable
-     */
-  description: string | null;
-  /**
-     * A name from `GET /subjects`. Null means all the Tutor's subjects.
-     * @nullable
-     */
-  subject: string | null;
-  /** @nullable */
-  level: string | null;
-  /**
-     * 0 is free; null asks about price.
-     * @nullable
-     */
-  pricePence: number | null;
-  priceUnit: ServicePriceUnit | null;
-  /**
-     * The length of one lesson or meeting.
-     * @nullable
-     */
-  minutes: number | null;
-  intake: ServiceIntake;
-  /**
-     * The most students at once.
-     * @nullable
-     */
-  maxStudents: number | null;
-  startsAt: ServiceDate | null;
-  endsAt: ServiceDate | null;
-  /** @nullable */
-  meetings: number | null;
-  /** @nullable */
-  schedule: string | null;
+export type WorkspaceService = Service & {
   /** Dated and past its end, so listed under Past. */
   ended: boolean;
-}
+};

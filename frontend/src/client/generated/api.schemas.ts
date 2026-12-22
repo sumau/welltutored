@@ -20,21 +20,14 @@ export interface HealthStatus {
 /**
  * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
  */
-export type TutorIntake = typeof TutorIntake[keyof typeof TutorIntake];
+export type TutorFieldsIntake = typeof TutorFieldsIntake[keyof typeof TutorFieldsIntake];
 
 
-export const TutorIntake = {
+export const TutorFieldsIntake = {
   accepting: 'accepting',
   limited: 'limited',
   full: 'full',
 } as const;
-
-export interface TeachingPoint {
-  /** @minLength 2 */
-  title: string;
-  /** @minLength 10 */
-  body: string;
-}
 
 export type ResourceType = typeof ResourceType[keyof typeof ResourceType];
 
@@ -62,7 +55,10 @@ export interface Resource {
   tint: string;
 }
 
-export interface Tutor {
+/**
+ * What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.
+ */
+export interface TutorFields {
   id: number;
   slug: string;
   name: string;
@@ -80,15 +76,25 @@ export interface Tutor {
   /** @maxLength 4000 */
   education: string;
   teachingIntro: string;
-  /** @maxItems 3 */
-  teachingPoints: TeachingPoint[];
   /** @maxLength 120 */
   availability: string;
   /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
-  intake: TutorIntake;
+  intake: TutorFieldsIntake;
   tint: string;
   resources: Resource[];
 }
+
+export interface TeachingPoint {
+  /** @minLength 2 */
+  title: string;
+  /** @minLength 10 */
+  body: string;
+}
+
+export type Tutor = TutorFields & {
+  /** @maxItems 3 */
+  teachingPoints: TeachingPoint[];
+};
 
 export type WorkspaceTutorProfileStatus = typeof WorkspaceTutorProfileStatus[keyof typeof WorkspaceTutorProfileStatus];
 
@@ -99,50 +105,16 @@ export const WorkspaceTutorProfileStatus = {
   archived: 'archived',
 } as const;
 
-/**
- * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
- */
-export type WorkspaceTutorIntake = typeof WorkspaceTutorIntake[keyof typeof WorkspaceTutorIntake];
-
-
-export const WorkspaceTutorIntake = {
-  accepting: 'accepting',
-  limited: 'limited',
-  full: 'full',
-} as const;
-
 export interface WorkspaceTeachingPoint {
   title: string;
   body: string;
 }
 
-export interface WorkspaceTutor {
-  id: number;
-  slug: string;
-  name: string;
-  firstName: string;
-  lastName: string;
-  initials: string;
-  /** One to three names from `GET /subjects`, main subject first; empty only in a draft. */
-  subjects: string[];
-  /** @maxLength 200 */
-  profileSummary: string;
-  university: string;
-  qualification: string;
-  /** @maxLength 4000 */
-  experience: string;
-  /** @maxLength 4000 */
-  education: string;
-  teachingIntro: string;
+export type WorkspaceTutor = TutorFields & {
+  /** As written, so a draft's can be half-finished. */
   teachingPoints: WorkspaceTeachingPoint[];
   profileStatus: WorkspaceTutorProfileStatus;
-  /** @maxLength 120 */
-  availability: string;
-  /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
-  intake: WorkspaceTutorIntake;
-  tint: string;
-  resources: Resource[];
-}
+};
 
 export interface ResourcePage {
   items: Resource[];
@@ -546,54 +518,10 @@ export interface WayToLearnInfo {
   tutors: TutorLink[];
 }
 
-export interface WorkspaceService {
-  id: number;
-  way: WayToLearn;
-  /** @nullable */
-  title: string | null;
-  /**
-     * The short description, shown in full on cards.
-     * @nullable
-     */
-  note: string | null;
-  /**
-     * The long description, paragraphs split on blank lines.
-     * @nullable
-     */
-  description: string | null;
-  /**
-     * A name from `GET /subjects`. Null means all the Tutor's subjects.
-     * @nullable
-     */
-  subject: string | null;
-  /** @nullable */
-  level: string | null;
-  /**
-     * 0 is free; null asks about price.
-     * @nullable
-     */
-  pricePence: number | null;
-  priceUnit: ServicePriceUnit | null;
-  /**
-     * The length of one lesson or meeting.
-     * @nullable
-     */
-  minutes: number | null;
-  intake: ServiceIntake;
-  /**
-     * The most students at once.
-     * @nullable
-     */
-  maxStudents: number | null;
-  startsAt: ServiceDate | null;
-  endsAt: ServiceDate | null;
-  /** @nullable */
-  meetings: number | null;
-  /** @nullable */
-  schedule: string | null;
+export type WorkspaceService = Service & {
   /** Dated and past its end, so listed under Past. */
   ended: boolean;
-}
+};
 
 /**
  * Blank text is stored as null. A `priceUnit` needs a `pricePence`; an `endsAt` needs a `startsAt` and must not be before it.
