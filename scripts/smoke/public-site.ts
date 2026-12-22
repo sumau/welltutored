@@ -51,7 +51,10 @@ function expectTutor(value: unknown, label: string): JsonRecord {
   requireInteger(tutor.id, "id", label);
   requireNonEmptyString(tutor.slug, "slug", label);
   requireNonEmptyString(tutor.name, "name", label);
-  requireNonEmptyString(tutor.subject, "subject", label);
+  requireArray(tutor.subjects, "subjects", label);
+  if ((tutor.subjects as unknown[]).length === 0) {
+    throw new SmokeCheckError(`${label}: expected at least one subject.`);
+  }
   requireArray(tutor.resources, "resources", label);
   return tutor;
 }

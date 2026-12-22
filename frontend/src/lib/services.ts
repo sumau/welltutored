@@ -7,6 +7,7 @@ import type {
   WorkspaceService,
   WorkspaceServiceInput,
 } from "@/client";
+import { subjectsLine } from "@/lib/subjects";
 
 // A Service's own Intake, as the public site names it on its card. The
 // Tutor's Intake has its own wording in intake.ts.
@@ -335,12 +336,13 @@ export function wayLabel(way: WayToLearn, ways: WayNames) {
 }
 
 /**
- * The enquiry's subject when a Service is given: "<level> <subject>", or its
- * title (or Way to learn's name) when both are blank, so it's never empty.
+ * The enquiry's subject when a Service is given: "<level> <subject>", with all
+ * her subjects when the Service has none of its own. Its title (or Way to
+ * learn's name) stands in if every part is blank, so it's never empty.
  */
-export function serviceEnquirySubject(service: PublicFields, ways: WayNames) {
+export function serviceEnquirySubject(service: PublicFields, tutorSubjects: string[], ways: WayNames) {
   return (
-    [service.level, service.subject].filter((part) => part?.trim()).join(" ") ||
+    [service.level, service.subject?.trim() || subjectsLine(tutorSubjects)].filter((part) => part?.trim()).join(" ") ||
     serviceTitle(service, ways)
   );
 }

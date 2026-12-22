@@ -198,9 +198,13 @@ test("the enquiry about a Service names it, its dates, and a subject that's neve
     serviceEnquiryMessage({ ...publicWorkshop, way: "pair", title: null, startsAt: null }, "Maya", ways),
     "Hi Maya,\nI'd like to find out more about pair lessons with you.",
   );
-  assert.equal(serviceEnquirySubject(publicWorkshop, ways), "GCSE English");
-  assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: null, subject: null }, ways), "Essay writing");
-  assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, ways), "Workshops");
+  assert.equal(serviceEnquirySubject(publicWorkshop, ["Maths"], ways), "GCSE English");
+  // A Service with no subject covers all of its Tutor's.
+  const noSubject = { ...publicWorkshop, subject: null };
+  assert.equal(serviceEnquirySubject(noSubject, ["English", "History"], ways), "GCSE English & History");
+  assert.equal(serviceEnquirySubject({ ...noSubject, level: null }, ["English"], ways), "English");
+  assert.equal(serviceEnquirySubject({ ...noSubject, level: null }, [], ways), "Essay writing");
+  assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, [], ways), "Workshops");
 });
 
 test("an option under How would you like to learn names the Way to learn, the title or else the subject and level, and the date", () => {

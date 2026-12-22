@@ -69,7 +69,8 @@ export interface Tutor {
   firstName: string;
   lastName: string;
   initials: string;
-  subject: string;
+  /** One to three names from `GET /subjects`, main subject first; empty only in a draft. */
+  subjects: string[];
   /** @maxLength 200 */
   profileSummary: string;
   university: string;
@@ -122,7 +123,8 @@ export interface WorkspaceTutor {
   firstName: string;
   lastName: string;
   initials: string;
-  subject: string;
+  /** One to three names from `GET /subjects`, main subject first; empty only in a draft. */
+  subjects: string[];
   /** @maxLength 200 */
   profileSummary: string;
   university: string;
@@ -340,7 +342,11 @@ export interface TutorProfileUpdate {
   lastName?: string;
   /** @maxLength 4 */
   initials?: string;
-  subject?: string;
+  /**
+     * Names from `GET /subjects`, main subject first, each once. None is allowed in a draft.
+     * @maxItems 3
+     */
+  subjects?: string[];
   /** @maxLength 200 */
   profileSummary?: string;
   university?: string;
@@ -468,7 +474,10 @@ export interface Service {
      * @nullable
      */
   description: string | null;
-  /** @nullable */
+  /**
+     * A name from `GET /subjects`. Null means all the Tutor's subjects.
+     * @nullable
+     */
   subject: string | null;
   /** @nullable */
   level: string | null;
@@ -550,7 +559,10 @@ export interface WorkspaceService {
      * @nullable
      */
   description: string | null;
-  /** @nullable */
+  /**
+     * A name from `GET /subjects`. Null means all the Tutor's subjects.
+     * @nullable
+     */
   subject: string | null;
   /** @nullable */
   level: string | null;
@@ -595,7 +607,10 @@ export interface WorkspaceServiceInput {
   note?: string | null;
   /** @nullable */
   description?: string | null;
-  /** @nullable */
+  /**
+     * A name from `GET /subjects`. Null means all the Tutor's subjects.
+     * @nullable
+     */
   subject?: string | null;
   /** @nullable */
   level?: string | null;
@@ -638,7 +653,10 @@ export interface WorkspaceServiceUpdate {
   note?: string | null;
   /** @nullable */
   description?: string | null;
-  /** @nullable */
+  /**
+     * A name from `GET /subjects`. Null means all the Tutor's subjects.
+     * @nullable
+     */
   subject?: string | null;
   /** @nullable */
   level?: string | null;

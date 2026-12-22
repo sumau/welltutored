@@ -5,11 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { subjectsLine, useSubjects } from "@/lib/subjects";
 import { invalidateServiceQueries } from "@/lib/service-queries";
 import { toast } from "sonner";
 import { AlertCircle, ArrowLeft, Copy, Loader2, Trash2 } from "lucide-react";
 import {
+  getGetTutorQueryKey,
   getListWorkspaceServicesQueryKey,
+  useGetTutor,
   useCreateWorkspaceService,
   useDeleteWorkspaceService,
   useGetWorkspaceSession,
@@ -86,6 +89,9 @@ const serviceSchema = z
   });
 
 const fieldClass = "rounded-none border-border bg-transparent shadow-none h-10";
+// Saved as an empty subject. No option can have the value "", so it needs one
+// of its own.
+const ALL_SUBJECTS = "all";
 const labelClass = "text-xs uppercase tracking-wider text-muted-foreground font-semibold";
 
 function serverMessage(error: unknown, fallback: string) {
@@ -105,6 +111,20 @@ export default function WorkspaceServiceEditor() {
     query: { enabled: Boolean(session?.tutor), queryKey: getListWorkspaceServicesQueryKey() },
   });
   const { data: ways } = useListWaysToLearn();
+  const subjects = useSubjects();
+  // An empty subject means the subjects on her published profile, which the
+  // session's Tutor doesn't have while she has a draft.
+  const { data: publishedTutor } = useGetTutor(session?.tutor?.slug ?? "", {
+    query: {
+      enabled: session?.tutor?.profileStatus === "draft",
+      queryKey: getGetTutorQueryKey(session?.tutor?.slug ?? ""),
+      retry: false,
+    },
+  });
+  const ownSubjects = (publishedTutor ?? session?.tutor)?.subjects ?? [];
+  const allSubjectsLabel = ownSubjects.length
+    ? `All my subjects (${subjectsLine(ownSubjects)})`
+    : "All my subjects";
   const service = services?.find((item) => item.id === serviceId);
   const original = services?.find((item) => item.id === duplicateOf);
 
@@ -341,16 +361,36 @@ export default function WorkspaceServiceEditor() {
                 it. It stays in the form values, so saving keeps any already
                 written. */}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-[2.1fr_0.9fr_1.4fr] gap-6">
               <FormField
                 control={form.control}
                 name="subject"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className={labelClass}>Subject (optional)</FormLabel>
-                    <FormControl>
-                      <Input {...field} className={fieldClass} placeholder="e.g. Maths" />
-                    </FormControl>
+                    <Select
+                      onValueChange={(choice) => field.onChange(choice === ALL_SUBJECTS ? "" : choice)}
+                      value={field.value || ALL_SUBJECTS}
+                    >
+                      <FormControl>
+                        <SelectTrigger className={fieldClass} data-testid="service-subject">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="rounded-none border-border shadow-md">
+                        <SelectItem value={ALL_SUBJECTS} className="rounded-none">{allSubjectsLabel}</SelectItem>
+                        {[...ownSubjects, ...subjects.filter((subject) => !ownSubjects.includes(subject))].map((subject) => (
+                          <SelectItem key={subject} value={subject} className="rounded-none">
+                            {subject}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {!field.value && (
+                      <FormDescription className="text-xs">
+                        Visitors will find this Service under each of your subjects.
+                      </FormDescription>
+                    )}
                     <FormMessage className="text-xs" />
                   </FormItem>
                 )}

@@ -24,7 +24,9 @@ import {
   TUTOR_ACCENTS,
   TUTOR_ACCENT_VALUES,
 } from "@/lib/tutor-accents";
+import { MAX_TUTOR_SUBJECTS } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
+import { SubjectPicker } from "@/components/workspace/SubjectPicker";
 import { invalidatePublicTutorQueries } from "@/lib/public-tutor-query";
 import {
   AlertDialog,
@@ -55,7 +57,7 @@ const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   initials: z.string().min(1, "Initials are required").max(4, "Too long"),
-  subject: z.string().min(2, "Subject expertise is required"),
+  subjects: z.array(z.string()).min(1, "Choose at least one subject").max(MAX_TUTOR_SUBJECTS),
   profileSummary: z.string().max(200, "Profile summary must be 200 characters or fewer"),
   university: z.string().min(2, "University is required"),
   qualification: z.string().min(2, "Qualification is required"),
@@ -88,7 +90,7 @@ function profileFormValues(tutor: WorkspaceTutor): ProfileFormValues {
     firstName: tutor.firstName,
     lastName: tutor.lastName,
     initials: tutor.initials,
-    subject: tutor.subject,
+    subjects: tutor.subjects,
     profileSummary: tutor.profileSummary,
     university: tutor.university,
     qualification: tutor.qualification,
@@ -121,7 +123,7 @@ export default function WorkspaceProfile() {
       firstName: "",
       lastName: "",
       initials: "",
-      subject: "",
+      subjects: [],
       profileSummary: "",
       university: "",
       qualification: "",
@@ -250,7 +252,7 @@ export default function WorkspaceProfile() {
         firstName: "a first name",
         lastName: "a last name",
         initials: "initials",
-        subject: "a subject",
+        subjects: "a subject",
         university: "a university",
         qualification: "a qualification",
         teachingIntro: "a teaching approach of at least 20 characters",
@@ -603,14 +605,14 @@ export default function WorkspaceProfile() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <FormField
                 control={form.control}
-                name="subject"
+                name="subjects"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Subject Expertise</FormLabel>
-                  <FormDescription className="text-xs">The subjects and levels you teach.</FormDescription>
-                    <FormControl>
-                      <Input {...field} placeholder="e.g. A-level Mathematics & Physics" className="rounded-none border-border bg-transparent shadow-none h-10" />
-                    </FormControl>
+                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Subjects</FormLabel>
+                    <FormDescription className="text-xs">
+                      One to three, main subject first. Levels go in your summary or your Services. Can't see yours? Ask us to add it.
+                    </FormDescription>
+                    <SubjectPicker ref={field.ref} value={field.value} onChange={field.onChange} />
                     <FormMessage className="text-xs" />
                   </FormItem>
                 )}

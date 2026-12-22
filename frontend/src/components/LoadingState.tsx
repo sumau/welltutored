@@ -6,7 +6,7 @@ import { CARD_REST, TutorCard } from "@/components/TutorCard";
 // are held by the card even when empty.
 const placeholderTutor = {
   name: "Tutor",
-  subject: "Subject",
+  subjects: ["Subject"],
   university: "University",
   qualification: "Qualification",
   profileSummary: "",

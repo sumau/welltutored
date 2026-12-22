@@ -110,6 +110,26 @@ Giving an existing column a default prompts nothing and touches no rows: adding
 one to `tutor_profile_drafts.intake` (issue #215) printed one `ALTER COLUMN ...
 SET DEFAULT` statement.
 
+Adding a column with a default, and letting an existing one be empty, prompt
+nothing either. Adding `subjects` beside the old `subject` on `tutors` and
+`tutor_profile_drafts` (issue #218) printed an `ADD COLUMN` and a `DROP NOT
+NULL` for each table. Existing rows get the default, an empty list.
+
+Adding a column while another is still waiting to be dropped from the same table
+does prompt: `push` asks whether the new one is a rename. If the push for #215
+hasn't run, the one for #218 asks this for each table:
+
+```
+Is subjects column in tutors table created or renamed from another column?
+❯ + subjects          create column
+  ~ intake › subjects rename column
+```
+
+Keep the default, `create column`. It then asks about losing `intake`, as below.
+
+Give a list column a `jsonb` type, not a Postgres array: `push` never settles on
+an array's empty default, and sets it again on every run.
+
 Dropping columns prompts once, after listing a data-loss line for each dropped
 column that still holds rows. Dropping `support`, `bio` and `rate` from `tutors`
 and `tutor_profile_drafts` (issue #182) showed:

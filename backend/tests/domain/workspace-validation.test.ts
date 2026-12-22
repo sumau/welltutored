@@ -25,7 +25,7 @@ const validProfile = {
   firstName: "Maya",
   lastName: "Shah",
   initials: "MS",
-  subject: "English Literature",
+  subjects: ["English"],
   profileSummary: "A thoughtful tutor who makes complex ideas feel manageable.",
   university: "University of Cambridge",
   qualification: "First-class BA (Hons), English",
@@ -83,6 +83,15 @@ test("rejects a half-written teaching point, or more than three", () => {
     }),
     false,
   );
+});
+
+test("a profile needs one to three different subjects from the list", () => {
+  const publishable = (subjects: string[]) => isPublishableProfile({ ...validProfile, subjects });
+  assert.equal(publishable(["Science", "Biology", "Arabic"]), true);
+  assert.equal(publishable([]), false);
+  assert.equal(publishable(["Science", "Biology", "Arabic", "Maths"]), false);
+  assert.equal(publishable(["Maths", "Maths"]), false);
+  assert.equal(publishable(["English Literature"]), false);
 });
 
 test("accepts a profile without experience or education", () => {

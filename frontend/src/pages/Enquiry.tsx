@@ -196,7 +196,7 @@ export default function Enquiry() {
                         id: listed.id,
                         label: serviceOptionLabel(listed, ways),
                         message: serviceEnquiryMessage(listed, chosenTutor.firstName, ways),
-                        subjectLevel: serviceEnquirySubject(listed, ways),
+                        subjectLevel: serviceEnquirySubject(listed, chosenTutor.subjects, ways),
                         booking: Boolean(listed.startsAt),
                       })),
                     }

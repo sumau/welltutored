@@ -159,7 +159,7 @@ export async function newDraftTutor(
     firstName,
     lastName,
     initials: tutorInitials(name),
-    subject: "",
+    subjects: [],
     university: "",
     qualification: "",
     profileSummary: "",

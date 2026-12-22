@@ -3,6 +3,7 @@ import {
   isCompleteTeachingPoint,
   MAX_TEACHING_POINTS,
 } from "./teaching-points";
+import { tutorSubjectsProblem } from "./subjects";
 import { APPROVED_TUTOR_ACCENTS } from "./tutor-accents";
 
 export function isPublishableResource(resource: {
@@ -34,7 +35,7 @@ export function isPublishableProfile(profile: {
   firstName: string;
   lastName: string;
   initials: string;
-  subject: string;
+  subjects: string[];
   profileSummary: string;
   university: string;
   qualification: string;
@@ -50,7 +51,8 @@ export function isPublishableProfile(profile: {
     profile.lastName.trim().length >= 1 &&
     profile.initials.trim().length >= 1 &&
     profile.initials.trim().length <= 4 &&
-    profile.subject.trim().length >= 2 &&
+    profile.subjects.length >= 1 &&
+    tutorSubjectsProblem(profile.subjects) === null &&
     profile.profileSummary.trim().length <= 200 &&
     profile.university.trim().length >= 2 &&
     profile.qualification.trim().length >= 2 &&

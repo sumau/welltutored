@@ -112,7 +112,7 @@ async function request<T = any>(
 const tutorInput = {
   name: tutorName,
   initials: "LT",
-  subject: "History",
+  subjects: ["History"],
   university: "University of Bristol",
   qualification: "First-class BA (Hons), History",
   availability: "Weekday evenings after 4pm",
@@ -197,7 +197,7 @@ before(async () => {
     firstName: "Lifecycle",
     lastName: "Tutor Two",
     initials: "LTT",
-    subject: "English",
+    subjects: ["English"],
     university: "University of Bristol",
     qualification: "First-class BA (Hons), English",
     teachingPoints: [
@@ -475,7 +475,7 @@ test("owner tutor lifecycle works end to end and remains owner-only", async () =
       body: JSON.stringify({
         firstName: "",
         lastName: "",
-        subject: "",
+        subjects: [],
         teachingPoints: [
           { title: "", body: "" },
           { title: "", body: "" },
@@ -507,7 +507,7 @@ test("owner tutor lifecycle works end to end and remains owner-only", async () =
         firstName: "Lifecycle",
         lastName: "Tutor",
         initials: "LT",
-        subject: "History",
+        subjects: ["History", "Politics"],
         university: "University of London",
         qualification: "BA History",
         experience: "  Sep 2018 – Present | History teacher, Example School\n",
@@ -541,6 +541,7 @@ test("owner tutor lifecycle works end to end and remains owner-only", async () =
     publicTutorProfile.body.experience,
     "Sep 2018 – Present | History teacher, Example School",
   );
+  assert.deepEqual(publicTutorProfile.body.subjects, ["History", "Politics"]);
   assert.equal(publicTutorProfile.body.education, "");
   // A blank teaching point doesn't block publishing, and isn't public.
   assert.deepEqual(
@@ -1161,12 +1162,21 @@ test("owner can link their own account to a tutor profile and edit it", async ()
     "/api/workspace/profile",
     {
       method: "PATCH",
-      body: JSON.stringify({ status: "draft", subject: "Owner-edited subject" }),
+      body: JSON.stringify({ status: "draft", subjects: ["Politics", "History"] }),
     },
     ownerUserId,
   );
   assert.equal(savedDraft.response.status, 200);
-  assert.equal(savedDraft.body.subject, "Owner-edited subject");
+  assert.deepEqual(savedDraft.body.subjects, ["Politics", "History"]);
+
+  for (const subjects of [["Essay writing"], ["History", "History"], ["History", "Politics", "Law", "Art"]]) {
+    const rejected = await request(
+      "/api/workspace/profile",
+      { method: "PATCH", body: JSON.stringify({ status: "draft", subjects }) },
+      ownerUserId,
+    );
+    assert.equal(rejected.response.status, 400, subjects.join(", "));
+  }
 
   const discarded = await request(
     "/api/workspace/profile/draft",

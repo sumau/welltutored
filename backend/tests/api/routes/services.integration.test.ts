@@ -12,6 +12,8 @@ import {
   tutorsTable,
   workspaceAccountsTable,
 } from "../../../src/models";
+import subjectsRouter from "../../../src/api/routes/subjects";
+import { SUBJECTS } from "../../../src/domain/subjects";
 import contentRouter from "../../../src/api/routes/content";
 import servicesRouter from "../../../src/api/routes/services";
 import workspaceRouter from "../../../src/api/routes/workspace";
@@ -107,6 +109,7 @@ before(async () => {
   });
   app.use("/api", contentRouter);
   app.use("/api", servicesRouter);
+  app.use("/api", subjectsRouter);
   app.use("/api", workspaceRouter);
   server = app.listen(0);
   await once(server, "listening");
@@ -117,7 +120,7 @@ before(async () => {
   await cleanUp();
   const tutorDefaults = {
     initials: "ST",
-    subject: "Maths",
+    subjects: ["Maths"],
     university: "University of Leeds",
     qualification: "MMath",
     teachingPoints: [{ title: "Clarity", body: "We make every step of the method visible." }],
@@ -150,6 +153,33 @@ after(async () => {
 test("the Workspace needs a signed-in Tutor", async () => {
   const response = await request("/api/workspace/services");
   assert.equal(response.status, 401);
+});
+
+test("a Service's subject is one from the list, or empty", async () => {
+  const listed = await request<string[]>("/api/subjects");
+  assert.deepEqual(listed.body, [...SUBJECTS]);
+
+  const create = (subject: string | null) =>
+    request("/api/workspace/services", asTutor("POST", { way: "one-to-one", subject }));
+  const chosen = await create("Physics");
+  assert.equal(chosen.status, 201);
+  assert.equal(chosen.body.subject, "Physics");
+  const all = await create("");
+  assert.equal(all.status, 201);
+  assert.equal(all.body.subject, null);
+  const unlisted = await create("Combined Science: Physics");
+  assert.equal(unlisted.status, 400);
+  assert.equal(unlisted.body.error, "Choose a subject from the list.");
+
+  // An update that leaves the subject out keeps it.
+  const url = `/api/workspace/services/${chosen.body.id}`;
+  const renamed = await request(url, asTutor("PATCH", { title: "Forces" }));
+  assert.equal(renamed.body.subject, "Physics");
+  assert.equal((await request(url, asTutor("PATCH", { subject: "Forces" }))).status, 400);
+
+  for (const { body } of [chosen, all]) {
+    await request(`/api/workspace/services/${body.id}`, asTutor("DELETE"));
+  }
 });
 
 test("a new Service stores blank text as null and drops meetings when undated", async () => {

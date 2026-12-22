@@ -138,7 +138,7 @@ function tutorRow(
     profileStatus: "published",
     name,
     initials: "ET",
-    subject: "History",
+    subjects: ["History"],
     university: "University of Bristol",
     qualification: "First-class BA (Hons), History",
     teachingPoints: [

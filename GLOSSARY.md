@@ -43,6 +43,13 @@ code beside the `way_to_learn` enum and nowhere else, so the docs never list
 or count them.
 _Avoid_: Kind, Session type, format, product
 
+**Subject**:
+What a Tutor teaches or a Service covers, chosen from one list for the whole
+site. A Tutor has one to three, in her own order; a Service has one, or none,
+which means all of its Tutor's. The list lives in code and nowhere else, so the
+docs never list or count it. A Resource's subject is still free text.
+_Avoid_: Topic, expertise, specialism
+
 **Service**:
 One offer by a Tutor, under one Way to learn, with an optional title, short
 and long description, subject, level, price, length, Intake and dates. A

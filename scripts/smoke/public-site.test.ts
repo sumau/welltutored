@@ -33,7 +33,7 @@ const tutor = {
   id: 1,
   slug: "ada lovelace",
   name: "Ada Lovelace",
-  subject: "Mathematics",
+  subjects: ["Maths"],
   resources: [],
 };
 
