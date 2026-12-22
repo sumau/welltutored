@@ -104,7 +104,7 @@ export default function Enquiry() {
           </h1>
         </div>
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-[40px] lg:gap-[64px] items-start">
-          <div className="flex flex-col gap-[32px] lg:self-stretch">
+          <div className="flex flex-col gap-[32px]">
             {/* What happens next and how students are kept safe, under the
                 title, so they're read before the form. */}
             <div className="flex flex-col gap-[20px] max-w-[420px]" data-testid="enquiry-notes">
@@ -129,7 +129,7 @@ export default function Enquiry() {
               </div>
             ) : null}
             {/* Her card once she's chosen, so it's clear who the enquiry is
-                for, its foot level with the form's. It links back to her profile. */}
+                for, under the notes. It links back to her profile. */}
             {chosenTutor && !service && (
               <TutorCard
                 key={chosenTutor.slug}
@@ -139,7 +139,7 @@ export default function Enquiry() {
                   if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
                 }}
                 rest="1.5deg"
-                className="hidden lg:flex lg:mt-auto max-w-[400px] [animation:deal-in_600ms_cubic-bezier(.16,1,.3,1)_backwards]"
+                className="hidden lg:flex mt-[16px] max-w-[400px] [animation:deal-in_600ms_cubic-bezier(.16,1,.3,1)_backwards]"
                 testId="enquiry-tutor-card"
               />
             )}
