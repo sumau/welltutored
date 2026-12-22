@@ -447,10 +447,23 @@ export function EnquiryForm({
             type="submit"
             ref={submitButtonRef}
             disabled={isSubmitting || createEnquiry.isPending}
-            className="shrink-0 rounded-full bg-primary text-primary-foreground text-[16px] font-semibold px-7 py-3.5 hover:bg-primary-border transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            // In her tint once she's chosen, as her card is: on a phone, where
+            // the card isn't shown, it's where her colour comes through. The
+            // tints are mid-tones, so the text is dark.
+            className={`shrink-0 rounded-full text-[16px] font-semibold px-7 py-3.5 transition-[background-color,filter] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+              chosenTutor ? "text-foreground hover:brightness-95" : "bg-primary text-primary-foreground hover:bg-primary-border"
+            }`}
+            style={chosenTutor ? { backgroundColor: chosenTutor.tint } : undefined}
             data-testid="button-submit-enquiry"
           >
-            {isSubmitting ? 'Sending...' : chosen?.booking ? 'Book a place' : 'Send enquiry'}
+            {/* Names her once she's chosen; a booking needs her chosen. */}
+            {isSubmitting
+              ? 'Sending...'
+              : !chosenTutor
+                ? 'Send enquiry'
+                : chosen?.booking
+                  ? `Book a place with ${chosenTutor.firstName}`
+                  : `Send enquiry to ${chosenTutor.firstName}`}
           </button>
         </div>
       </form>

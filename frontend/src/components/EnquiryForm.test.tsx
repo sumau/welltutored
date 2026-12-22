@@ -724,7 +724,7 @@ test("the field is hidden with no tutor chosen, and when she has no open Service
   }
 });
 
-test("choosing a Service sets the message and the button, and isn't an unsaved change", async () => {
+test("choosing a Service sets the message and the button, both naming her, and isn't an unsaved change", async () => {
   const reports: boolean[] = [];
   const choices: Array<[string, number]> = [];
   const rendered = await renderForm({
@@ -741,7 +741,7 @@ test("choosing a Service sets the message and the button, and isn't an unsaved c
       container.querySelector<HTMLInputElement>("#enquiry-way-8")!.click();
     });
     assert.equal(message.value, workshop.message);
-    assert.match(button.textContent ?? "", /Book a place/);
+    assert.equal(button.textContent, "Book a place with Alice");
     assert.deepEqual(choices.at(-1), ["alice-smith", 8]);
     assert.equal(reports.at(-1), false);
 
@@ -749,7 +749,7 @@ test("choosing a Service sets the message and the button, and isn't an unsaved c
       container.querySelector<HTMLInputElement>("#enquiry-way-not-sure")!.click();
     });
     assert.match(message.value, /how you work/);
-    assert.match(button.textContent ?? "", /Send enquiry/);
+    assert.equal(button.textContent, "Send enquiry to Alice");
     assert.deepEqual(choices.at(-1), ["alice-smith", 0]);
 
     // An edited message stays as edited.
