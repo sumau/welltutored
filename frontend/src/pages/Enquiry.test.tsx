@@ -240,14 +240,14 @@ test("her open Services are listed; full ones are left out", async () => {
   }
 });
 
-test("arriving from Book a place starts with the workshop chosen and its summary shown, on a phone too", async () => {
+test("arriving from Book a place starts with the workshop chosen and its tile shown, on a phone too", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
   try {
     const { container } = rendered;
     assert.equal(container.querySelector<HTMLInputElement>("#enquiry-way-8")?.checked, true);
     assert.equal(visibleTitle(container), "Book a place");
     assert.match(container.textContent ?? "", /Alice will email you to confirm your place/);
-    const summary = container.querySelector("[data-testid=service-summary]")!.parentElement!;
+    const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
     assert.equal(summary.classList.contains("hidden"), false);
     assert.equal(container.querySelector("[data-testid=enquiry-tutor-card]"), null);
   } finally {
@@ -255,7 +255,7 @@ test("arriving from Book a place starts with the workshop chosen and its summary
   }
 });
 
-test("choosing on the form keeps what's typed, follows in the link and title, and adds no summary on a phone", async () => {
+test("choosing on the form keeps what's typed, follows in the link and title, and adds no tile on a phone", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
   try {
     const { container } = rendered;
@@ -270,14 +270,14 @@ test("choosing on the form keeps what's typed, follows in the link and title, an
     assert.equal(location.search, "?tutor=alice-smith&service=8");
     assert.equal(visibleTitle(container), "Book a place");
     assert.equal(container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value, "Eleanor James");
-    const summary = container.querySelector("[data-testid=service-summary]")!.parentElement!;
+    const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
     assert.equal(summary.classList.contains("hidden"), true);
     assert.equal(summary.classList.contains("lg:flex"), true);
 
     await chooseWay(container, "not-sure");
     assert.equal(location.search, "?tutor=alice-smith");
     assert.equal(visibleTitle(container), "Make an enquiry");
-    assert.equal(container.querySelector("[data-testid=service-summary]"), null);
+    assert.equal(container.querySelector("[data-testid^=service-card-]"), null);
     assert.equal(history.length, historyLength);
   } finally {
     await cleanupEnquiry(rendered);

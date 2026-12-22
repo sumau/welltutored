@@ -10,7 +10,7 @@ import { EmptyPage } from "@/pages/not-found";
 import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { enquiryReassurance } from "@/lib/enquiry-steps";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
-import { ServiceSummary } from "@/components/ServiceSummary";
+import { ServiceCard } from "@/components/ServiceCard";
 import {
   isBookable,
   publicServiceState,
@@ -134,7 +134,7 @@ export default function Enquiry() {
             </div>
             {chosenTutor && service ? (
               <div className={`${service.id === arrivedServiceId ? "flex" : "hidden lg:flex"} flex-col gap-[18px] max-w-[420px]`}>
-                <ServiceSummary service={service} tutor={chosenTutor} ways={ways} />
+                <ServiceCard service={service} tutor={chosenTutor} ways={ways} availability={chosenTutor.availability || undefined} link={false} />
                 <Link
                   href={`/tutors/${chosenTutor.slug}`}
                   onClick={(event) => {

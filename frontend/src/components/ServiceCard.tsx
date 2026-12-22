@@ -23,19 +23,22 @@ export type ServiceCardTutor = {
   intake: ServiceIntake;
 };
 
-// A Service as a small tile, used on What's on and the Tutor's profile. The
+// A Service as a small tile, used on What's on, the Tutor's profile and the
+// enquiry page. The
 // Tutor's tint is only a strip along the top, so a Service never reads as a
 // person.
 //
 // While it can be booked the whole tile opens the enquiry page with the
 // Service chosen. Once it has started or ended, or when it or its Tutor is
-// full, it isn't a link.
+// full, it isn't a link. On the enquiry page it is never one, since the page
+// is already that enquiry.
 export function ServiceCard({
   service,
   tutor,
   ways,
   showTutor = true,
   availability,
+  link = true,
 }: {
   service: Service;
   tutor: ServiceCardTutor;
@@ -45,6 +48,8 @@ export function ServiceCard({
   // The Tutor's Availability, in place of "Times to suit you" on an undated
   // tile.
   availability?: string;
+  // False on the enquiry page, which the tile would only link back to.
+  link?: boolean;
 }) {
   const state = publicServiceState(service, tutor.intake);
   const bookable = isBookable(state);
@@ -116,7 +121,7 @@ export function ServiceCard({
   const base = "note-card relative flex flex-col w-full p-[14px] lg:p-[16px] min-h-[180px] text-left text-foreground";
   const style = { "--tint": "hsl(var(--card))" } as React.CSSProperties;
   const testId = `service-card-${service.id}`;
-  if (!bookable) {
+  if (!bookable || !link) {
     return (
       <article className={base} style={style} data-testid={testId}>
         {body}
