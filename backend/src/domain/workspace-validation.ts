@@ -43,7 +43,6 @@ export function isPublishableProfile(profile: {
   teachingIntro: string;
   teachingPoints: Array<{ title: string; body: string }>;
   availability: string;
-  intake: string;
   tint: string;
 }) {
   return (
@@ -64,7 +63,6 @@ export function isPublishableProfile(profile: {
     profile.experience.trim().length <= 4000 &&
     profile.education.trim().length <= 4000 &&
     profile.availability.trim().length <= 120 &&
-    ["accepting", "limited", "full"].includes(profile.intake) &&
     APPROVED_TUTOR_ACCENTS.includes(
       profile.tint as (typeof APPROVED_TUTOR_ACCENTS)[number],
     )

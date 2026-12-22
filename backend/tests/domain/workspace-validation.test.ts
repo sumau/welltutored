@@ -39,7 +39,6 @@ const validProfile = {
   experience: "Sep 2018 – Mar 2024 | Maths teacher, Example School",
   education: "Sep 2014 – Jun 2017 | BA Mathematics, University of Oxford",
   availability: "Weekday evenings after 4pm",
-  intake: "accepting",
   tint: "#D98F7F",
 };
 

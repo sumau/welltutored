@@ -116,7 +116,6 @@ const tutorInput = {
   university: "University of Bristol",
   qualification: "First-class BA (Hons), History",
   availability: "Weekday evenings after 4pm",
-  intake: "accepting",
   tint: testTint,
 };
 
@@ -207,7 +206,6 @@ before(async () => {
       { title: "Progress", body: "We adapt lessons to each student's goals." },
     ],
     availability: "Weekday evenings after 4pm",
-    intake: "accepting",
     tint: baselineTutorTint,
   });
 
@@ -520,7 +518,6 @@ test("owner tutor lifecycle works end to end and remains owner-only", async () =
           { title: "", body: "" },
         ],
         availability: "Weekday evenings after 4pm",
-        intake: "accepting",
         tint: pendingSession.body.tutor.tint,
         status: "published",
       }),

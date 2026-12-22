@@ -21,8 +21,8 @@ import {
   listRelatedResources,
   searchPublishedResources,
 } from "../../crud/resources";
-import { listCurrentTutorServices, listPastServices } from "../../crud/services";
-import { PAST_SERVICES_SHOWN } from "../../domain/services";
+import { findTutorIntakes, listCurrentTutorServices, listPastServices } from "../../crud/services";
+import { deriveTutorIntake, PAST_SERVICES_SHOWN } from "../../domain/services";
 import { ukDate } from "../../domain/uk-time";
 import { setPublicTutorCacheHeaders } from "../public-cache";
 import { inServiceOrder, toPublicService } from "../presenters/service-presenter";
@@ -43,6 +43,11 @@ router.get("/tutors", async (_req, res): Promise<void> => {
     listPublishedResources(),
   ]);
 
+  const intakes = await findTutorIntakes(
+    tutors.map((tutor) => tutor.id),
+    ukDate(new Date()),
+  );
+
   const payload = tutors.map((tutor) => ({
     id: tutor.id,
     slug: publicTutorSlug(tutor.name),
@@ -57,7 +62,7 @@ router.get("/tutors", async (_req, res): Promise<void> => {
     teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
     teachingPoints: completeTeachingPoints(tutor.teachingPoints),
     availability: tutor.availability,
-    intake: tutor.intake,
+    intake: intakes.get(tutor.id)!,
     tint: normalizeTutorTint(tutor.tint),
     resources: resources
       .filter((row) => row.resource.tutorId === tutor.id)
@@ -104,7 +109,7 @@ router.get("/tutors/:slug", async (req, res): Promise<void> => {
       teachingIntro: truncateAtWordBoundary(tutor.teachingIntro, 200),
       teachingPoints: completeTeachingPoints(tutor.teachingPoints),
       availability: tutor.availability,
-      intake: tutor.intake,
+      intake: deriveTutorIntake(services, today),
       tint: normalizeTutorTint(tutor.tint),
       resources: resources
         .filter((row) => row.resource.tutorId === tutor.id)

@@ -63,8 +63,8 @@ Enquiry is the main thing a visitor does.
   Enquiry, Way to learn, Service, Intake (`accepting` / `limited` / `full`),
   Availability, Workspace, Owner. Avoid the words it lists under each term.
   Public copy says "ways to learn", not "services".
-- A `full` Tutor cannot receive Enquiries, so her Services show but can't be
-  booked.
+- A Tutor's Intake comes from her Services. She is `full` when none of them can
+  be booked, and then cannot receive Enquiries, though her Services still show.
 - No visitor accounts, sign-in or on-site payment.
 - Resources are hidden from visitors while a feature switch is off.
 - Tutor profile edits are held as a draft until published, so editing never

@@ -106,6 +106,10 @@ Each row kept its calendar day in the session's time zone, UTC on Neon, and lost
 its time. So a UK time between midnight and 01:00 in summer lands on the
 previous day. Before such a push, look at the rows it will cast.
 
+Giving an existing column a default prompts nothing and touches no rows: adding
+one to `tutor_profile_drafts.intake` (issue #215) printed one `ALTER COLUMN ...
+SET DEFAULT` statement.
+
 Dropping columns prompts once, after listing a data-loss line for each dropped
 column that still holds rows. Dropping `support`, `bio` and `rate` from `tutors`
 and `tutor_profile_drafts` (issue #182) showed:

@@ -30,6 +30,7 @@ export interface Tutor {
   teachingPoints: TeachingPoint[];
   /** @maxLength 120 */
   availability: string;
+  /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
   intake: TutorIntake;
   tint: string;
   resources: Resource[];

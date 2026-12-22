@@ -57,7 +57,6 @@ const tutorSeeds = [
       },
     ],
     availability: "Weekday evenings after 4pm and Saturday mornings",
-    intake: "accepting" as const,
     tint: "#D98F7F",
     sortOrder: 1,
   },
@@ -98,7 +97,6 @@ const tutorSeeds = [
       },
     ],
     availability: "Tuesday to Thursday, 5pm to 8pm",
-    intake: "limited" as const,
     tint: "#D8B267",
     sortOrder: 2,
   },
@@ -130,7 +128,6 @@ const tutorSeeds = [
       },
     ],
     availability: "Weekends, plus Monday and Wednesday after school",
-    intake: "accepting" as const,
     tint: "#B5A1CC",
     sortOrder: 3,
   },
@@ -162,7 +159,6 @@ const tutorSeeds = [
       },
     ],
     availability: "Weekday afternoons from 3:30pm, and some Sunday mornings",
-    intake: "limited" as const,
     tint: "#83B7B0",
     sortOrder: 4,
   },
@@ -193,7 +189,6 @@ const tutorSeeds = [
         body: "Practice focuses on the next useful challenge, helping students recognise their progress as well as their gaps.",
       },
     ],
-    intake: "full" as const,
     profileStatus: "published" as const,
     tint: "#C7A6A0",
     sortOrder: 5,
@@ -346,14 +341,27 @@ function daysFromNow(days: number): string {
 // left out of the current ones so the public pages also show ways nobody
 // offers. Dates are counted from the first boot: upcoming ones a few weeks to
 // a few months ahead, past ones up to ten weeks back.
+// A Tutor's Intake comes from these, so between them they give all three:
+// Maya and Amina are taking students, Sophie and Clara have few spaces left,
+// and Nora is full. None of those depends on a dated Service, so they hold
+// as the dates pass.
 const serviceSeeds = (): ServiceSeed[] => [
-  ...["maya-shah", "sophie-williams", "amina-patel", "clara-montgomery-abernethy", "nora-lewis"].map(
-    (tutorSlug): ServiceSeed => ({
+  ...(
+    [
+      ["maya-shah", "accepting"],
+      ["sophie-williams", "limited"],
+      ["amina-patel", "limited"],
+      ["clara-montgomery-abernethy", "limited"],
+      ["nora-lewis", "full"],
+    ] as const
+  ).map(
+    ([tutorSlug, intake]): ServiceSeed => ({
       tutorSlug,
       way: "one-to-one",
       pricePence: 5000,
       priceUnit: "per-lesson",
       minutes: 60,
+      intake,
     }),
   ),
   {
@@ -373,6 +381,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     tutorSlug: "nora-lewis",
     way: "group",
     title: "Electricity in three weeks",
+    intake: "full",
     note: "Three evening lessons on circuits, for students who keep losing marks on them.",
     description: "Circuits, resistance and power: the topic students most often lose marks on, in three short lessons.",
     subject: "Physics",
@@ -404,6 +413,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     tutorSlug: "sophie-williams",
     way: "walking-talking-mock",
     title: "AQA Chemistry Paper 1",
+    intake: "limited",
     description: "I sit a real past paper live and talk through every decision. Follow along and ask questions.",
     subject: "Chemistry",
     level: "GCSE Higher Tier",

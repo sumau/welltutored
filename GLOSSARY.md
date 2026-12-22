@@ -49,15 +49,16 @@ and long description, subject, level, price, length, Intake and dates. A
 Service is dated if it has a start: undated, it is ongoing and asked about by
 Enquiry; with a start only, it is a one-off on that day; with a start and an
 end, it is a run. A Tutor can have several Services under the same Way to
-learn. Its Intake is its own, separate from the Tutor's, and is not a count of
-places. A visitor books a place on a dated Service by sending an Enquiry; the
-Tutor confirms the place herself.
+learn. Its Intake is set by the Tutor, and is not a count of places. A visitor
+books a place on a dated Service by sending an Enquiry; the Tutor confirms the
+place herself.
 _Avoid_: Class, Session, Offering, package, event
 
 **Intake**:
-Whether a Tutor, or one of their Services, is taking new students:
-`accepting`, `limited` or `full`. A `full` Tutor cannot receive Enquiries, even
-for a Service that is not `full`. Distinct from whether their profile is
+Whether a Service is taking new students: `accepting`, `limited` or `full`. A
+Tutor's Intake is not set by hand: it is the most open Intake among her
+Services that can still be booked, and `full` when there are none. A `full`
+Tutor cannot receive Enquiries. Distinct from whether their profile is
 published.
 _Avoid_: Availability, status, places
 

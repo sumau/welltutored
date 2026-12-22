@@ -17,6 +17,9 @@ export interface HealthStatus {
   status: HealthStatusStatus;
 }
 
+/**
+ * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+ */
 export type TutorIntake = typeof TutorIntake[keyof typeof TutorIntake];
 
 
@@ -80,6 +83,7 @@ export interface Tutor {
   teachingPoints: TeachingPoint[];
   /** @maxLength 120 */
   availability: string;
+  /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
   intake: TutorIntake;
   tint: string;
   resources: Resource[];
@@ -94,6 +98,9 @@ export const WorkspaceTutorProfileStatus = {
   archived: 'archived',
 } as const;
 
+/**
+ * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+ */
 export type WorkspaceTutorIntake = typeof WorkspaceTutorIntake[keyof typeof WorkspaceTutorIntake];
 
 
@@ -129,6 +136,7 @@ export interface WorkspaceTutor {
   profileStatus: WorkspaceTutorProfileStatus;
   /** @maxLength 120 */
   availability: string;
+  /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
   intake: WorkspaceTutorIntake;
   tint: string;
   resources: Resource[];
@@ -292,15 +300,6 @@ export interface WorkspaceResourceUpdate {
   status?: WorkspaceResourceUpdateStatus;
 }
 
-export type TutorProfileUpdateIntake = typeof TutorProfileUpdateIntake[keyof typeof TutorProfileUpdateIntake];
-
-
-export const TutorProfileUpdateIntake = {
-  accepting: 'accepting',
-  limited: 'limited',
-  full: 'full',
-} as const;
-
 export type TutorProfileUpdateTint = typeof TutorProfileUpdateTint[keyof typeof TutorProfileUpdateTint];
 
 
@@ -356,7 +355,6 @@ export interface TutorProfileUpdate {
   teachingPoints?: WorkspaceTeachingPoint[];
   /** @maxLength 120 */
   availability?: string;
-  intake?: TutorProfileUpdateIntake;
   tint?: TutorProfileUpdateTint;
   status?: TutorProfileUpdateStatus;
 }

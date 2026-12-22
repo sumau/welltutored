@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, gte, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "../core/db";
+import { deriveTutorIntake, type Intake } from "../domain/services";
 import { servicesTable, tutorsTable, type InsertService, type ServiceRow } from "../models";
 
 /** A dated Service's last day: its `ends_at`, or its start when it has none. Null when undated. */
@@ -21,7 +22,6 @@ const serviceWithTutor = {
     id: tutorsTable.id,
     name: tutorsTable.name,
     tint: tutorsTable.tint,
-    intake: tutorsTable.intake,
     sortOrder: tutorsTable.sortOrder,
   },
 };
@@ -72,6 +72,32 @@ export function listCurrentPublishedServices(today: string) {
 /** Every one of a Tutor's Services, past included, in no set order. */
 export function listTutorServices(tutorId: number) {
   return db.select().from(servicesTable).where(eq(servicesTable.tutorId, tutorId));
+}
+
+/** Each of these Tutors' Intake, by tutor id, in one query. */
+export async function findTutorIntakes(
+  tutorIds: number[],
+  today: string,
+): Promise<Map<number, Intake>> {
+  const services = await db
+    .select({
+      tutorId: servicesTable.tutorId,
+      intake: servicesTable.intake,
+      startsAt: servicesTable.startsAt,
+    })
+    .from(servicesTable)
+    .where(inArray(servicesTable.tutorId, tutorIds));
+  return new Map(
+    tutorIds.map((id) => [
+      id,
+      deriveTutorIntake(services.filter((service) => service.tutorId === id), today),
+    ]),
+  );
+}
+
+/** One Tutor's Intake. */
+export async function findTutorIntake(tutorId: number, today: string): Promise<Intake> {
+  return deriveTutorIntake(await listTutorServices(tutorId), today);
 }
 
 export async function findService(id: number): Promise<ServiceRow | undefined> {

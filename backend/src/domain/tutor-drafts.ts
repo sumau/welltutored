@@ -21,7 +21,6 @@ export function applyTutorDraft(
     teachingIntro: draft.teachingIntro,
     teachingPoints: draft.teachingPoints,
     availability: draft.availability,
-    intake: draft.intake,
     tint: draft.tint,
     profileStatus:
       tutor.profileStatus === "archived" ? ("archived" as const) : ("draft" as const),

@@ -19,7 +19,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertCircle, Check, Loader2, ExternalLink } from "lucide-react";
-import { TutorProfileUpdateIntake } from "@/client";
 import {
   normalizeTutorAccent,
   TUTOR_ACCENTS,
@@ -65,11 +64,6 @@ const profileSchema = z.object({
   teachingIntro: z.string().min(20, "Teaching introduction should be at least 20 characters").max(200, "Teaching approach must be 200 characters or fewer"),
   teachingPoints: z.array(teachingPointSchema).max(3),
   availability: z.string().max(120, "Availability must be 120 characters or fewer"),
-  intake: z.enum([
-    TutorProfileUpdateIntake.accepting,
-    TutorProfileUpdateIntake.limited,
-    TutorProfileUpdateIntake.full
-  ]),
   tint: z.enum(TUTOR_ACCENT_VALUES),
 });
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -106,7 +100,6 @@ function profileFormValues(tutor: WorkspaceTutor): ProfileFormValues {
       ...Array.from({ length: 3 }, () => ({ title: "", body: "" })),
     ].slice(0, 3),
     availability: tutor.availability,
-    intake: tutor.intake as TutorProfileUpdateIntake,
     tint: normalizeTutorAccent(tutor.tint),
   };
 }
@@ -141,7 +134,6 @@ export default function WorkspaceProfile() {
           { title: "", body: "" },
         ],
       availability: "",
-      intake: TutorProfileUpdateIntake.accepting,
       tint: "#8EA8CE",
     }
   });
@@ -665,30 +657,6 @@ export default function WorkspaceProfile() {
                             </SelectItem>
                           );
                         })}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="intake"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Intake</FormLabel>
-                    <FormDescription className="text-xs">Whether you are taking new students. Families cannot send you an enquiry while you are full.</FormDescription>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="rounded-none border-border bg-transparent shadow-none h-10">
-                          <SelectValue placeholder="Select intake" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="rounded-none border-border shadow-md">
-                        <SelectItem value="accepting" className="rounded-none">Taking new students</SelectItem>
-                        <SelectItem value="limited" className="rounded-none">Limited spaces</SelectItem>
-                        <SelectItem value="full" className="rounded-none">Not taking new students</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage className="text-xs" />
