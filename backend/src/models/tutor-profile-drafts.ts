@@ -22,8 +22,6 @@ export const tutorProfileDraftsTable = pgTable(
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull(),
     initials: text("initials").notNull(),
-    // The old free text, kept until its column is dropped (#218). Nothing reads it.
-    subject: text("subject"),
     subjects: jsonb("subjects").$type<string[]>().notNull().default([]),
     profileSummary: text("profile_summary").notNull().default(""),
     university: text("university").notNull(),

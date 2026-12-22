@@ -39,8 +39,6 @@ export const tutorsTable = pgTable("tutors", {
   firstName: text("first_name").notNull().default(""),
   lastName: text("last_name").notNull().default(""),
   initials: text("initials").notNull(),
-  // The old free text, kept until its column is dropped (#218). Nothing reads it.
-  subject: text("subject"),
   /** Names from `domain/subjects.ts`, main subject first. */
   subjects: jsonb("subjects").$type<string[]>().notNull().default([]),
   profileSummary: text("profile_summary").notNull().default(""),
