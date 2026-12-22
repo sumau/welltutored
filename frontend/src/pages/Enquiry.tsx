@@ -73,6 +73,9 @@ export default function Enquiry() {
     navigate(query ? `${location}?${query}` : location, { replace: true });
   }, [chosenSlug, serviceId, location, navigate]);
   const [formDirty, setFormDirty] = React.useState(false);
+  const confirmLeave = (event: React.MouseEvent) => {
+    if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
+  };
 
   // Only on arrival with a Service, so the form starts with it chosen.
   // Changing the tutor or the way to learn later doesn't swap the form out.
@@ -98,6 +101,7 @@ export default function Enquiry() {
     : [];
   const service = openServices.find((listed) => listed.id === serviceId);
   const booking = Boolean(service?.startsAt);
+  const reassurance = enquiryReassurance(chosenTutor?.firstName, booking);
 
   // Not an error: every tutor is full for now.
   if (!contactableTutors.length) {
@@ -129,7 +133,21 @@ export default function Enquiry() {
                 title, so they're read before the form. */}
             <div className="flex flex-col gap-[20px] max-w-[420px]" data-testid="enquiry-notes">
               <p className="m-0 text-[17px] leading-[1.55] text-foreground" data-testid="enquiry-reassurance">
-                {enquiryReassurance(chosenTutor?.firstName, booking)}
+                {reassurance.lead}{" "}
+                {/* Once she's chosen her name leads to her profile. */}
+                {chosenTutor ? (
+                  <Link
+                    href={`/tutors/${chosenTutor.slug}`}
+                    onClick={confirmLeave}
+                    className="font-semibold underline underline-offset-4 hover:text-primary-border transition-colors"
+                    data-testid="enquiry-tutor-link"
+                  >
+                    {reassurance.who}
+                  </Link>
+                ) : (
+                  reassurance.who
+                )}{" "}
+                {reassurance.rest}
               </p>
               <SafeguardingNote />
             </div>
@@ -152,16 +170,6 @@ export default function Enquiry() {
                     </div>
                   </details>
                 )}
-                <Link
-                  href={`/tutors/${chosenTutor.slug}`}
-                  onClick={(event) => {
-                    if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
-                  }}
-                  className="inline-flex items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline w-fit"
-                  data-testid="enquiry-more-about-tutor"
-                >
-                  More about {chosenTutor.firstName} <ArrowRight size={14} />
-                </Link>
               </div>
             ) : null}
             {/* Her card once she's chosen, so it's clear who the enquiry is
@@ -171,9 +179,7 @@ export default function Enquiry() {
                 key={chosenTutor.slug}
                 tutor={chosenTutor}
                 href={`/tutors/${chosenTutor.slug}`}
-                onClick={(event) => {
-                  if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
-                }}
+                onClick={confirmLeave}
                 rest="1.5deg"
                 className="hidden lg:flex mt-[16px] max-w-[400px] [animation:deal-in_600ms_cubic-bezier(.16,1,.3,1)_backwards]"
                 testId="enquiry-tutor-card"

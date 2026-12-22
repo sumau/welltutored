@@ -179,21 +179,26 @@ async function chooseWay(container: HTMLDivElement, id: number | "not-sure") {
   await settle();
 }
 
-test("choosing a tutor rewrites the link in place and names her under the title", async () => {
+test("choosing a tutor rewrites the link in place and names her under the title, linked to her profile", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
   try {
     const historyLength = history.length;
 
     assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")?.value, "alice-smith");
     assert.match(rendered.container.textContent ?? "", /Alice reads every enquiry/);
+    const tutorLink = () => rendered.container.querySelector<HTMLAnchorElement>("[data-testid=enquiry-tutor-link]");
+    assert.equal(tutorLink()?.textContent, "Alice");
+    assert.equal(tutorLink()?.getAttribute("href"), "/tutors/alice-smith");
 
     await chooseTutor(rendered.container, "bea-jones");
     assert.equal(location.pathname + location.search, "/enquire?tutor=bea-jones");
     assert.match(rendered.container.textContent ?? "", /Bea reads every enquiry/);
+    assert.equal(tutorLink()?.getAttribute("href"), "/tutors/bea-jones");
 
     await chooseTutor(rendered.container, "");
     assert.equal(location.pathname + location.search, "/enquire");
     assert.match(rendered.container.textContent ?? "", /The tutor reads every enquiry/);
+    assert.equal(tutorLink(), null);
 
     // Replaced, not pushed: Back still leaves the page.
     assert.equal(history.length, historyLength);
