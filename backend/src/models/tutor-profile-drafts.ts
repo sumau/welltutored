@@ -9,11 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
-import {
-  tutorIntake,
-  tutorsTable,
-  type TeachingPoint,
-} from "./tutors";
+import { tutorsTable, type TeachingPoint } from "./tutors";
 
 export const tutorProfileDraftsTable = pgTable(
   "tutor_profile_drafts",
@@ -38,8 +34,6 @@ export const tutorProfileDraftsTable = pgTable(
       .notNull()
       .default([]),
     availability: text("availability").notNull().default(""),
-    // Unused, like `tutors.intake`: Intake comes from the Services. Both go in issue #215.
-    intake: tutorIntake("intake").notNull().default("accepting"),
     tint: text("tint").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
