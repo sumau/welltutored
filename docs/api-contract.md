@@ -35,8 +35,9 @@ handler a second time in that library's terms, so this project is spec-first.
   `useListResources` or `useCreateEnquiry`, with its parameters and response
   typed from the spec. Every hook sends its request through the **mutator**,
   `frontend/src/client/custom-fetch.ts`: Orval's name for the hand-written
-  function that does the actual `fetch`, which is where the base URL and error
-  handling live.
+  function that does the actual `fetch`, which is where error handling lives.
+  The `/api` base URL is set in `scripts/api-codegen/orval.config.ts`, and
+  Orval writes it into each generated path.
 
 ```mermaid
 flowchart LR
@@ -89,7 +90,14 @@ Run the commands inside the container: prefix them with
    for the endpoint validates with hand-written Zod (see [Forms](#forms)),
    update its schema to match: typecheck can't see a changed rule such as a
    new `maxLength`.
-4. Commit the spec, the generated code and the hand-written changes together.
+4. Restart the API, which doesn't watch for changes. Run this one on the host,
+   without the prefix:
+
+   ```sh
+   docker compose restart api
+   ```
+
+5. Commit the spec, the generated code and the hand-written changes together.
 
 If you skip step 2, [the API codegen check](code-checks.md#the-api-codegen-check)
 fails `verify` and names the command to run.
@@ -106,6 +114,8 @@ schemas written by hand rather than the generated ones:
 - `frontend/src/pages/workspace/resource-editor.tsx`: a tutor writes or edits
   a resource.
 - `frontend/src/pages/workspace/profile.tsx`: a tutor edits their profile.
+- `frontend/src/pages/workspace/service-editor.tsx`: a tutor adds or edits a
+  Service.
 - `frontend/src/components/workspace/TutorFormDialog.tsx`: the Owner creates a
   draft tutor profile.
 
