@@ -168,11 +168,11 @@ const tutorSeeds = [
     firstName: "Nora",
     lastName: "Lewis",
     initials: "NL",
-    subject: "Physics & Mathematics",
+    subject: "Physics",
     university: "University of Bristol",
     qualification: "BSc (Hons), Physics",
     profileSummary:
-      "Nora helps GCSE and A-level students make difficult physics and mathematics ideas feel clear, connected and manageable.",
+      "Nora helps GCSE and A-level students make difficult physics ideas feel clear, connected and manageable.",
     teachingIntro:
       "Nora's sessions are calm and practical. She breaks complex ideas into smaller steps, then gives students time to test their understanding and build confidence.",
     teachingPoints: [
