@@ -59,6 +59,7 @@ opening a pull request. Each task has one doc to start from:
 | Undo a bad deploy | [docs/pipeline.md](docs/pipeline.md#roll-back-a-deploy)'s Roll back a deploy |
 | Change a setting or the domain | [docs/configuration.md](docs/configuration.md) |
 | Understand how it fits together | [docs/architecture.md](docs/architecture.md), then [docs/adr/](docs/adr/) for why |
+| Understand where a value comes from, or when visitors see a change | [docs/data-model.md](docs/data-model.md) |
 | Rebuild production from nothing | [docs/first-deploy.md](docs/first-deploy.md) |
 | Look up a term | [GLOSSARY.md](GLOSSARY.md) |
 
@@ -118,6 +119,7 @@ The Vite config defaults `PORT` and `BASE_PATH`; compose overrides `PORT`
 
 One container serves the frontend and the API from one origin
 ([ADR-0001](docs/adr/0001-single-origin-deployment.md)). The public site needs
-no account; Clerk gates only the Workspace. The routes, API boundaries
-and publishing rules are in [docs/architecture.md](docs/architecture.md), and
-every decision a reader will question has an ADR in [docs/adr/](docs/adr/).
+no account; Clerk gates only the Workspace. The routes and API
+boundaries are in [docs/architecture.md](docs/architecture.md), the tables and
+publishing rules in [docs/data-model.md](docs/data-model.md), and every
+decision a reader will question has an ADR in [docs/adr/](docs/adr/).

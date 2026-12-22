@@ -1,8 +1,9 @@
 # Well Tutored architecture
 
 For whoever needs to know how the code fits together: routes, authentication,
-API boundaries and publishing rules. Why the less obvious decisions were made is
-in [adr/](adr/).
+and API boundaries. How the tables relate, where values come from and when
+visitors see a change are in [data-model.md](data-model.md). Why the less
+obvious decisions were made is in [adr/](adr/).
 
 ## Overview
 
@@ -121,9 +122,12 @@ checks it fails:
 ## Private Workspace
 
 Workspace routes, all under `/workspace`, are protected by the checks in
-[Authentication](#authentication). A Tutor edits their own profile and resources and
-sees their enquiries; the [Owner](../GLOSSARY.md#the-private-area) also manages
-every tutor profile and approves accounts.
+[Authentication](#authentication). A Tutor edits their own profile, Services and
+resources and sees their enquiries; the
+[Owner](../GLOSSARY.md#the-private-area) also manages every tutor profile, can
+edit any resource and approves accounts. Only the Tutor a Service belongs to
+can edit it. When visitors see an edit is in
+[data-model.md](data-model.md#when-visitors-see-a-change).
 
 `/workspace/articles/new` and `/workspace/articles/:id` remain compatibility
 aliases and redirect to the canonical resource URLs. Workspace Accounts are
@@ -192,32 +196,3 @@ next to the components they test.
 
 The Zod schemas in `api/schemas` are generated from `backend/openapi.yaml`,
 as [api-contract.md](api-contract.md) explains.
-
-## Publishing rules
-
-These rules apply to everything the Workspace publishes:
-
-- A published tutor profile can have a private draft.
-- Public routes read published tutor and resource state.
-- Publishing validates the complete object before changing its status.
-- Discarding a tutor profile draft restores the published profile.
-- A Tutor's [Intake](../GLOSSARY.md#the-public-site) isn't part of her profile
-  or its draft. The API works it out from her Services on each read, so saving
-  a Service changes it at once.
-- Archived tutors must be restored before editing.
-- A tutor account can edit its own resources; an Owner can manage all Workspace
-  records.
-
-### Tutor profiles versus resources
-
-[Tutor](../GLOSSARY.md#the-public-site) profiles keep the published profile in
-`tutors` and store Workspace edits in `tutor_profile_drafts`. This means the
-public site continues to show the last published profile while a new version is
-being edited, and the draft can be published or discarded as a whole.
-
-[Resources](../GLOSSARY.md#the-public-site) use a single `resources` row with a
-`draft` or `published` status. New or explicitly draft resources don't appear
-publicly until published. Editing an already-published resource while keeping
-its status as `published` updates the public resource in place; changing it to
-`draft` removes it from public results while it is being revised. Resources do
-not keep a private draft alongside a live published version.
