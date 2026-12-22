@@ -49,7 +49,7 @@ another one:
 | Value | Set on | How it gets there |
 | --- | --- | --- |
 | A Tutor's [Intake](../GLOSSARY.md#the-public-site) | Each of her Services | Worked out on every read and never stored: the most open Intake among her Services that can still be booked, or `full` when there are none. `deriveTutorIntake` in `backend/src/domain/services.ts` holds the rule. |
-| An Enquiry's subject and level | The Service it is about, or the Tutor when no Service is chosen | Copied as text when the Enquiry is sent, so later edits don't change it. |
+| The subject shown on an Enquiry | The Service the visitor chose, or the Tutor if they chose none | The visitor doesn't type it. The form fills it in, such as "GCSE English", and it is saved with the Enquiry. If the Service or Tutor changes later, the Enquiry keeps the old wording. |
 
 ## When visitors see a change
 
