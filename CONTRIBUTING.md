@@ -24,9 +24,11 @@ Issues live in `sumau/welltutored` on GitHub.
 - [.claude/settings.json](.claude/settings.json) enables the two Claude Code
   plugins below and pins each to one commit, so everyone runs the same
   version; to upgrade one, change its commit in a pull request. Install both
-  once per clone with
+  once per clone: open Claude Code in the clone and trust the folder, which
+  adds the pinned marketplaces, then run
   `claude plugin install mattpocock-skills@mattpocock --scope project` and
-  `claude plugin install impeccable@impeccable --scope project`.
+  `claude plugin install impeccable@impeccable --scope project`. The install
+  fails if you run it before that first session.
 - Plan each change with `/grill-with-docs` from the mattpocock-skills plugin.
   It records the terms it settles in [GLOSSARY.md](GLOSSARY.md) and its
   decisions as ADRs. Its config is in [docs/agents/](docs/agents/).
