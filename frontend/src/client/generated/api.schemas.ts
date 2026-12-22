@@ -18,12 +18,12 @@ export interface HealthStatus {
 }
 
 /**
- * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+ * A Service's Intake, the same values as a Tutor's.
  */
-export type TutorFieldsIntake = typeof TutorFieldsIntake[keyof typeof TutorFieldsIntake];
+export type ServiceIntake = typeof ServiceIntake[keyof typeof ServiceIntake];
 
 
-export const TutorFieldsIntake = {
+export const ServiceIntake = {
   accepting: 'accepting',
   limited: 'limited',
   full: 'full',
@@ -79,7 +79,7 @@ export interface TutorFields {
   /** @maxLength 120 */
   availability: string;
   /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
-  intake: TutorFieldsIntake;
+  intake: ServiceIntake;
   tint: string;
   resources: Resource[];
 }
@@ -105,12 +105,42 @@ export const WorkspaceTutorProfileStatus = {
   archived: 'archived',
 } as const;
 
+/**
+ * The colours a Tutor can choose for her cards, each used by one Tutor at a time.
+ */
+export type TutorAccent = typeof TutorAccent[keyof typeof TutorAccent];
+
+
+export const TutorAccent = {
+  '#D98F7F': '#D98F7F',
+  '#D8B267': '#D8B267',
+  '#B5A1CC': '#B5A1CC',
+  '#83B7B0': '#83B7B0',
+  '#9DBB83': '#9DBB83',
+  '#8EA8CE': '#8EA8CE',
+  '#C98B9B': '#C98B9B',
+  '#A88DBD': '#A88DBD',
+  '#7FA6A0': '#7FA6A0',
+  '#8B9FC2': '#8B9FC2',
+  '#D08C76': '#D08C76',
+  '#C2A06E': '#C2A06E',
+  '#B48C9E': '#B48C9E',
+  '#8C8FB5': '#8C8FB5',
+  '#73A9A1': '#73A9A1',
+  '#8FAE7E': '#8FAE7E',
+  '#A997C7': '#A997C7',
+  '#7899B5': '#7899B5',
+  '#C18A9A': '#C18A9A',
+  '#9C9A72': '#9C9A72',
+} as const;
+
 export interface WorkspaceTeachingPoint {
   title: string;
   body: string;
 }
 
 export type WorkspaceTutor = TutorFields & {
+  tint: TutorAccent;
   /** As written, so a draft's can be half-finished. */
   teachingPoints: WorkspaceTeachingPoint[];
   profileStatus: WorkspaceTutorProfileStatus;
@@ -136,62 +166,30 @@ export type ResourceDetail = Resource & {
   related: Resource[];
 };
 
-export type WorkspaceSessionRole = typeof WorkspaceSessionRole[keyof typeof WorkspaceSessionRole];
+/**
+ * What an account can do in the Workspace. `pending` awaits the Owner's approval.
+ */
+export type WorkspaceRole = typeof WorkspaceRole[keyof typeof WorkspaceRole];
 
 
-export const WorkspaceSessionRole = {
+export const WorkspaceRole = {
   owner: 'owner',
   tutor: 'tutor',
   pending: 'pending',
-} as const;
-
-export type WorkspaceSessionAvailableTutorAccentsItem = typeof WorkspaceSessionAvailableTutorAccentsItem[keyof typeof WorkspaceSessionAvailableTutorAccentsItem];
-
-
-export const WorkspaceSessionAvailableTutorAccentsItem = {
-  '#D98F7F': '#D98F7F',
-  '#D8B267': '#D8B267',
-  '#B5A1CC': '#B5A1CC',
-  '#83B7B0': '#83B7B0',
-  '#9DBB83': '#9DBB83',
-  '#8EA8CE': '#8EA8CE',
-  '#C98B9B': '#C98B9B',
-  '#A88DBD': '#A88DBD',
-  '#7FA6A0': '#7FA6A0',
-  '#8B9FC2': '#8B9FC2',
-  '#D08C76': '#D08C76',
-  '#C2A06E': '#C2A06E',
-  '#B48C9E': '#B48C9E',
-  '#8C8FB5': '#8C8FB5',
-  '#73A9A1': '#73A9A1',
-  '#8FAE7E': '#8FAE7E',
-  '#A997C7': '#A997C7',
-  '#7899B5': '#7899B5',
-  '#C18A9A': '#C18A9A',
-  '#9C9A72': '#9C9A72',
 } as const;
 
 export interface WorkspaceSession {
   id: number;
-  role: WorkspaceSessionRole;
+  role: WorkspaceRole;
   email: string;
   displayName: string;
-  availableTutorAccents: WorkspaceSessionAvailableTutorAccentsItem[];
+  availableTutorAccents: TutorAccent[];
   tutor?: WorkspaceTutor | null;
 }
 
-export type WorkspaceAccountRole = typeof WorkspaceAccountRole[keyof typeof WorkspaceAccountRole];
-
-
-export const WorkspaceAccountRole = {
-  owner: 'owner',
-  tutor: 'tutor',
-  pending: 'pending',
-} as const;
-
 export interface WorkspaceAccount {
   id: number;
-  role: WorkspaceAccountRole;
+  role: WorkspaceRole;
   email: string;
   displayName: string;
   /** @nullable */
@@ -202,17 +200,8 @@ export interface WorkspaceAccount {
   tutorProfileStatus: string | null;
 }
 
-export type WorkspaceAccountUpdateRole = typeof WorkspaceAccountUpdateRole[keyof typeof WorkspaceAccountUpdateRole];
-
-
-export const WorkspaceAccountUpdateRole = {
-  owner: 'owner',
-  tutor: 'tutor',
-  pending: 'pending',
-} as const;
-
 export interface WorkspaceAccountUpdate {
-  role: WorkspaceAccountUpdateRole;
+  role: WorkspaceRole;
   /** @nullable */
   tutorId?: number | null;
 }
@@ -274,32 +263,6 @@ export interface WorkspaceResourceUpdate {
   status?: WorkspaceResourceUpdateStatus;
 }
 
-export type TutorProfileUpdateTint = typeof TutorProfileUpdateTint[keyof typeof TutorProfileUpdateTint];
-
-
-export const TutorProfileUpdateTint = {
-  '#D98F7F': '#D98F7F',
-  '#D8B267': '#D8B267',
-  '#B5A1CC': '#B5A1CC',
-  '#83B7B0': '#83B7B0',
-  '#9DBB83': '#9DBB83',
-  '#8EA8CE': '#8EA8CE',
-  '#C98B9B': '#C98B9B',
-  '#A88DBD': '#A88DBD',
-  '#7FA6A0': '#7FA6A0',
-  '#8B9FC2': '#8B9FC2',
-  '#D08C76': '#D08C76',
-  '#C2A06E': '#C2A06E',
-  '#B48C9E': '#B48C9E',
-  '#8C8FB5': '#8C8FB5',
-  '#73A9A1': '#73A9A1',
-  '#8FAE7E': '#8FAE7E',
-  '#A997C7': '#A997C7',
-  '#7899B5': '#7899B5',
-  '#C18A9A': '#C18A9A',
-  '#9C9A72': '#9C9A72',
-} as const;
-
 export type TutorProfileUpdateStatus = typeof TutorProfileUpdateStatus[keyof typeof TutorProfileUpdateStatus];
 
 
@@ -333,7 +296,7 @@ export interface TutorProfileUpdate {
   teachingPoints?: WorkspaceTeachingPoint[];
   /** @maxLength 120 */
   availability?: string;
-  tint?: TutorProfileUpdateTint;
+  tint?: TutorAccent;
   status?: TutorProfileUpdateStatus;
 }
 
@@ -411,18 +374,6 @@ export const ServicePriceUnit = {
 } as const;
 
 /**
- * A Service's Intake, the same values as a Tutor's.
- */
-export type ServiceIntake = typeof ServiceIntake[keyof typeof ServiceIntake];
-
-
-export const ServiceIntake = {
-  accepting: 'accepting',
-  limited: 'limited',
-  full: 'full',
-} as const;
-
-/**
  * A UK calendar day, as `YYYY-MM-DD`, with no time.
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */
@@ -485,22 +436,13 @@ export type TutorProfile = Tutor & {
   pastServices: Service[];
 };
 
-export type ListedServiceTutorIntake = typeof ListedServiceTutorIntake[keyof typeof ListedServiceTutorIntake];
-
-
-export const ListedServiceTutorIntake = {
-  accepting: 'accepting',
-  limited: 'limited',
-  full: 'full',
-} as const;
-
 export type ListedService = Service & {
   /** What the Service covers, its own subject or all its Tutor's when it has none. */
   subjects: string[];
   tutorName: string;
   tutorSlug: string;
   tutorTint: string;
-  tutorIntake: ListedServiceTutorIntake;
+  tutorIntake: ServiceIntake;
 };
 
 export interface TutorLink {

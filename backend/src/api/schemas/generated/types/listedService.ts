@@ -5,8 +5,8 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { ListedServiceTutorIntake } from './listedServiceTutorIntake';
 import type { Service } from './service';
+import type { ServiceIntake } from './serviceIntake';
 
 export type ListedService = Service & {
   /** What the Service covers, its own subject or all its Tutor's when it has none. */
@@ -14,5 +14,5 @@ export type ListedService = Service & {
   tutorName: string;
   tutorSlug: string;
   tutorTint: string;
-  tutorIntake: ListedServiceTutorIntake;
+  tutorIntake: ServiceIntake;
 };

@@ -30,14 +30,15 @@ and a [Deploy](../GLOSSARY.md#delivery). The main examples:
 | [Ways to learn](../GLOSSARY.md#the-public-site), with their labels and descriptions | `backend/src/domain/ways-to-learn.ts` | Each Service's choice, as an enum |
 | [Subjects](../GLOSSARY.md#the-public-site) | `backend/src/domain/subjects.ts` | Each Tutor's one to three and each Service's one, as text |
 | How each Intake is worded and coloured | `frontend/src/lib/intake.ts` | Each Service's Intake, as an enum |
-| The colours a Tutor can choose for her cards | `tutor-accents.ts`, in both `backend/src/domain` and `frontend/src/lib` | Each Tutor's choice, as text |
-| The types of Resource | `resource-types.ts`, in both `backend/src/domain` and `frontend/src/lib` | Each Resource's type, as text |
+| The colours a Tutor can choose for her cards | `backend/src/domain/tutor-accents.ts` and `backend/openapi.yaml`; their names are in `frontend/src/lib/tutor-accents.ts` | Each Tutor's choice, as text |
+| The types of Resource | `backend/src/domain/resource-types.ts` and `backend/openapi.yaml`; their icons are in `frontend/src/lib/resource-types.ts` | Each Resource's type, as text |
 | Whether visitors see Resources | `frontend/src/lib/features.ts` | Nothing |
 
 Where the database holds an enum, adding a choice also needs a schema push
 ([schema-changes.md](schema-changes.md)). Where it holds text, the code alone
-decides what is allowed. A list kept in both the backend and the frontend has
-to be changed in both.
+decides what is allowed. A list kept in both the backend and the API spec has
+to be changed in both ([api-contract.md](api-contract.md#change-an-endpoint)).
+Typecheck then asks for the frontend's name or icon.
 
 The Tutors, Services and Resources in `backend/src/seed.ts` are sample content
 for development, not the live site's.

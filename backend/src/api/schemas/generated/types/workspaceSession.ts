@@ -5,15 +5,15 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { WorkspaceSessionAvailableTutorAccentsItem } from './workspaceSessionAvailableTutorAccentsItem';
-import type { WorkspaceSessionRole } from './workspaceSessionRole';
+import type { TutorAccent } from './tutorAccent';
+import type { WorkspaceRole } from './workspaceRole';
 import type { WorkspaceTutor } from './workspaceTutor';
 
 export interface WorkspaceSession {
   id: number;
-  role: WorkspaceSessionRole;
+  role: WorkspaceRole;
   email: string;
   displayName: string;
-  availableTutorAccents: WorkspaceSessionAvailableTutorAccentsItem[];
+  availableTutorAccents: TutorAccent[];
   tutor?: WorkspaceTutor | null;
 }

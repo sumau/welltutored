@@ -1,4 +1,4 @@
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter, type Response } from "express";
 import {
   CreateWorkspaceServiceBody,
   CreateWorkspaceServiceResponse,
@@ -19,7 +19,7 @@ import type { InsertService, ServiceRow } from "../../models";
 import { serviceDatesProblem } from "../../domain/services";
 import { isSubject } from "../../domain/subjects";
 import { isCalendarDate, ukDate } from "../../domain/uk-time";
-import { requireApproved, requireWorkspaceAccount } from "../deps";
+import { ownTutorId } from "../deps";
 import { inServiceOrder, toWorkspaceService } from "../presenters/service-presenter";
 
 // Services belong to the signed-in Tutor alone: the Owner has no access to
@@ -48,17 +48,6 @@ type ServiceBody = Partial<{
 
 const TEXT_FIELDS = ["title", "note", "description", "subject", "level", "schedule"] as const;
 const PLAIN_FIELDS = ["way", "pricePence", "priceUnit", "minutes", "intake", "maxStudents", "meetings"] as const;
-
-/** The signed-in account's tutor id, or null once a response is sent. */
-async function ownTutorId(req: Request, res: Response): Promise<number | null> {
-  const account = await requireWorkspaceAccount(req, res);
-  if (!account || !requireApproved(account, res)) return null;
-  if (!account.tutorId) {
-    res.status(403).json({ error: "A tutor profile must be assigned first." });
-    return null;
-  }
-  return account.tutorId;
-}
 
 /** One of the signed-in Tutor's Services, or null once a response is sent. */
 async function ownService(id: number, tutorId: number, res: Response) {

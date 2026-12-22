@@ -219,7 +219,7 @@ export const ListServicesResponseItem = zod.object({
   "tutorName": zod.string(),
   "tutorSlug": zod.string(),
   "tutorTint": zod.string(),
-  "tutorIntake": zod.enum(['accepting', 'limited', 'full'])
+  "tutorIntake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.')
 }))
 export const ListServicesResponse = zod.array(ListServicesResponseItem)
 
@@ -440,10 +440,10 @@ export const getWorkspaceSessionResponseTutorOneOneAvailabilityMax = 120;
 
 export const GetWorkspaceSessionResponse = zod.object({
   "id": zod.int(),
-  "role": zod.enum(['owner', 'tutor', 'pending']),
+  "role": zod.enum(['owner', 'tutor', 'pending']).describe('What an account can do in the Workspace. `pending` awaits the Owner\'s approval.'),
   "email": zod.string(),
   "displayName": zod.string(),
-  "availableTutorAccents": zod.array(zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72'])),
+  "availableTutorAccents": zod.array(zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.')),
   "tutor": zod.union([zod.object({
   "id": zod.int(),
   "slug": zod.string(),
@@ -477,6 +477,7 @@ export const GetWorkspaceSessionResponse = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -839,7 +840,7 @@ export const UpdateWorkspaceProfileBody = zod.object({
   "body": zod.string()
 })).max(updateWorkspaceProfileBodyTeachingPointsMax).optional(),
   "availability": zod.string().max(updateWorkspaceProfileBodyAvailabilityMax).optional(),
-  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).optional(),
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).optional().describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "status": zod.enum(['draft', 'published']).optional()
 })
 
@@ -886,6 +887,7 @@ export const UpdateWorkspaceProfileResponse = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -940,6 +942,7 @@ export const DiscardWorkspaceProfileDraftResponse = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -994,6 +997,7 @@ export const ListWorkspaceTutorsResponseItem = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -1057,6 +1061,7 @@ export const CreateWorkspaceTutorResponse = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -1119,6 +1124,7 @@ export const ArchiveWorkspaceTutorResponse = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -1181,6 +1187,7 @@ export const RestoreWorkspaceTutorResponse = zod.object({
   "tint": zod.string()
 }))
 }).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "tint": zod.enum(['#D98F7F', '#D8B267', '#B5A1CC', '#83B7B0', '#9DBB83', '#8EA8CE', '#C98B9B', '#A88DBD', '#7FA6A0', '#8B9FC2', '#D08C76', '#C2A06E', '#B48C9E', '#8C8FB5', '#73A9A1', '#8FAE7E', '#A997C7', '#7899B5', '#C18A9A', '#9C9A72']).describe('The colours a Tutor can choose for her cards, each used by one Tutor at a time.'),
   "teachingPoints": zod.array(zod.object({
   "title": zod.string(),
   "body": zod.string()
@@ -1208,7 +1215,7 @@ export const DeleteWorkspaceTutorResponse = zod.void()
  */
 export const ListWorkspaceAccountsResponseItem = zod.object({
   "id": zod.int(),
-  "role": zod.enum(['owner', 'tutor', 'pending']),
+  "role": zod.enum(['owner', 'tutor', 'pending']).describe('What an account can do in the Workspace. `pending` awaits the Owner\'s approval.'),
   "email": zod.string(),
   "displayName": zod.string(),
   "tutorId": zod.int().nullish(),
@@ -1244,13 +1251,13 @@ export const UpdateWorkspaceAccountParams = zod.object({
 })
 
 export const UpdateWorkspaceAccountBody = zod.object({
-  "role": zod.enum(['owner', 'tutor', 'pending']),
+  "role": zod.enum(['owner', 'tutor', 'pending']).describe('What an account can do in the Workspace. `pending` awaits the Owner\'s approval.'),
   "tutorId": zod.int().nullish()
 })
 
 export const UpdateWorkspaceAccountResponse = zod.object({
   "id": zod.int(),
-  "role": zod.enum(['owner', 'tutor', 'pending']),
+  "role": zod.enum(['owner', 'tutor', 'pending']).describe('What an account can do in the Workspace. `pending` awaits the Owner\'s approval.'),
   "email": zod.string(),
   "displayName": zod.string(),
   "tutorId": zod.int().nullish(),

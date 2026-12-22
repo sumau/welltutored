@@ -5,10 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { WorkspaceAccountUpdateRole } from './workspaceAccountUpdateRole';
+import type { WorkspaceRole } from './workspaceRole';
 
 export interface WorkspaceAccountUpdate {
-  role: WorkspaceAccountUpdateRole;
+  role: WorkspaceRole;
   /** @nullable */
   tutorId?: number | null;
 }

@@ -5,15 +5,7 @@ import {
   PenLine,
   type LucideIcon,
 } from "lucide-react";
-
-export const RESOURCE_TYPES = [
-  "Study note",
-  "Guide",
-  "Essay",
-  "Revision notes",
-] as const;
-
-export type ResourceType = (typeof RESOURCE_TYPES)[number];
+import type { ResourceType } from "@/client";
 
 export const resourceTypeMeta: Record<
   ResourceType,

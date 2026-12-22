@@ -36,6 +36,17 @@ export function requireApproved(
   return true;
 }
 
+/** The signed-in account's tutor id, or null once a response is sent. */
+export async function ownTutorId(req: Request, res: Response): Promise<number | null> {
+  const account = await requireWorkspaceAccount(req, res);
+  if (!account || !requireApproved(account, res)) return null;
+  if (!account.tutorId) {
+    res.status(403).json({ error: "A tutor profile must be assigned first." });
+    return null;
+  }
+  return account.tutorId;
+}
+
 export function requireOwner(
   account: WorkspaceAccount,
   res: Response,

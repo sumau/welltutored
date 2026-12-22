@@ -7,6 +7,17 @@ export function truncateAtWordBoundary(value: string, maxLength: number): string
   return (boundary > 0 ? shortened.slice(0, boundary) : shortened.slice(0, maxLength)).trim();
 }
 
+/** The words of `text` as they go in an address, or "" when none are left. */
+export function wordSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60);
+}
+
 const WORDS_PER_MINUTE = 200;
 
 export function estimateReadMinutes(

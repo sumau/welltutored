@@ -5,8 +5,8 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { TutorAccent } from './tutorAccent';
 import type { TutorProfileUpdateStatus } from './tutorProfileUpdateStatus';
-import type { TutorProfileUpdateTint } from './tutorProfileUpdateTint';
 import type { WorkspaceTeachingPoint } from './workspaceTeachingPoint';
 
 export interface TutorProfileUpdate {
@@ -34,6 +34,6 @@ export interface TutorProfileUpdate {
   teachingPoints?: WorkspaceTeachingPoint[];
   /** @maxLength 120 */
   availability?: string;
-  tint?: TutorProfileUpdateTint;
+  tint?: TutorAccent;
   status?: TutorProfileUpdateStatus;
 }
