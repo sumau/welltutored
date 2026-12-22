@@ -713,76 +713,60 @@ components:
           enum: [ok, unavailable]
       required:
         - status
+    TutorFields:
+      description: What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.
+      type: object
+      required: [id, slug, name, firstName, lastName, initials, subjects, profileSummary, university, qualification, experience, education, teachingIntro, availability, intake, tint, resources]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        initials: { type: string }
+        subjects:
+          description: One to three names from `GET /subjects`, main subject first; empty only in a draft.
+          type: array
+          items: { type: string }
+        profileSummary: { type: string, maxLength: 200 }
+        university: { type: string }
+        qualification: { type: string }
+        experience: { type: string, maxLength: 4000 }
+        education: { type: string, maxLength: 4000 }
+        teachingIntro: { type: string }
+        availability: { type: string, maxLength: 120 }
+        intake:
+          description: The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+          type: string
+          enum: [accepting, limited, full]
+        tint: { type: string }
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Resource"
     Tutor:
-      type: object
-      required: [id, slug, name, firstName, lastName, initials, subjects, profileSummary, university, qualification, experience, education, teachingIntro, teachingPoints, availability, intake, tint, resources]
-      properties:
-        id: { type: integer }
-        slug: { type: string }
-        name: { type: string }
-        firstName: { type: string }
-        lastName: { type: string }
-        initials: { type: string }
-        subjects:
-          description: One to three names from `GET /subjects`, main subject first; empty only in a draft.
-          type: array
-          items: { type: string }
-        profileSummary: { type: string, maxLength: 200 }
-        university: { type: string }
-        qualification: { type: string }
-        experience: { type: string, maxLength: 4000 }
-        education: { type: string, maxLength: 4000 }
-        teachingIntro: { type: string }
-        teachingPoints:
-          type: array
-          maxItems: 3
-          items:
-            $ref: "#/components/schemas/TeachingPoint"
-        availability: { type: string, maxLength: 120 }
-        intake:
-          description: The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
-          type: string
-          enum: [accepting, limited, full]
-        tint: { type: string }
-        resources:
-          type: array
-          items:
-            $ref: "#/components/schemas/Resource"
+      allOf:
+        - $ref: "#/components/schemas/TutorFields"
+        - type: object
+          required: [teachingPoints]
+          properties:
+            teachingPoints:
+              type: array
+              maxItems: 3
+              items:
+                $ref: "#/components/schemas/TeachingPoint"
     WorkspaceTutor:
-      type: object
-      required: [id, slug, name, firstName, lastName, initials, subjects, profileSummary, university, qualification, experience, education, teachingIntro, teachingPoints, profileStatus, availability, intake, tint, resources]
-      properties:
-        id: { type: integer }
-        slug: { type: string }
-        name: { type: string }
-        firstName: { type: string }
-        lastName: { type: string }
-        initials: { type: string }
-        subjects:
-          description: One to three names from `GET /subjects`, main subject first; empty only in a draft.
-          type: array
-          items: { type: string }
-        profileSummary: { type: string, maxLength: 200 }
-        university: { type: string }
-        qualification: { type: string }
-        experience: { type: string, maxLength: 4000 }
-        education: { type: string, maxLength: 4000 }
-        teachingIntro: { type: string }
-        teachingPoints:
-          type: array
-          items:
-            $ref: "#/components/schemas/WorkspaceTeachingPoint"
-        profileStatus: { type: string, enum: [draft, published, archived] }
-        availability: { type: string, maxLength: 120 }
-        intake:
-          description: The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
-          type: string
-          enum: [accepting, limited, full]
-        tint: { type: string }
-        resources:
-          type: array
-          items:
-            $ref: "#/components/schemas/Resource"
+      allOf:
+        - $ref: "#/components/schemas/TutorFields"
+        - type: object
+          required: [teachingPoints, profileStatus]
+          properties:
+            teachingPoints:
+              description: As written, so a draft's can be half-finished.
+              type: array
+              items:
+                $ref: "#/components/schemas/WorkspaceTeachingPoint"
+            profileStatus: { type: string, enum: [draft, published, archived] }
     Resource:
       type: object
       required: [id, slug, title, tutorSlug, tutorName, tutorTint, subject, level, type, readMinutes, excerpt, publishedAt, tint]
@@ -1103,35 +1087,12 @@ components:
         slug: { type: string }
         tint: { type: string }
     WorkspaceService:
-      type: object
-      required: [id, way, title, note, description, subject, level, pricePence, priceUnit, minutes, intake, maxStudents, startsAt, endsAt, meetings, schedule, ended]
-      properties:
-        id: { type: integer }
-        way: { $ref: "#/components/schemas/WayToLearn" }
-        title: { type: ["string", "null"] }
-        note: { type: ["string", "null"], description: "The short description, shown in full on cards." }
-        description: { type: ["string", "null"], description: "The long description, paragraphs split on blank lines." }
-        subject: { type: ["string", "null"], description: "A name from `GET /subjects`. Null means all the Tutor's subjects." }
-        level: { type: ["string", "null"] }
-        pricePence: { type: ["integer", "null"], description: "0 is free; null asks about price." }
-        priceUnit:
-          oneOf:
-            - $ref: "#/components/schemas/ServicePriceUnit"
-            - type: "null"
-        minutes: { type: ["integer", "null"], description: "The length of one lesson or meeting." }
-        intake: { $ref: "#/components/schemas/ServiceIntake" }
-        maxStudents: { type: ["integer", "null"], description: "The most students at once." }
-        startsAt:
-          oneOf:
-            - $ref: "#/components/schemas/ServiceDate"
-            - type: "null"
-        endsAt:
-          oneOf:
-            - $ref: "#/components/schemas/ServiceDate"
-            - type: "null"
-        meetings: { type: ["integer", "null"] }
-        schedule: { type: ["string", "null"] }
-        ended: { type: boolean, description: "Dated and past its end, so listed under Past." }
+      allOf:
+        - $ref: "#/components/schemas/Service"
+        - type: object
+          required: [ended]
+          properties:
+            ended: { type: boolean, description: "Dated and past its end, so listed under Past." }
     WorkspaceServiceInput:
       description: Blank text is stored as null. A `priceUnit` needs a `pricePence`; an `endsAt` needs a `startsAt` and must not be before it.
       type: object

@@ -14,6 +14,7 @@ import {
   workspaceAccountsTable,
 } from "../../../src/models";
 import enquiriesRouter from "../../../src/api/routes/enquiries";
+import { tutorRow } from "../../tutor-row";
 
 const runId = randomUUID().replaceAll("-", "").slice(0, 12);
 const ownerUserId = `enquiries-owner-${runId}`;
@@ -127,27 +128,8 @@ async function withFailingUpdates<T>(failures: number, run: () => Promise<T>) {
 }
 
 // Tutor tints are unique, so each tutor takes a different slice of the run id.
-function tutorRow(
-  index: number,
-  slug: string,
-  name: string,
-  overrides: Partial<typeof tutorsTable.$inferInsert> = {},
-): typeof tutorsTable.$inferInsert {
-  return {
-    slug,
-    profileStatus: "published",
-    name,
-    initials: "ET",
-    subjects: ["History"],
-    university: "University of Bristol",
-    qualification: "First-class BA (Hons), History",
-    teachingPoints: [
-      { title: "Clarity", body: "We make difficult sources easier to understand." },
-    ],
-    availability: "Weekday evenings after 4pm",
-    tint: `#${runId.slice(index, index + 6)}`,
-    ...overrides,
-  };
+function tint(index: number) {
+  return `#${runId.slice(index, index + 6)}`;
 }
 
 async function cleanUp() {
@@ -189,10 +171,10 @@ before(async () => {
   const tutors = await db
     .insert(tutorsTable)
     .values([
-      tutorRow(0, tutorSlug, tutorName),
-      tutorRow(1, otherTutorSlug, otherTutorName),
-      tutorRow(2, fullTutorSlug, fullTutorName),
-      tutorRow(3, draftTutorSlug, draftTutorName, { profileStatus: "draft" }),
+      tutorRow({ slug: tutorSlug, name: tutorName, tint: tint(0) }),
+      tutorRow({ slug: otherTutorSlug, name: otherTutorName, tint: tint(1) }),
+      tutorRow({ slug: fullTutorSlug, name: fullTutorName, tint: tint(2) }),
+      tutorRow({ slug: draftTutorSlug, name: draftTutorName, tint: tint(3), profileStatus: "draft" }),
     ])
     .returning({ id: tutorsTable.id, slug: tutorsTable.slug });
   tutorId = tutors.find((tutor) => tutor.slug === tutorSlug)!.id;

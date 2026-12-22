@@ -1,0 +1,3 @@
+# Written by the API code generator, so GitHub collapses them in pull requests.
+backend/src/api/schemas/generated/** linguist-generated
+frontend/src/client/generated/** linguist-generated

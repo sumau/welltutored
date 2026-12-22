@@ -10,6 +10,7 @@ import {
   getListSubjectsQueryKey,
   type WorkspaceSession,
 } from "@/client";
+import { makeTutor } from "@/lib/sample-records";
 
 const session: WorkspaceSession = {
   id: 7,
@@ -17,7 +18,7 @@ const session: WorkspaceSession = {
   email: "maya@example.com",
   displayName: "Maya Shah",
   availableTutorAccents: ["#8EA8CE", "#A997C7"],
-  tutor: {
+  tutor: makeTutor({
     id: 2,
     slug: "maya-shah",
     name: "Maya Shah",
@@ -29,7 +30,6 @@ const session: WorkspaceSession = {
     university: "University of Cambridge",
     qualification: "BA Mathematics",
     experience: "Sep 2018 – Present | Maths teacher, Example School",
-    education: "",
     teachingIntro: "Clear explanations and practical guidance for every student.",
     teachingPoints: [
       { title: "Clarity", body: "Lessons are structured around the student's goals." },
@@ -40,8 +40,7 @@ const session: WorkspaceSession = {
     availability: "Saturday mornings",
     intake: "limited",
     tint: "#A997C7",
-    resources: [],
-  },
+  }),
 };
 
 type RenderedPage = {

@@ -9,10 +9,10 @@
 /**
  * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
  */
-export type WorkspaceTutorIntake = typeof WorkspaceTutorIntake[keyof typeof WorkspaceTutorIntake];
+export type TutorFieldsIntake = typeof TutorFieldsIntake[keyof typeof TutorFieldsIntake];
 
 
-export const WorkspaceTutorIntake = {
+export const TutorFieldsIntake = {
   accepting: 'accepting',
   limited: 'limited',
   full: 'full',

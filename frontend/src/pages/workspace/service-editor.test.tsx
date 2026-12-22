@@ -15,6 +15,7 @@ import {
   type WorkspaceService,
   type WorkspaceSession,
 } from "@/client";
+import { makeService } from "@/lib/sample-records";
 
 const session = {
   id: 7,
@@ -30,12 +31,11 @@ const ways: WayToLearnInfo[] = [
   { way: "workshop", label: "Workshop", plural: "Workshops", short: "One session on one topic.", description: "", tutors: [] },
 ];
 
-const workshop: WorkspaceService = {
+const workshop: WorkspaceService = makeService({
   id: 4,
   way: "workshop",
   title: "Essay writing",
   note: "Planning and timing.",
-  description: null,
   subject: "English",
   level: "GCSE",
   pricePence: 2000,
@@ -44,11 +44,8 @@ const workshop: WorkspaceService = {
   intake: "limited",
   maxStudents: 6,
   startsAt: "2027-01-12",
-  endsAt: null,
-  meetings: null,
-  schedule: null,
   ended: false,
-};
+});
 
 type Rendered = { container: HTMLDivElement; root: Root; queryClient: QueryClient; dom: JSDOM };
 

@@ -4,9 +4,10 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import type { Service, Tutor, TutorProfile } from "@/client";
+import { makeService, makeTutor } from "@/lib/sample-records";
 import { backgroundEntries, TutorBackground, TutorEnquiry, TutorPastServices, TutorResources, TutorServices, TutorTeachingPoints } from "./TutorProfile";
 
-const fullTutor: Tutor = {
+const fullTutor: Tutor = makeTutor({
   id: 2,
   slug: "maya-shah",
   name: "Maya Shah",
@@ -19,13 +20,8 @@ const fullTutor: Tutor = {
   qualification: "BA Mathematics",
   experience: "Sep 2018 – Present | Maths teacher, Example School",
   education: "Sep 2014 – Jun 2017 | BA Mathematics, University of Cambridge",
-  teachingIntro: "Clear explanations and practical guidance.",
-  teachingPoints: [{ title: "Clarity", body: "Lessons are structured around the student's goals." }],
-  availability: "Weekday evenings after 4pm",
   intake: "full",
-  tint: "#123456",
-  resources: [],
-};
+});
 
 test("full tutor profiles explain the enquiry restriction without rendering a form", () => {
   const markup = renderToStaticMarkup(
@@ -127,24 +123,14 @@ test("background entries without dates show as written", () => {
   ]);
 });
 
-const oneToOne: Service = {
+const oneToOne: Service = makeService({
   id: 7,
-  way: "one-to-one",
-  title: null,
   note: "Weekly lessons on your own set texts.",
-  description: null,
-  subject: null,
   level: "GCSE",
   pricePence: 4500,
   priceUnit: "per-lesson",
   minutes: 60,
-  intake: "accepting",
-  maxStudents: null,
-  startsAt: null,
-  endsAt: null,
-  meetings: null,
-  schedule: null,
-};
+});
 
 const ways = [
   { way: "one-to-one" as const, label: "One-to-one", plural: "One-to-one lessons", short: "", description: "", tutors: [] },

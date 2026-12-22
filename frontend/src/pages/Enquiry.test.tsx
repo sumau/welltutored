@@ -6,47 +6,19 @@ import { act } from "react";
 import type { Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Service, Tutor, TutorProfile } from "@/client";
+import { makeService, makeTutor } from "@/lib/sample-records";
 
-const alice: Tutor = {
-  id: 1,
-  slug: "alice-smith",
-  name: "Alice Smith",
-  firstName: "Alice",
-  lastName: "Smith",
-  initials: "AS",
-  subjects: ["English"],
-  profileSummary: "A supportive English tutor.",
-  university: "University of Oxford",
-  qualification: "BA English",
-  experience: "",
-  education: "",
-  teachingIntro: "Clear explanations and practical guidance.",
-  teachingPoints: [{ title: "Clarity", body: "Lessons are structured around the student's goals." }],
-  availability: "Weekday evenings after 4pm",
-  intake: "accepting",
-  tint: "#123456",
-  resources: [],
-};
-const bea: Tutor = { ...alice, id: 2, slug: "bea-jones", name: "Bea Jones", firstName: "Bea", lastName: "Jones" };
+const alice: Tutor = makeTutor({});
+const bea: Tutor = makeTutor({ id: 2, slug: "bea-jones", name: "Bea Jones", firstName: "Bea", lastName: "Jones" });
 
-const oneToOne: Service = {
+const oneToOne: Service = makeService({
   id: 7,
-  way: "one-to-one",
-  title: null,
-  note: null,
-  description: null,
   subject: "English",
   level: "GCSE",
   pricePence: 4500,
   priceUnit: "per-lesson",
   minutes: 60,
-  intake: "accepting",
-  maxStudents: null,
-  startsAt: null,
-  endsAt: null,
-  meetings: null,
-  schedule: null,
-};
+});
 const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00", description: "We plan an essay together.\n\nThen you write one." };
 const fullPair: Service = { ...oneToOne, id: 9, way: "pair", intake: "full" };
 const aliceProfile: TutorProfile = { ...alice, services: [oneToOne, workshop, fullPair], pastServices: [] };

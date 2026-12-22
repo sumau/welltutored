@@ -5,6 +5,7 @@ import {
 } from "./teaching-points";
 import { tutorSubjectsProblem } from "./subjects";
 import { APPROVED_TUTOR_ACCENTS } from "./tutor-accents";
+import type { TutorProfileValues } from "./tutor-drafts";
 
 export function isPublishableResource(resource: {
   title: string;
@@ -31,21 +32,7 @@ export function isPublishableResource(resource: {
   );
 }
 
-export function isPublishableProfile(profile: {
-  firstName: string;
-  lastName: string;
-  initials: string;
-  subjects: string[];
-  profileSummary: string;
-  university: string;
-  qualification: string;
-  experience: string;
-  education: string;
-  teachingIntro: string;
-  teachingPoints: Array<{ title: string; body: string }>;
-  availability: string;
-  tint: string;
-}) {
+export function isPublishableProfile(profile: Omit<TutorProfileValues, "name">) {
   return (
     profile.firstName.trim().length >= 1 &&
     profile.lastName.trim().length >= 1 &&

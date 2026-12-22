@@ -5,35 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { Resource } from './resource';
+import type { TutorFields } from './tutorFields';
 import type { WorkspaceTeachingPoint } from './workspaceTeachingPoint';
-import type { WorkspaceTutorIntake } from './workspaceTutorIntake';
 import type { WorkspaceTutorProfileStatus } from './workspaceTutorProfileStatus';
 
-export interface WorkspaceTutor {
-  id: number;
-  slug: string;
-  name: string;
-  firstName: string;
-  lastName: string;
-  initials: string;
-  /** One to three names from `GET /subjects`, main subject first; empty only in a draft. */
-  subjects: string[];
-  /** @maxLength 200 */
-  profileSummary: string;
-  university: string;
-  qualification: string;
-  /** @maxLength 4000 */
-  experience: string;
-  /** @maxLength 4000 */
-  education: string;
-  teachingIntro: string;
+export type WorkspaceTutor = TutorFields & {
+  /** As written, so a draft's can be half-finished. */
   teachingPoints: WorkspaceTeachingPoint[];
   profileStatus: WorkspaceTutorProfileStatus;
-  /** @maxLength 120 */
-  availability: string;
-  /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
-  intake: WorkspaceTutorIntake;
-  tint: string;
-  resources: Resource[];
-}
+};

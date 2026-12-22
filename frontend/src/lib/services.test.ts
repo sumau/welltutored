@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Service, WorkspaceService } from "@/client";
+import { makeService } from "@/lib/sample-records";
 import {
   formatDay,
   formatLength,
@@ -23,12 +24,11 @@ import {
   ukToday,
 } from "./services";
 
-const workshop: WorkspaceService = {
+const workshop: WorkspaceService = makeService({
   id: 4,
   way: "workshop",
   title: "Essay writing",
   note: "Planning and timing.",
-  description: null,
   subject: "English",
   level: "GCSE",
   pricePence: 4550,
@@ -37,11 +37,10 @@ const workshop: WorkspaceService = {
   intake: "limited",
   maxStudents: 6,
   startsAt: "2027-01-12",
-  endsAt: null,
   meetings: 1,
   schedule: "18:00–19:30",
   ended: false,
-};
+});
 
 test("a new Service is an undated one-to-one, 60 minutes, Places available", () => {
   const input = formToServiceInput(newServiceForm());

@@ -5,30 +5,19 @@ import * as React from "react";
 import { act } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ListedService } from "@/client";
+import { makeService } from "@/lib/sample-records";
 
-const service: ListedService = {
-  id: 1,
+const service: ListedService = makeService({
   way: "workshop",
   title: "Circle theorems",
-  note: null,
-  description: null,
   subject: "Maths",
-  level: null,
-  pricePence: null,
-  priceUnit: null,
-  minutes: null,
-  intake: "accepting",
-  maxStudents: null,
   startsAt: "2099-03-04",
-  endsAt: null,
-  meetings: null,
-  schedule: null,
   subjects: ["Maths"],
   tutorName: "Nora Lewis",
   tutorSlug: "nora-lewis",
   tutorTint: "#123456",
   tutorIntake: "accepting",
-};
+});
 // No subject of its own, so it covers all its Tutor's.
 const covering = { ...service, id: 2, title: "Exam clinic", subject: null, subjects: ["Maths", "Physics"], startsAt: "2099-04-04" };
 const past = { ...service, id: 3, title: "Unseen poetry", subject: "English", subjects: ["English"], startsAt: "2020-01-04" };

@@ -20,19 +20,19 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary List available tutors
  */
-export const listTutorsResponseProfileSummaryMax = 200;
+export const listTutorsResponseOneProfileSummaryMax = 200;
 
-export const listTutorsResponseExperienceMax = 4000;
+export const listTutorsResponseOneExperienceMax = 4000;
 
-export const listTutorsResponseEducationMax = 4000;
+export const listTutorsResponseOneEducationMax = 4000;
 
-export const listTutorsResponseTeachingPointsItemTitleMin = 2;
+export const listTutorsResponseOneAvailabilityMax = 120;
 
-export const listTutorsResponseTeachingPointsItemBodyMin = 10;
+export const listTutorsResponseTwoTeachingPointsItemTitleMin = 2;
 
-export const listTutorsResponseTeachingPointsMax = 3;
+export const listTutorsResponseTwoTeachingPointsItemBodyMin = 10;
 
-export const listTutorsResponseAvailabilityMax = 120;
+export const listTutorsResponseTwoTeachingPointsMax = 3;
 
 
 
@@ -44,17 +44,13 @@ export const ListTutorsResponseItem = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(listTutorsResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(listTutorsResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(listTutorsResponseExperienceMax),
-  "education": zod.string().max(listTutorsResponseEducationMax),
+  "experience": zod.string().max(listTutorsResponseOneExperienceMax),
+  "education": zod.string().max(listTutorsResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string().min(listTutorsResponseTeachingPointsItemTitleMin),
-  "body": zod.string().min(listTutorsResponseTeachingPointsItemBodyMin)
-})).max(listTutorsResponseTeachingPointsMax),
-  "availability": zod.string().max(listTutorsResponseAvailabilityMax),
+  "availability": zod.string().max(listTutorsResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -72,7 +68,12 @@ export const ListTutorsResponseItem = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string().min(listTutorsResponseTwoTeachingPointsItemTitleMin),
+  "body": zod.string().min(listTutorsResponseTwoTeachingPointsItemBodyMin)
+})).max(listTutorsResponseTwoTeachingPointsMax)
+}))
 export const ListTutorsResponse = zod.array(ListTutorsResponseItem)
 
 
@@ -87,19 +88,19 @@ export const GetTutorParams = zod.object({
   "slug": zod.coerce.string().min(getTutorPathSlugMin)
 })
 
-export const getTutorResponseOneProfileSummaryMax = 200;
+export const getTutorResponseOneOneProfileSummaryMax = 200;
 
-export const getTutorResponseOneExperienceMax = 4000;
+export const getTutorResponseOneOneExperienceMax = 4000;
 
-export const getTutorResponseOneEducationMax = 4000;
+export const getTutorResponseOneOneEducationMax = 4000;
 
-export const getTutorResponseOneTeachingPointsItemTitleMin = 2;
+export const getTutorResponseOneOneAvailabilityMax = 120;
 
-export const getTutorResponseOneTeachingPointsItemBodyMin = 10;
+export const getTutorResponseOneTwoTeachingPointsItemTitleMin = 2;
 
-export const getTutorResponseOneTeachingPointsMax = 3;
+export const getTutorResponseOneTwoTeachingPointsItemBodyMin = 10;
 
-export const getTutorResponseOneAvailabilityMax = 120;
+export const getTutorResponseOneTwoTeachingPointsMax = 3;
 
 export const getTutorResponseTwoServicesItemStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getTutorResponseTwoServicesItemEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -115,17 +116,13 @@ export const GetTutorResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(getTutorResponseOneProfileSummaryMax),
+  "profileSummary": zod.string().max(getTutorResponseOneOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(getTutorResponseOneExperienceMax),
-  "education": zod.string().max(getTutorResponseOneEducationMax),
+  "experience": zod.string().max(getTutorResponseOneOneExperienceMax),
+  "education": zod.string().max(getTutorResponseOneOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string().min(getTutorResponseOneTeachingPointsItemTitleMin),
-  "body": zod.string().min(getTutorResponseOneTeachingPointsItemBodyMin)
-})).max(getTutorResponseOneTeachingPointsMax),
-  "availability": zod.string().max(getTutorResponseOneAvailabilityMax),
+  "availability": zod.string().max(getTutorResponseOneOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -143,7 +140,12 @@ export const GetTutorResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-}).and(zod.object({
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string().min(getTutorResponseOneTwoTeachingPointsItemTitleMin),
+  "body": zod.string().min(getTutorResponseOneTwoTeachingPointsItemBodyMin)
+})).max(getTutorResponseOneTwoTeachingPointsMax)
+})).and(zod.object({
   "services": zod.array(zod.object({
   "id": zod.int(),
   "way": zod.enum(['one-to-one', 'pair', 'group', 'walking-talking-mock', 'workshop', 'revision-course']),
@@ -426,13 +428,13 @@ export const RetryWorkspaceEnquiryResponse = zod.object({
 /**
  * @summary Get or provision the authenticated workspace account
  */
-export const getWorkspaceSessionResponseTutorOneProfileSummaryMax = 200;
+export const getWorkspaceSessionResponseTutorOneOneProfileSummaryMax = 200;
 
-export const getWorkspaceSessionResponseTutorOneExperienceMax = 4000;
+export const getWorkspaceSessionResponseTutorOneOneExperienceMax = 4000;
 
-export const getWorkspaceSessionResponseTutorOneEducationMax = 4000;
+export const getWorkspaceSessionResponseTutorOneOneEducationMax = 4000;
 
-export const getWorkspaceSessionResponseTutorOneAvailabilityMax = 120;
+export const getWorkspaceSessionResponseTutorOneOneAvailabilityMax = 120;
 
 
 
@@ -450,18 +452,13 @@ export const GetWorkspaceSessionResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(getWorkspaceSessionResponseTutorOneProfileSummaryMax),
+  "profileSummary": zod.string().max(getWorkspaceSessionResponseTutorOneOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(getWorkspaceSessionResponseTutorOneExperienceMax),
-  "education": zod.string().max(getWorkspaceSessionResponseTutorOneEducationMax),
+  "experience": zod.string().max(getWorkspaceSessionResponseTutorOneOneExperienceMax),
+  "education": zod.string().max(getWorkspaceSessionResponseTutorOneOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(getWorkspaceSessionResponseTutorOneAvailabilityMax),
+  "availability": zod.string().max(getWorkspaceSessionResponseTutorOneOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -479,7 +476,13 @@ export const GetWorkspaceSessionResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-}),zod.null()]).optional()
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+})),zod.null()]).optional()
 })
 
 
@@ -625,8 +628,8 @@ export const DeleteWorkspaceResourceResponse = zod.void()
  * Undated first, in the site's order of ways to learn, then dated by start.
  * @summary List the current Tutor's Services, past included
  */
-export const listWorkspaceServicesResponseStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
-export const listWorkspaceServicesResponseEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listWorkspaceServicesResponseOneStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listWorkspaceServicesResponseOneEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 
 
 export const ListWorkspaceServicesResponseItem = zod.object({
@@ -642,12 +645,13 @@ export const ListWorkspaceServicesResponseItem = zod.object({
   "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
   "maxStudents": zod.int().nullable().describe('The most students at once.'),
-  "startsAt": zod.union([zod.string().regex(listWorkspaceServicesResponseStartsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
-  "endsAt": zod.union([zod.string().regex(listWorkspaceServicesResponseEndsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
+  "startsAt": zod.union([zod.string().regex(listWorkspaceServicesResponseOneStartsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
+  "endsAt": zod.union([zod.string().regex(listWorkspaceServicesResponseOneEndsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
   "meetings": zod.int().nullable(),
-  "schedule": zod.string().nullable(),
+  "schedule": zod.string().nullable()
+}).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.').and(zod.object({
   "ended": zod.boolean().describe('Dated and past its end, so listed under Past.')
-})
+}))
 export const ListWorkspaceServicesResponse = zod.array(ListWorkspaceServicesResponseItem)
 
 
@@ -687,8 +691,8 @@ export const CreateWorkspaceServiceBody = zod.object({
   "schedule": zod.string().nullish()
 }).describe('Blank text is stored as null. A `priceUnit` needs a `pricePence`; an `endsAt` needs a `startsAt` and must not be before it.')
 
-export const createWorkspaceServiceResponseStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
-export const createWorkspaceServiceResponseEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createWorkspaceServiceResponseOneStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createWorkspaceServiceResponseOneEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 
 
 export const CreateWorkspaceServiceResponse = zod.object({
@@ -704,12 +708,13 @@ export const CreateWorkspaceServiceResponse = zod.object({
   "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
   "maxStudents": zod.int().nullable().describe('The most students at once.'),
-  "startsAt": zod.union([zod.string().regex(createWorkspaceServiceResponseStartsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
-  "endsAt": zod.union([zod.string().regex(createWorkspaceServiceResponseEndsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
+  "startsAt": zod.union([zod.string().regex(createWorkspaceServiceResponseOneStartsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
+  "endsAt": zod.union([zod.string().regex(createWorkspaceServiceResponseOneEndsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
   "meetings": zod.int().nullable(),
-  "schedule": zod.string().nullable(),
+  "schedule": zod.string().nullable()
+}).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.').and(zod.object({
   "ended": zod.boolean().describe('Dated and past its end, so listed under Past.')
-})
+}))
 
 
 /**
@@ -756,8 +761,8 @@ export const UpdateWorkspaceServiceBody = zod.object({
   "schedule": zod.string().nullish()
 })
 
-export const updateWorkspaceServiceResponseStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
-export const updateWorkspaceServiceResponseEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateWorkspaceServiceResponseOneStartsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateWorkspaceServiceResponseOneEndsAtOneRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 
 
 export const UpdateWorkspaceServiceResponse = zod.object({
@@ -773,12 +778,13 @@ export const UpdateWorkspaceServiceResponse = zod.object({
   "minutes": zod.int().nullable().describe('The length of one lesson or meeting.'),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('A Service\'s Intake, the same values as a Tutor\'s.'),
   "maxStudents": zod.int().nullable().describe('The most students at once.'),
-  "startsAt": zod.union([zod.string().regex(updateWorkspaceServiceResponseStartsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
-  "endsAt": zod.union([zod.string().regex(updateWorkspaceServiceResponseEndsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
+  "startsAt": zod.union([zod.string().regex(updateWorkspaceServiceResponseOneStartsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
+  "endsAt": zod.union([zod.string().regex(updateWorkspaceServiceResponseOneEndsAtOneRegExp).describe('A UK calendar day, as `YYYY-MM-DD`, with no time.'),zod.null()]),
   "meetings": zod.int().nullable(),
-  "schedule": zod.string().nullable(),
+  "schedule": zod.string().nullable()
+}).describe('One offer by a Tutor. Dated if and only if it has `startsAt`.').and(zod.object({
   "ended": zod.boolean().describe('Dated and past its end, so listed under Past.')
-})
+}))
 
 
 /**
@@ -837,13 +843,13 @@ export const UpdateWorkspaceProfileBody = zod.object({
   "status": zod.enum(['draft', 'published']).optional()
 })
 
-export const updateWorkspaceProfileResponseProfileSummaryMax = 200;
+export const updateWorkspaceProfileResponseOneProfileSummaryMax = 200;
 
-export const updateWorkspaceProfileResponseExperienceMax = 4000;
+export const updateWorkspaceProfileResponseOneExperienceMax = 4000;
 
-export const updateWorkspaceProfileResponseEducationMax = 4000;
+export const updateWorkspaceProfileResponseOneEducationMax = 4000;
 
-export const updateWorkspaceProfileResponseAvailabilityMax = 120;
+export const updateWorkspaceProfileResponseOneAvailabilityMax = 120;
 
 
 
@@ -855,18 +861,13 @@ export const UpdateWorkspaceProfileResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(updateWorkspaceProfileResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(updateWorkspaceProfileResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(updateWorkspaceProfileResponseExperienceMax),
-  "education": zod.string().max(updateWorkspaceProfileResponseEducationMax),
+  "experience": zod.string().max(updateWorkspaceProfileResponseOneExperienceMax),
+  "education": zod.string().max(updateWorkspaceProfileResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(updateWorkspaceProfileResponseAvailabilityMax),
+  "availability": zod.string().max(updateWorkspaceProfileResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -884,19 +885,25 @@ export const UpdateWorkspaceProfileResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+}))
 
 
 /**
  * @summary Discard the current tutor profile draft
  */
-export const discardWorkspaceProfileDraftResponseProfileSummaryMax = 200;
+export const discardWorkspaceProfileDraftResponseOneProfileSummaryMax = 200;
 
-export const discardWorkspaceProfileDraftResponseExperienceMax = 4000;
+export const discardWorkspaceProfileDraftResponseOneExperienceMax = 4000;
 
-export const discardWorkspaceProfileDraftResponseEducationMax = 4000;
+export const discardWorkspaceProfileDraftResponseOneEducationMax = 4000;
 
-export const discardWorkspaceProfileDraftResponseAvailabilityMax = 120;
+export const discardWorkspaceProfileDraftResponseOneAvailabilityMax = 120;
 
 
 
@@ -908,18 +915,13 @@ export const DiscardWorkspaceProfileDraftResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(discardWorkspaceProfileDraftResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(discardWorkspaceProfileDraftResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(discardWorkspaceProfileDraftResponseExperienceMax),
-  "education": zod.string().max(discardWorkspaceProfileDraftResponseEducationMax),
+  "experience": zod.string().max(discardWorkspaceProfileDraftResponseOneExperienceMax),
+  "education": zod.string().max(discardWorkspaceProfileDraftResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(discardWorkspaceProfileDraftResponseAvailabilityMax),
+  "availability": zod.string().max(discardWorkspaceProfileDraftResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -937,19 +939,25 @@ export const DiscardWorkspaceProfileDraftResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+}))
 
 
 /**
  * @summary List tutor profiles for owner management
  */
-export const listWorkspaceTutorsResponseProfileSummaryMax = 200;
+export const listWorkspaceTutorsResponseOneProfileSummaryMax = 200;
 
-export const listWorkspaceTutorsResponseExperienceMax = 4000;
+export const listWorkspaceTutorsResponseOneExperienceMax = 4000;
 
-export const listWorkspaceTutorsResponseEducationMax = 4000;
+export const listWorkspaceTutorsResponseOneEducationMax = 4000;
 
-export const listWorkspaceTutorsResponseAvailabilityMax = 120;
+export const listWorkspaceTutorsResponseOneAvailabilityMax = 120;
 
 
 
@@ -961,18 +969,13 @@ export const ListWorkspaceTutorsResponseItem = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(listWorkspaceTutorsResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(listWorkspaceTutorsResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(listWorkspaceTutorsResponseExperienceMax),
-  "education": zod.string().max(listWorkspaceTutorsResponseEducationMax),
+  "experience": zod.string().max(listWorkspaceTutorsResponseOneExperienceMax),
+  "education": zod.string().max(listWorkspaceTutorsResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(listWorkspaceTutorsResponseAvailabilityMax),
+  "availability": zod.string().max(listWorkspaceTutorsResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -990,7 +993,13 @@ export const ListWorkspaceTutorsResponseItem = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+}))
 export const ListWorkspaceTutorsResponse = zod.array(ListWorkspaceTutorsResponseItem)
 
 
@@ -1005,13 +1014,13 @@ export const CreateWorkspaceTutorBody = zod.object({
   "name": zod.string().min(createWorkspaceTutorBodyNameMin)
 })
 
-export const createWorkspaceTutorResponseProfileSummaryMax = 200;
+export const createWorkspaceTutorResponseOneProfileSummaryMax = 200;
 
-export const createWorkspaceTutorResponseExperienceMax = 4000;
+export const createWorkspaceTutorResponseOneExperienceMax = 4000;
 
-export const createWorkspaceTutorResponseEducationMax = 4000;
+export const createWorkspaceTutorResponseOneEducationMax = 4000;
 
-export const createWorkspaceTutorResponseAvailabilityMax = 120;
+export const createWorkspaceTutorResponseOneAvailabilityMax = 120;
 
 
 
@@ -1023,18 +1032,13 @@ export const CreateWorkspaceTutorResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(createWorkspaceTutorResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(createWorkspaceTutorResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(createWorkspaceTutorResponseExperienceMax),
-  "education": zod.string().max(createWorkspaceTutorResponseEducationMax),
+  "experience": zod.string().max(createWorkspaceTutorResponseOneExperienceMax),
+  "education": zod.string().max(createWorkspaceTutorResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(createWorkspaceTutorResponseAvailabilityMax),
+  "availability": zod.string().max(createWorkspaceTutorResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -1052,7 +1056,13 @@ export const CreateWorkspaceTutorResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+}))
 
 
 /**
@@ -1066,13 +1076,13 @@ export const ArchiveWorkspaceTutorParams = zod.object({
   "id": zod.coerce.number().int().min(archiveWorkspaceTutorPathIdMin)
 })
 
-export const archiveWorkspaceTutorResponseProfileSummaryMax = 200;
+export const archiveWorkspaceTutorResponseOneProfileSummaryMax = 200;
 
-export const archiveWorkspaceTutorResponseExperienceMax = 4000;
+export const archiveWorkspaceTutorResponseOneExperienceMax = 4000;
 
-export const archiveWorkspaceTutorResponseEducationMax = 4000;
+export const archiveWorkspaceTutorResponseOneEducationMax = 4000;
 
-export const archiveWorkspaceTutorResponseAvailabilityMax = 120;
+export const archiveWorkspaceTutorResponseOneAvailabilityMax = 120;
 
 
 
@@ -1084,18 +1094,13 @@ export const ArchiveWorkspaceTutorResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(archiveWorkspaceTutorResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(archiveWorkspaceTutorResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(archiveWorkspaceTutorResponseExperienceMax),
-  "education": zod.string().max(archiveWorkspaceTutorResponseEducationMax),
+  "experience": zod.string().max(archiveWorkspaceTutorResponseOneExperienceMax),
+  "education": zod.string().max(archiveWorkspaceTutorResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(archiveWorkspaceTutorResponseAvailabilityMax),
+  "availability": zod.string().max(archiveWorkspaceTutorResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -1113,7 +1118,13 @@ export const ArchiveWorkspaceTutorResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+}))
 
 
 /**
@@ -1127,13 +1138,13 @@ export const RestoreWorkspaceTutorParams = zod.object({
   "id": zod.coerce.number().int().min(restoreWorkspaceTutorPathIdMin)
 })
 
-export const restoreWorkspaceTutorResponseProfileSummaryMax = 200;
+export const restoreWorkspaceTutorResponseOneProfileSummaryMax = 200;
 
-export const restoreWorkspaceTutorResponseExperienceMax = 4000;
+export const restoreWorkspaceTutorResponseOneExperienceMax = 4000;
 
-export const restoreWorkspaceTutorResponseEducationMax = 4000;
+export const restoreWorkspaceTutorResponseOneEducationMax = 4000;
 
-export const restoreWorkspaceTutorResponseAvailabilityMax = 120;
+export const restoreWorkspaceTutorResponseOneAvailabilityMax = 120;
 
 
 
@@ -1145,18 +1156,13 @@ export const RestoreWorkspaceTutorResponse = zod.object({
   "lastName": zod.string(),
   "initials": zod.string(),
   "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
-  "profileSummary": zod.string().max(restoreWorkspaceTutorResponseProfileSummaryMax),
+  "profileSummary": zod.string().max(restoreWorkspaceTutorResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
-  "experience": zod.string().max(restoreWorkspaceTutorResponseExperienceMax),
-  "education": zod.string().max(restoreWorkspaceTutorResponseEducationMax),
+  "experience": zod.string().max(restoreWorkspaceTutorResponseOneExperienceMax),
+  "education": zod.string().max(restoreWorkspaceTutorResponseOneEducationMax),
   "teachingIntro": zod.string(),
-  "teachingPoints": zod.array(zod.object({
-  "title": zod.string(),
-  "body": zod.string()
-})),
-  "profileStatus": zod.enum(['draft', 'published', 'archived']),
-  "availability": zod.string().max(restoreWorkspaceTutorResponseAvailabilityMax),
+  "availability": zod.string().max(restoreWorkspaceTutorResponseOneAvailabilityMax),
   "intake": zod.enum(['accepting', 'limited', 'full']).describe('The most open Intake among the Tutor\'s Services that can still be booked; `full` when there are none.'),
   "tint": zod.string(),
   "resources": zod.array(zod.object({
@@ -1174,7 +1180,13 @@ export const RestoreWorkspaceTutorResponse = zod.object({
   "publishedAt": zod.coerce.date(),
   "tint": zod.string()
 }))
-})
+}).describe('What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.').and(zod.object({
+  "teachingPoints": zod.array(zod.object({
+  "title": zod.string(),
+  "body": zod.string()
+})).describe('As written, so a draft\'s can be half-finished.'),
+  "profileStatus": zod.enum(['draft', 'published', 'archived'])
+}))
 
 
 /**
