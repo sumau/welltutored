@@ -26,8 +26,8 @@ Issues live in `sumau/welltutored` on GitHub.
   decisions as ADRs. Its config is in [docs/agents/](docs/agents/).
 - Design work uses `/impeccable`. Its shared settings are in
   `frontend/.impeccable/`.
-- Triage uses the labels `needs-triage`, `needs-info`, `ready-for-agent`,
-  `ready-for-human` and `wontfix`.
+- Triage uses the labels in
+  [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
 
 ## Claude Code skills
 
@@ -36,16 +36,15 @@ the same ones.
 
 - A skill used as published comes from a plugin that
   [.claude/settings.json](.claude/settings.json) enables and pins to one
-  commit. To upgrade, change the commit in a pull request. Today that is
-  mattpocock-skills and Impeccable.
+  commit. To upgrade, change the commit in a pull request.
 - A skill this project changes lives in `.claude/skills/`, with its source
   and commit noted in its `SKILL.md` and its licence kept beside it.
 
 Install the plugins once per clone: open Claude Code in the clone and trust
 the folder, which adds the pinned marketplaces, then run
-`claude plugin install mattpocock-skills@mattpocock --scope project` and
-`claude plugin install impeccable@impeccable --scope project`. The install
-fails if you run it before that first session.
+`claude plugin install <plugin> --scope project` for each entry in
+`enabledPlugins` in that settings file. The install fails if you run it
+before that first session.
 
 ## Make a change
 
