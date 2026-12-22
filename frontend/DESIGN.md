@@ -379,10 +379,12 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   the ones taking students.
 - **On Home:** the hero's tutor grid, one card per box: one column, two
   from `md`, three from `lg`.
-- **Subject icons:** on Home only, each subject has its 18px line icon just
+- **Subject icons:** on Home, each subject has its 18px line icon just
   before it, in the card's own indigo with no badge or fill, instead of commas
-  and "&". The icon lines up with the text below. A long list wraps between subjects. The icons are hidden from screen
-  readers.
+  and "&". The icon lines up with the text below. A long list wraps between
+  subjects. The icons are hidden from screen readers. Her profile shows her
+  subjects the same way under her name, with 20px icons; her card on the
+  enquiry page has none.
 - **Arrival:** on Home the cards are dealt onto the page once, 90ms apart
   (`.deal-in`), and not again when the subject filter brings them back.
 - **Loading:** while the tutors load, nothing shows: two invisible cards,

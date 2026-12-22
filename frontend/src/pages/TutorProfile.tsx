@@ -11,7 +11,7 @@ import { BackLink, ClosingBand, pillButton } from "@/components/PublicPage";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";
 import { ResourceTypeLabel } from "@/components/ResourceType";
-import { subjectsLine } from "@/lib/subjects";
+import { SubjectsWithIcons } from "@/components/SubjectsWithIcons";
 import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
 import {
   publicTutorQueryOptions,
@@ -293,7 +293,7 @@ export default function TutorProfile() {
             {tutor.name}
           </h1>
           <p className="text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">
-            {subjectsLine(tutor.subjects)}
+            <SubjectsWithIcons subjects={tutor.subjects} iconSize={20} strokeWidth={2} />
           </p>
           {/* A status line, not a pill, so it isn't mistaken for the button below. */}
           <p className="flex items-center gap-[8px] text-[15px] font-semibold text-foreground m-0 mb-[22px]" data-testid="tutor-intake">

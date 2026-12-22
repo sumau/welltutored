@@ -2,7 +2,7 @@ import * as React from "react";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import type { Tutor } from "@/client";
-import { subjectIcon } from "@/lib/subject-icons";
+import { SubjectsWithIcons } from "@/components/SubjectsWithIcons";
 import { subjectsLine } from "@/lib/subjects";
 import { intakeLabels, intakePillClasses, intakePillDotClasses } from "@/lib/intake";
 
@@ -43,22 +43,9 @@ export function TutorCard({
       </span>
       <h3 className="note-card-head m-0 pb-[10px] text-[clamp(26px,2.2vw,30px)] leading-[1] tracking-[-0.04em] font-bold [text-wrap:balance]">{tutor.name}</h3>
       <div className="note-card-body flex-1 text-[15px] [--rule:26px]">
-        {showIcons ? (
-          <b className="flex flex-wrap gap-x-[14px] text-[17px] font-bold" data-testid="subject-icons">
-            {tutor.subjects.map((subject, index) => {
-              const Icon = subjectIcon(subject);
-              return (
-                <span className="flex items-center gap-[6px]" key={subject}>
-                  {/* Pulled left by the icon's own padding, to line up with the text below. */}
-                  {Icon && <Icon className="shrink-0 -ml-[1.5px]" size={18} strokeWidth={2.25} aria-hidden="true" />}
-                  <span>{subject}{index < tutor.subjects.length - 1 && <span className="sr-only">, </span>}</span>
-                </span>
-              );
-            })}
-          </b>
-        ) : (
-          <b className="block text-[17px] font-bold [text-wrap:balance]">{subjectsLine(tutor.subjects)}</b>
-        )}
+        <b className="block text-[17px] font-bold [text-wrap:balance]">
+          {showIcons ? <SubjectsWithIcons subjects={tutor.subjects} iconSize={18} strokeWidth={2.25} /> : subjectsLine(tutor.subjects)}
+        </b>
         <span className="block text-[12.5px]">{tutor.university}, {tutor.qualification}</span>
         <p className="m-0 mt-[26px] min-h-[104px] line-clamp-4">
           {/* Two floats keep the end of the fourth line clear for the arrow:
