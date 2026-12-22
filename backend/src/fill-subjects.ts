@@ -10,8 +10,8 @@ import { isSubject, type Subject } from "./domain/subjects";
 import { servicesTable, tutorProfileDraftsTable, tutorsTable } from "./models";
 
 export const TUTOR_SUBJECTS: Record<string, Subject[]> = {
-  "Sciences/ Biology/ Classical Arabic": ["Science", "Biology", "Arabic"],
-  "Maths and Further Maths": ["Maths"],
+  "Sciences/ Biology/ Classical Arabic": ["Science", "Biology", "Classical Arabic"],
+  "Maths and Further Maths": ["Maths", "Further Maths"],
   "Biology and Chemistry- KS3 and GCSE": ["Biology", "Chemistry"],
   "Physics & Science": ["Physics", "Science"],
   // The sample content, so the script can be rehearsed locally.
