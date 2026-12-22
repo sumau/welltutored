@@ -239,7 +239,7 @@ test("her open Services are listed; full ones are left out", async () => {
   try {
     const labels = Array.from(rendered.container.querySelectorAll("[data-testid=enquiry-how-to-learn] label"))
       .map((label) => label.textContent);
-    assert.deepEqual(labels, ["One-to-one · GCSE English", "Workshop · GCSE English · Sat 7 Mar", "Not sure yet"]);
+    assert.deepEqual(labels, ["One-to-one · GCSE English", "Workshop · Essay writing · Sat 7 Mar", "Not sure yet"]);
   } finally {
     await cleanupEnquiry(rendered);
   }
