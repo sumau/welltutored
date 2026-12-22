@@ -5,8 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CalendarDays, Copy, Edit, Plus, Trash2 } from "lucide-react";
 import {
-  getListWorkspaceServicesQueryKey,
   useDeleteWorkspaceService,
+  useGetWorkspaceSession,
   useListWaysToLearn,
   useListWorkspaceServices,
   type WayToLearnInfo,
@@ -25,13 +25,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { intakePillDotClasses } from "@/lib/intake";
+import { intakeLabels, intakePillDotClasses } from "@/lib/intake";
+import { invalidateServiceQueries } from "@/lib/service-queries";
 import { serviceStatus, serviceTitle, ukToday } from "@/lib/services";
 
 // "Your Services" on the Workspace dashboard: the signed-in Tutor's current
 // Services in the API's order (ongoing by Way to learn, then dated by start),
 // and the ended ones under Past, most recent first.
 export function YourServices() {
+  const { data: session } = useGetWorkspaceSession();
   const { data: services, isLoading } = useListWorkspaceServices();
   const { data: ways } = useListWaysToLearn();
   const deleteService = useDeleteWorkspaceService();
@@ -47,7 +49,7 @@ export function YourServices() {
       {
         onSuccess: () => {
           toast.success("Service deleted.");
-          void queryClient.invalidateQueries({ queryKey: getListWorkspaceServicesQueryKey() });
+          invalidateServiceQueries(queryClient, session?.tutor?.slug);
         },
         onError: () => toast.error("Couldn't delete this Service."),
       },
@@ -70,6 +72,17 @@ export function YourServices() {
           <p className="text-sm text-muted-foreground mt-2 max-w-xl">
             Each thing you offer: a one-to-one, a pair, a mock on a set date. They go live on your profile as soon as you save, while it's published.
           </p>
+          {services && session?.tutor && (
+            <p className="text-sm mt-2 max-w-xl" data-testid="your-intake">
+              {current.length > 0 ? (
+                <>
+                  Visitors see: <strong className="font-semibold">{intakeLabels[session.tutor.intake]}</strong>. This comes from your Services.
+                </>
+              ) : (
+                "Add a Service to receive enquiries."
+              )}
+            </p>
+          )}
         </div>
         <Link href="/workspace/services/new">
           <Button className="gap-2"><Plus size={14} /> Add Service</Button>

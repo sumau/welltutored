@@ -31,6 +31,7 @@ export interface WorkspaceTutor {
   profileStatus: WorkspaceTutorProfileStatus;
   /** @maxLength 120 */
   availability: string;
+  /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
   intake: WorkspaceTutorIntake;
   tint: string;
   resources: Resource[];

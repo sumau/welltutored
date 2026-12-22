@@ -34,7 +34,6 @@ export * from './tutorIntake';
 export * from './tutorLink';
 export * from './tutorProfile';
 export * from './tutorProfileUpdate';
-export * from './tutorProfileUpdateIntake';
 export * from './tutorProfileUpdateStatus';
 export * from './tutorProfileUpdateTint';
 export * from './tutorStubInput';

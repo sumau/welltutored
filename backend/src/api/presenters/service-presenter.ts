@@ -1,5 +1,5 @@
 import type { ServiceRow, TutorRow } from "../../models";
-import { hasEnded } from "../../domain/services";
+import { hasEnded, type Intake } from "../../domain/services";
 import { wayOrder } from "../../domain/ways-to-learn";
 import { normalizeTutorTint } from "../../domain/tutor-accents";
 import { publicTutorSlug } from "../../domain/tutor-slugs";
@@ -33,16 +33,16 @@ export function toPublicService(service: ServiceRow) {
 }
 
 /** A Service on What's on, with the Tutor who offers it. */
-export function toListedService(row: {
-  service: ServiceRow;
-  tutor: Pick<TutorRow, "name" | "tint" | "intake">;
-}) {
+export function toListedService(
+  row: { service: ServiceRow; tutor: Pick<TutorRow, "name" | "tint"> },
+  tutorIntake: Intake,
+) {
   return {
     ...toPublicService(row.service),
     tutorName: row.tutor.name,
     tutorSlug: publicTutorSlug(row.tutor.name),
     tutorTint: normalizeTutorTint(row.tutor.tint),
-    tutorIntake: row.tutor.intake,
+    tutorIntake,
   };
 }
 

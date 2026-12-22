@@ -201,6 +201,9 @@ These rules apply to everything the Workspace publishes:
 - Public routes read published tutor and resource state.
 - Publishing validates the complete object before changing its status.
 - Discarding a tutor profile draft restores the published profile.
+- A Tutor's [Intake](../GLOSSARY.md#the-public-site) isn't part of her profile
+  or its draft. The API works it out from her Services on each read, so saving
+  a Service changes it at once.
 - Archived tutors must be restored before editing.
 - A tutor account can edit its own resources; an Owner can manage all Workspace
   records.

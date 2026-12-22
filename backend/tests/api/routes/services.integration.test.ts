@@ -340,3 +340,43 @@ test("the Workspace lists every one of the Tutor's Services, marking the ended",
   assert.deepEqual(ended.sort(), [`Ended ${runId}`, `Ended longer ${runId}`].sort());
   assert.equal(response.body[0].title, `One ${runId}`);
 });
+
+test("a Tutor's Intake follows her Services everywhere it is shown", async () => {
+  await db.delete(servicesTable).where(inArray(servicesTable.tutorId, [tutorId, otherTutorId]));
+  type Named = { name: string; intake: string };
+  const slug = publicTutorSlug(tutorName);
+  const shown = async () => {
+    const [list, profile, session] = await Promise.all([
+      request<Named[]>("/api/tutors"),
+      request<Named>(`/api/tutors/${slug}`),
+      request<{ tutor: Named }>("/api/workspace/me", asTutor("GET")),
+    ]);
+    return [
+      list.body.find((tutor) => tutor.name === tutorName)?.intake,
+      profile.body.intake,
+      session.body.tutor.intake,
+    ];
+  };
+  assert.deepEqual(await shown(), ["full", "full", "full"]);
+
+  const oneToOne = await request("/api/workspace/services", asTutor("POST", { way: "one-to-one", intake: "limited" }));
+  assert.deepEqual(await shown(), ["limited", "limited", "limited"]);
+
+  // An open Service that starts today can't be booked, so it doesn't count.
+  const workshop = await request(
+    "/api/workspace/services",
+    asTutor("POST", { way: "workshop", intake: "accepting", startsAt: fromNow(0) }),
+  );
+  assert.deepEqual(await shown(), ["limited", "limited", "limited"]);
+  const listed = await request<{ id: number; tutorIntake: string }[]>("/api/services?when=upcoming");
+  assert.equal(listed.body.find((item) => item.id === workshop.body.id)?.tutorIntake, "limited");
+
+  await request(`/api/workspace/services/${workshop.body.id}`, asTutor("PATCH", { startsAt: fromNow(2) }));
+  assert.deepEqual(await shown(), ["accepting", "accepting", "accepting"]);
+
+  // Another Tutor's Services make no difference to hers.
+  await request("/api/workspace/services", as(otherUserId, "POST", { way: "pair", intake: "accepting" }));
+  await request(`/api/workspace/services/${workshop.body.id}`, asTutor("DELETE"));
+  await request(`/api/workspace/services/${oneToOne.body.id}`, asTutor("DELETE"));
+  assert.deepEqual(await shown(), ["full", "full", "full"]);
+});

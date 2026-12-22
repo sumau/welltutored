@@ -38,7 +38,8 @@ export const tutorProfileDraftsTable = pgTable(
       .notNull()
       .default([]),
     availability: text("availability").notNull().default(""),
-    intake: tutorIntake("intake").notNull(),
+    // Unused, like `tutors.intake`: Intake comes from the Services. Both go in issue #215.
+    intake: tutorIntake("intake").notNull().default("accepting"),
     tint: text("tint").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })

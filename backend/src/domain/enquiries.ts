@@ -1,7 +1,5 @@
-import type { tutorsTable } from "../models";
+import type { Intake } from "./services";
 
-export function canReceivePublicEnquiries(
-  tutor: Pick<typeof tutorsTable.$inferSelect, "intake">,
-) {
-  return tutor.intake !== "full";
+export function canReceivePublicEnquiries(tutorIntake: Intake) {
+  return tutorIntake !== "full";
 }

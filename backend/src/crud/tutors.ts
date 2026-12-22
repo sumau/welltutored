@@ -12,10 +12,13 @@ import {
 export type Tutor = typeof tutorsTable.$inferSelect;
 export type TutorProfileStatus = Tutor["profileStatus"];
 
-/** The profile fields a Workspace edit writes, to a draft or to the published row. */
+/**
+ * The profile fields a Workspace edit writes, to a draft or to the published
+ * row. Intake is left out: it comes from the Tutor's Services.
+ */
 export type TutorProfileValues = Omit<
   typeof tutorProfileDraftsTable.$inferInsert,
-  "id" | "tutorId" | "createdAt" | "updatedAt"
+  "id" | "tutorId" | "intake" | "createdAt" | "updatedAt"
 >;
 
 export async function findPublishedTutor(slug: string) {
@@ -166,7 +169,6 @@ export async function newDraftTutor(
     teachingIntro: "",
     teachingPoints: [],
     availability: "",
-    intake: "full",
     tint,
     profileStatus: "draft",
     slug: await uniqueTutorSlug(name),

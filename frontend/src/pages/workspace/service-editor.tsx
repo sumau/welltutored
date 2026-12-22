@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { invalidateServiceQueries } from "@/lib/service-queries";
 import { toast } from "sonner";
 import { AlertCircle, ArrowLeft, Copy, Loader2, Trash2 } from "lucide-react";
 import {
@@ -132,8 +133,7 @@ export default function WorkspaceServiceEditor() {
     setSaveError(null);
   }, [service, original, isNew, serviceId, duplicateOf, form]);
 
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: getListWorkspaceServicesQueryKey() });
+  const refresh = () => invalidateServiceQueries(queryClient, session?.tutor?.slug);
 
   const onSubmit = (values: ServiceFormValues) => {
     setSaveError(null);
@@ -149,7 +149,7 @@ export default function WorkspaceServiceEditor() {
         {
           onSuccess: () => {
             toast.success("Service saved.");
-            void refresh();
+            refresh();
             setLocation("/workspace");
           },
           onError,
@@ -161,7 +161,7 @@ export default function WorkspaceServiceEditor() {
         {
           onSuccess: () => {
             toast.success("Service added.");
-            void refresh();
+            refresh();
             setLocation("/workspace");
           },
           onError,
@@ -177,7 +177,7 @@ export default function WorkspaceServiceEditor() {
       {
         onSuccess: () => {
           toast.success("Service deleted.");
-          void refresh();
+          refresh();
           setLocation("/workspace");
         },
         onError: (error) => toast.error(serverMessage(error, "Couldn't delete this Service.")),

@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+ */
 export type TutorIntake = typeof TutorIntake[keyof typeof TutorIntake];
 
 

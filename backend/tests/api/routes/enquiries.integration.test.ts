@@ -9,6 +9,7 @@ import { clerkClient } from "@clerk/express";
 import { db, pool } from "../../../src/core/db";
 import {
   enquiriesTable,
+  servicesTable,
   tutorsTable,
   workspaceAccountsTable,
 } from "../../../src/models";
@@ -144,7 +145,6 @@ function tutorRow(
       { title: "Clarity", body: "We make difficult sources easier to understand." },
     ],
     availability: "Weekday evenings after 4pm",
-    intake: "accepting",
     tint: `#${runId.slice(index, index + 6)}`,
     ...overrides,
   };
@@ -191,12 +191,21 @@ before(async () => {
     .values([
       tutorRow(0, tutorSlug, tutorName),
       tutorRow(1, otherTutorSlug, otherTutorName),
-      tutorRow(2, fullTutorSlug, fullTutorName, { intake: "full" }),
+      tutorRow(2, fullTutorSlug, fullTutorName),
       tutorRow(3, draftTutorSlug, draftTutorName, { profileStatus: "draft" }),
     ])
     .returning({ id: tutorsTable.id, slug: tutorsTable.slug });
   tutorId = tutors.find((tutor) => tutor.slug === tutorSlug)!.id;
   otherTutorId = tutors.find((tutor) => tutor.slug === otherTutorSlug)!.id;
+
+  // The full Tutor's only Service is full; the draft Tutor would be open.
+  await db.insert(servicesTable).values(
+    tutors.map(({ id, slug }) => ({
+      tutorId: id,
+      way: "one-to-one" as const,
+      intake: slug === fullTutorSlug ? ("full" as const) : ("accepting" as const),
+    })),
+  );
 
   await db.insert(workspaceAccountsTable).values([
     {
@@ -300,6 +309,23 @@ test("an invalid enquiry is rejected and nothing is saved", async () => {
     .from(enquiriesTable)
     .where(inArray(enquiriesTable.tutorId, [fullTutorId, draftTutorId]));
   assert.deepEqual(saved, []);
+});
+
+test("a Tutor takes enquiries while any one of her Services is open", async () => {
+  const [full] = await db
+    .select({ id: tutorsTable.id })
+    .from(tutorsTable)
+    .where(eq(tutorsTable.slug, fullTutorSlug));
+  const [open] = await db
+    .insert(servicesTable)
+    .values({ tutorId: full.id, way: "pair", intake: "limited" })
+    .returning();
+  try {
+    assert.equal((await submitEnquiry({ tutorSlug: fullTutorSlug })).response.status, 201);
+  } finally {
+    await db.delete(servicesTable).where(eq(servicesTable.id, open.id));
+    await db.delete(enquiriesTable).where(eq(enquiriesTable.tutorId, full.id));
+  }
 });
 
 test("the workspace lists enquiries only to the people who may see them", async () => {

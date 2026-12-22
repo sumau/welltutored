@@ -5,6 +5,7 @@ import {
   ListWaysToLearnResponse,
 } from "../schemas";
 import {
+  findTutorIntakes,
   listCurrentPublishedServices,
   listPastServices,
   listUpcomingServices,
@@ -30,8 +31,13 @@ router.get("/services", async (req, res): Promise<void> => {
     query.data.when === "upcoming"
       ? await listUpcomingServices(today)
       : await listPastServices(today, PAST_SERVICES_SHOWN);
+  const intakes = await findTutorIntakes([...new Set(rows.map((row) => row.tutor.id))], today);
   setPublicTutorCacheHeaders(res);
-  res.json(ListServicesResponse.parse(rows.map(toListedService)));
+  res.json(
+    ListServicesResponse.parse(
+      rows.map((row) => toListedService(row, intakes.get(row.tutor.id)!)),
+    ),
+  );
 });
 
 router.get("/ways-to-learn", async (_req, res): Promise<void> => {

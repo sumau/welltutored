@@ -7,6 +7,8 @@ import {
   findTutor,
   findWorkspaceTutor,
 } from "../../crud/tutors";
+import { findTutorIntake } from "../../crud/services";
+import { ukDate } from "../../domain/uk-time";
 import { toTutorResponse } from "../presenters/tutor-presenter";
 
 const router: IRouter = Router();
@@ -28,6 +30,7 @@ router.get("/workspace/me", async (req, res): Promise<void> => {
       tutor: editableTutor
         ? toTutorResponse(
             editableTutor,
+            await findTutorIntake(editableTutor.id, ukDate(new Date())),
             [],
             publicTutorSlug(tutor?.name ?? editableTutor.name),
           )

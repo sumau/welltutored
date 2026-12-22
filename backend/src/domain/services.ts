@@ -4,6 +4,8 @@
 // current until that last day is over, so a run still shows while under way;
 // booking closes on its start day.
 
+import type { ServiceRow } from "../models";
+
 type ServiceDates = { startsAt: string | null; endsAt: string | null };
 
 /** The short description is shown in full on cards, so it is capped. */
@@ -21,6 +23,30 @@ export function serviceLastDay({ startsAt, endsAt }: ServiceDates): string | nul
 export function hasEnded(row: ServiceDates, today: string): boolean {
   const last = serviceLastDay(row);
   return last != null && last < today;
+}
+
+/** Whether it can still be booked: undated, or `today` is before its start day. */
+function isOpenForBooking({ startsAt }: Pick<ServiceDates, "startsAt">, today: string): boolean {
+  return startsAt == null || startsAt > today;
+}
+
+export type Intake = ServiceRow["intake"];
+
+/**
+ * A Tutor's Intake: the most open one among her Services that can still be
+ * booked, and `full` when there are none. It is worked out on each read and
+ * never stored, because a Service starting changes it overnight.
+ */
+export function deriveTutorIntake(
+  services: Pick<ServiceRow, "intake" | "startsAt">[],
+  today: string,
+): Intake {
+  const intakes = services
+    .filter((service) => isOpenForBooking(service, today))
+    .map((service) => service.intake);
+  if (intakes.includes("accepting")) return "accepting";
+  if (intakes.includes("limited")) return "limited";
+  return "full";
 }
 
 /**

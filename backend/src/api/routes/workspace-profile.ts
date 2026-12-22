@@ -13,9 +13,11 @@ import {
   saveTutorDraft,
   type Tutor,
 } from "../../crud/tutors";
+import { findTutorIntake } from "../../crud/services";
 import { listPublishedResourcesByTutor } from "../../crud/resources";
 import { applyTutorDraft } from "../../domain/tutor-drafts";
 import { truncateAtWordBoundary } from "../../domain/text";
+import { ukDate } from "../../domain/uk-time";
 import { splitTutorName } from "../../domain/tutor-names";
 import { publicTutorSlug } from "../../domain/tutor-slugs";
 import { normalizeTutorTint } from "../../domain/tutor-accents";
@@ -108,7 +110,6 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     teachingIntro: body.data.teachingIntro ?? editableTutor.teachingIntro,
     teachingPoints: body.data.teachingPoints ?? editableTutor.teachingPoints,
     availability: (body.data.availability ?? editableTutor.availability).trim(),
-    intake: body.data.intake ?? editableTutor.intake,
     tint: body.data.tint ?? normalizeTutorTint(editableTutor.tint),
   };
   if (
@@ -135,7 +136,6 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     teachingIntro: truncateAtWordBoundary(publishableProfile.teachingIntro, 200),
     teachingPoints: publishableProfile.teachingPoints,
     availability: publishableProfile.availability,
-    intake: publishableProfile.intake,
     tint: publishableProfile.tint,
   };
 
@@ -158,10 +158,12 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     throw error;
   }
   const resources = await listPublishedResourcesByTutor(tutor.id);
+  const intake = await findTutorIntake(tutor.id, ukDate(new Date()));
   res.json(
     UpdateWorkspaceProfileResponse.parse({
       ...toTutorResponse(
         tutor,
+        intake,
         resources.map(({ resource, author }) =>
           toResourceSummary(resource, author, author.slug),
         ),
@@ -196,11 +198,13 @@ router.delete("/workspace/profile/draft", async (req, res): Promise<void> => {
   await deleteTutorDraft(tutor.id);
 
   const resources = await listPublishedResourcesByTutor(tutor.id);
+  const intake = await findTutorIntake(tutor.id, ukDate(new Date()));
 
   res.json(
     DiscardWorkspaceProfileDraftResponse.parse(
       toTutorResponse(
         tutor,
+        intake,
         resources.map(({ resource, author }) =>
           toResourceSummary(resource, author, author.slug),
         ),

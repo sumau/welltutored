@@ -13,8 +13,10 @@ import {
   markEnquiryDelivered,
   markEnquiryFailed,
 } from "../../crud/enquiries";
+import { findTutorIntake } from "../../crud/services";
 import { findPublishedTutor } from "../../crud/tutors";
 import { canReceivePublicEnquiries } from "../../domain/enquiries";
+import { ukDate } from "../../domain/uk-time";
 import {
   requireApproved,
   requireWorkspaceAccount as workspaceAccount,
@@ -88,7 +90,8 @@ router.post("/enquiries", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Please select an available tutor." });
     return;
   }
-  if (!canReceivePublicEnquiries(tutor)) {
+  const intake = await findTutorIntake(tutor.id, ukDate(new Date()));
+  if (!canReceivePublicEnquiries(intake)) {
     res.status(400).json({ error: "Please select an available tutor." });
     return;
   }

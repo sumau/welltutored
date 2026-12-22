@@ -723,7 +723,10 @@ components:
           items:
             $ref: "#/components/schemas/TeachingPoint"
         availability: { type: string, maxLength: 120 }
-        intake: { type: string, enum: [accepting, limited, full] }
+        intake:
+          description: The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+          type: string
+          enum: [accepting, limited, full]
         tint: { type: string }
         resources:
           type: array
@@ -752,7 +755,10 @@ components:
             $ref: "#/components/schemas/WorkspaceTeachingPoint"
         profileStatus: { type: string, enum: [draft, published, archived] }
         availability: { type: string, maxLength: 120 }
-        intake: { type: string, enum: [accepting, limited, full] }
+        intake:
+          description: The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
+          type: string
+          enum: [accepting, limited, full]
         tint: { type: string }
         resources:
           type: array
@@ -911,7 +917,6 @@ components:
           items:
             $ref: "#/components/schemas/WorkspaceTeachingPoint"
         availability: { type: string, maxLength: 120 }
-        intake: { type: string, enum: [accepting, limited, full] }
         tint:
           type: string
           enum: ["#D98F7F", "#D8B267", "#B5A1CC", "#83B7B0", "#9DBB83", "#8EA8CE", "#C98B9B", "#A88DBD", "#7FA6A0", "#8B9FC2", "#D08C76", "#C2A06E", "#B48C9E", "#8C8FB5", "#73A9A1", "#8FAE7E", "#A997C7", "#7899B5", "#C18A9A", "#9C9A72"]

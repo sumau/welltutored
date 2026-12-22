@@ -23,6 +23,8 @@ import {
   requireOwner,
   requireWorkspaceAccount as workspaceAccount,
 } from "../deps";
+import { findTutorIntake, findTutorIntakes } from "../../crud/services";
+import { ukDate } from "../../domain/uk-time";
 import { toTutorResponse } from "../presenters/tutor-presenter";
 
 const router: IRouter = Router();
@@ -32,6 +34,10 @@ router.get("/workspace/tutors", async (req, res): Promise<void> => {
   if (!account || !requireOwner(account, res)) return;
 
   const tutors = await listTutors();
+  const intakes = await findTutorIntakes(
+    tutors.map((tutor) => tutor.id),
+    ukDate(new Date()),
+  );
   const drafts = await listTutorDrafts();
   const draftsByTutorId = new Map(drafts.map((draft) => [draft.tutorId, draft]));
   res.json(
@@ -39,6 +45,7 @@ router.get("/workspace/tutors", async (req, res): Promise<void> => {
       tutors.map((tutor) =>
         toTutorResponse(
             tutor,
+          intakes.get(tutor.id)!,
           [],
           publicTutorSlug(tutor.name),
         ),
@@ -67,7 +74,8 @@ router.post("/workspace/tutors", async (req, res): Promise<void> => {
   const tutor = await createTutor(draft);
 
   res.status(201).json(
-    CreateWorkspaceTutorResponse.parse(toTutorResponse(tutor)),
+    // A new Tutor has no Services yet.
+    CreateWorkspaceTutorResponse.parse(toTutorResponse(tutor, "full")),
   );
 });
 
@@ -89,7 +97,9 @@ router.post("/workspace/tutors/:id", async (req, res): Promise<void> => {
 
   const archived = await setTutorProfileStatus(params.data.id, "archived");
 
-  res.json(ArchiveWorkspaceTutorResponse.parse(toTutorResponse(archived)));
+  const intake = await findTutorIntake(archived.id, ukDate(new Date()));
+
+  res.json(ArchiveWorkspaceTutorResponse.parse(toTutorResponse(archived, intake)));
 });
 
 router.put("/workspace/tutors/:id", async (req, res): Promise<void> => {
@@ -110,7 +120,9 @@ router.put("/workspace/tutors/:id", async (req, res): Promise<void> => {
 
   const restored = await setTutorProfileStatus(params.data.id, "draft");
 
-  res.json(RestoreWorkspaceTutorResponse.parse(toTutorResponse(restored)));
+  const intake = await findTutorIntake(restored.id, ukDate(new Date()));
+
+  res.json(RestoreWorkspaceTutorResponse.parse(toTutorResponse(restored, intake)));
 });
 
 router.delete("/workspace/tutors/:id", async (req, res): Promise<void> => {
