@@ -47,7 +47,7 @@ const oneToOne: Service = {
   meetings: null,
   schedule: null,
 };
-const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00" };
+const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00", description: "We plan an essay together.\n\nThen you write one." };
 const fullPair: Service = { ...oneToOne, id: 9, way: "pair", intake: "full" };
 const aliceProfile: TutorProfile = { ...alice, services: [oneToOne, workshop, fullPair], pastServices: [] };
 const ways = [
@@ -179,21 +179,26 @@ async function chooseWay(container: HTMLDivElement, id: number | "not-sure") {
   await settle();
 }
 
-test("choosing a tutor rewrites the link in place and names her under the title", async () => {
+test("choosing a tutor rewrites the link in place and names her under the title, linked to her profile", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
   try {
     const historyLength = history.length;
 
     assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")?.value, "alice-smith");
     assert.match(rendered.container.textContent ?? "", /Alice reads every enquiry/);
+    const tutorLink = () => rendered.container.querySelector<HTMLAnchorElement>("[data-testid=enquiry-tutor-link]");
+    assert.equal(tutorLink()?.textContent, "Alice");
+    assert.equal(tutorLink()?.getAttribute("href"), "/tutors/alice-smith");
 
     await chooseTutor(rendered.container, "bea-jones");
     assert.equal(location.pathname + location.search, "/enquire?tutor=bea-jones");
     assert.match(rendered.container.textContent ?? "", /Bea reads every enquiry/);
+    assert.equal(tutorLink()?.getAttribute("href"), "/tutors/bea-jones");
 
     await chooseTutor(rendered.container, "");
     assert.equal(location.pathname + location.search, "/enquire");
     assert.match(rendered.container.textContent ?? "", /The tutor reads every enquiry/);
+    assert.equal(tutorLink(), null);
 
     // Replaced, not pushed: Back still leaves the page.
     assert.equal(history.length, historyLength);
@@ -240,14 +245,14 @@ test("her open Services are listed; full ones are left out", async () => {
   }
 });
 
-test("arriving from Book a place starts with the workshop chosen and its summary shown, on a phone too", async () => {
+test("arriving from Book a place starts with the workshop chosen and its tile shown, on a phone too", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
   try {
     const { container } = rendered;
     assert.equal(container.querySelector<HTMLInputElement>("#enquiry-way-8")?.checked, true);
     assert.equal(visibleTitle(container), "Book a place");
     assert.match(container.textContent ?? "", /Alice will email you to confirm your place/);
-    const summary = container.querySelector("[data-testid=service-summary]")!.parentElement!;
+    const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
     assert.equal(summary.classList.contains("hidden"), false);
     assert.equal(container.querySelector("[data-testid=enquiry-tutor-card]"), null);
   } finally {
@@ -255,7 +260,17 @@ test("arriving from Book a place starts with the workshop chosen and its summary
   }
 });
 
-test("choosing on the form keeps what's typed, follows in the link and title, and adds no summary on a phone", async () => {
+test("a Service's long description isn't shown for now", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
+  try {
+    assert.ok(rendered.container.querySelector("[data-testid=service-card-8]"));
+    assert.doesNotMatch(rendered.container.textContent ?? "", /We plan an essay together/);
+  } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("choosing on the form keeps what's typed, follows in the link and title, and adds no tile on a phone", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
   try {
     const { container } = rendered;
@@ -270,14 +285,14 @@ test("choosing on the form keeps what's typed, follows in the link and title, an
     assert.equal(location.search, "?tutor=alice-smith&service=8");
     assert.equal(visibleTitle(container), "Book a place");
     assert.equal(container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value, "Eleanor James");
-    const summary = container.querySelector("[data-testid=service-summary]")!.parentElement!;
+    const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
     assert.equal(summary.classList.contains("hidden"), true);
     assert.equal(summary.classList.contains("lg:flex"), true);
 
     await chooseWay(container, "not-sure");
     assert.equal(location.search, "?tutor=alice-smith");
     assert.equal(visibleTitle(container), "Make an enquiry");
-    assert.equal(container.querySelector("[data-testid=service-summary]"), null);
+    assert.equal(container.querySelector("[data-testid^=service-card-]"), null);
     assert.equal(history.length, historyLength);
   } finally {
     await cleanupEnquiry(rendered);

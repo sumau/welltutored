@@ -19,11 +19,13 @@ export function enquirySteps(): EnquiryStep[] {
   ];
 }
 
-// /enquire's line under the title. It names the tutor once she is chosen, and
-// for a booking says the place isn't held until she confirms it.
+// /enquire's line under the title, in parts so the page can make her name a
+// link to her profile. It names the tutor once she is chosen, and for a
+// booking says the place isn't held until she confirms it.
 export function enquiryReassurance(firstName?: string, booking = false) {
-  const who = firstName ?? "The tutor";
-  return booking
-    ? `No account needed. ${who} will email you to confirm your place.`
-    : `No account needed. ${who} reads every enquiry and replies herself.`;
+  return {
+    lead: "No account needed.",
+    who: firstName ?? "The tutor",
+    rest: booking ? "will email you to confirm your place." : "reads every enquiry and replies herself.",
+  };
 }

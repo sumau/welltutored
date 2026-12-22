@@ -337,22 +337,9 @@ export default function WorkspaceServiceEditor() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={labelClass}>Long description (optional)</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} className="min-h-[140px] rounded-none border-border bg-transparent shadow-none resize-y text-sm leading-relaxed" />
-                  </FormControl>
-                  <FormDescription className="text-xs">
-                    Shown under "What happens on the day" when a parent books. Leave it blank and that link doesn't appear. Leave a blank line between paragraphs.
-                  </FormDescription>
-                  <FormMessage className="text-xs" />
-                </FormItem>
-              )}
-            />
+            {/* The long description is hidden for now, until Tutors ask for
+                it. It stays in the form values, so saving keeps any already
+                written. */}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <FormField
