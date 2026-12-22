@@ -34,7 +34,7 @@ Enquiry is the main thing a visitor does.
   role models as well as teachers.
 - A small, hand-picked group of named Tutors (up to about 15), not an open
   marketplace. The Owner chooses every Tutor. It may grow, but not to the
-  point of needing search, filters or ratings.
+  point of needing search, ratings or any filter beyond subject.
 - Each Tutor decides what she offers, and can give each Service its own
   title and description in her own words; no two profiles need offer the
   same menu.

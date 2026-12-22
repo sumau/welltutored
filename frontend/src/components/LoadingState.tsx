@@ -2,8 +2,8 @@ import * as React from "react";
 import type { Tutor } from "@/client";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
 
-// A subject icon, then one line each of name, subject and university. The card
-// holds the icon row and the summary's four lines even when they're empty.
+// One line each of name, subject and university. The card holds the summary's
+// four lines even when they're empty.
 const placeholderTutor = {
   name: "Tutor",
   subjects: ["Subject"],

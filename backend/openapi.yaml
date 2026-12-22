@@ -1072,8 +1072,12 @@ components:
       allOf:
         - $ref: "#/components/schemas/Service"
         - type: object
-          required: [tutorName, tutorSlug, tutorTint, tutorIntake]
+          required: [subjects, tutorName, tutorSlug, tutorTint, tutorIntake]
           properties:
+            subjects:
+              type: array
+              items: { type: string }
+              description: What the Service covers, its own subject or all its Tutor's when it has none.
             tutorName: { type: string }
             tutorSlug: { type: string }
             tutorTint: { type: string }

@@ -47,8 +47,7 @@ const SUBJECT_ICONS = new Map<string, LucideIcon>([
   ["Spanish", Languages],
 ]);
 
-/** The icons for a Tutor's subjects, in her order, each shown once. */
-export function subjectIcons(subjects: string[]): LucideIcon[] {
-  const icons = subjects.map((subject) => SUBJECT_ICONS.get(subject)).filter((icon) => icon !== undefined);
-  return [...new Set(icons)];
+/** A subject's icon, or none if it isn't on the list. */
+export function subjectIcon(subject: string): LucideIcon | undefined {
+  return SUBJECT_ICONS.get(subject);
 }

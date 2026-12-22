@@ -348,6 +348,24 @@ test("public pages show current and past Services by published Tutors only", asy
   assert.equal((await request("/api/services")).status, 400);
 });
 
+test("a listed Service covers its own subject, or all its Tutor's when it has none", async () => {
+  await db.update(tutorsTable).set({ subjects: ["Maths", "Physics"] }).where(inArray(tutorsTable.id, [otherTutorId]));
+  const rows = await insertServices([
+    { tutorId: otherTutorId, way: "workshop", subject: "Chemistry", startsAt: fromNow(5) },
+    { tutorId: otherTutorId, way: "workshop", startsAt: fromNow(6) },
+  ]);
+  const listed = await request<{ id: number; subject: string | null; subjects: string[] }[]>("/api/services?when=upcoming");
+  const shown = rows.map(({ id }) => {
+    const item = listed.body.find((service) => service.id === id);
+    return [item?.subject, item?.subjects];
+  });
+  assert.deepEqual(shown, [
+    ["Chemistry", ["Chemistry"]],
+    [null, ["Maths", "Physics"]],
+  ]);
+  await db.delete(servicesTable).where(inArray(servicesTable.id, rows.map(({ id }) => id)));
+});
+
 test("each way to learn lists the published Tutors with a current Service of it", async () => {
   const response = await request<{ way: string; tutors: { name: string }[] }[]>("/api/ways-to-learn");
   assert.equal(response.status, 200);

@@ -7,7 +7,9 @@ import { enquirySteps } from "@/lib/enquiry-steps";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
 import { CARD_REST, TutorCard } from "@/components/TutorCard";
+import { SubjectFilter } from "@/components/SubjectFilter";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
+import { useSubjectFilter } from "@/lib/subject-filter";
 import {
   publicTutorQueryOptions,
   publicTutorRequestOptions,
@@ -26,8 +28,12 @@ export default function Home() {
     scrollToTutors("auto");
   }, [tutorsLoading]);
 
+  const { offered, subject, chooseSubject, matching } = useSubjectFilter(tutors ?? []);
+  // The cards are dealt onto the page once: not again as the filter brings them back.
+  const [dealt, setDealt] = React.useState(false);
+
   // Tutors who can't take anyone new come last.
-  const listedTutors = [...(tutors || [])].sort(
+  const listedTutors = [...matching].sort(
     (a, b) => Number(a.intake === "full") - Number(b.intake === "full"),
   );
 
@@ -46,7 +52,22 @@ export default function Home() {
           </p>
 
           <h2 className="sr-only">The tutors</h2>
-          <div className="mt-[56px] md:mt-[88px]">
+          {/* While the tutors load, a gap as tall as the dropdown keeps the cards from moving. */}
+          {tutorsLoading ? (
+            <div className="mt-[28px] md:mt-[40px] h-[46px]" aria-hidden="true" />
+          ) : (
+            <SubjectFilter
+              offered={offered}
+              subject={subject}
+              onChoose={(choice) => {
+                setDealt(true);
+                chooseSubject(choice);
+              }}
+              status={`${listedTutors.length} ${listedTutors.length === 1 ? "tutor" : "tutors"} shown.`}
+              className="mt-[28px] md:mt-[40px] mx-auto"
+            />
+          )}
+          <div className="mt-[44px] md:mt-[56px]">
           {tutorsLoading ? (
             <div className="md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-x-[40px] md:gap-y-[64px]">
               <LoadingState variant="tutor-grid" message="Loading tutors..." />
@@ -65,7 +86,7 @@ export default function Home() {
             // row sits in the middle, under the centred headline.
             <ul role="list" className="list-none m-0 p-0 flex flex-wrap justify-center gap-x-[40px] gap-y-[56px] md:gap-y-[64px]" aria-label="The tutors" data-testid="tutor-grid">
               {listedTutors.map((tutor, index) => (
-                <li key={tutor.id} className="deal-in flex w-full max-w-[440px] md:max-w-none md:w-[calc((100%-40px)/2)] lg:w-[calc((100%-80px)/3)]" style={{ "--delay": `${index * 90}ms` } as React.CSSProperties}>
+                <li key={tutor.id} className={`${dealt ? "" : "deal-in "}flex w-full max-w-[440px] md:max-w-none md:w-[calc((100%-40px)/2)] lg:w-[calc((100%-80px)/3)]`} style={{ "--delay": `${index * 90}ms` } as React.CSSProperties}>
                   <TutorCard
                     tutor={tutor}
                     rest={CARD_REST[index % CARD_REST.length]}
