@@ -17,7 +17,7 @@ const tutorSeeds = [
     firstName: "Maya",
     lastName: "Shah",
     initials: "MS",
-    subject: "English Literature & essay writing",
+    subjects: ["English"],
     university: "University of Cambridge",
     qualification: "First-class BA (Hons), English",
     experience: [
@@ -66,7 +66,7 @@ const tutorSeeds = [
     firstName: "Sophie",
     lastName: "Williams",
     initials: "SW",
-    subject: "Mathematics & Chemistry",
+    subjects: ["Maths", "Chemistry"],
     university: "University of Oxford",
     qualification: "MChem, Chemistry",
     experience: [
@@ -106,7 +106,7 @@ const tutorSeeds = [
     firstName: "Amina",
     lastName: "Patel",
     initials: "AP",
-    subject: "Biology & Psychology",
+    subjects: ["Biology", "Psychology"],
     university: "University of Edinburgh",
     qualification: "BSc (Hons), Neuroscience",
     profileSummary:
@@ -137,7 +137,7 @@ const tutorSeeds = [
     firstName: "Clara",
     lastName: "Montgomery-Abernethy",
     initials: "CM",
-    subject: "History & Politics",
+    subjects: ["History", "Politics"],
     university: "London School of Economics",
     qualification: "BA (Hons), History",
     profileSummary:
@@ -168,7 +168,7 @@ const tutorSeeds = [
     firstName: "Nora",
     lastName: "Lewis",
     initials: "NL",
-    subject: "Physics",
+    subjects: ["Physics"],
     university: "University of Bristol",
     qualification: "BSc (Hons), Physics",
     profileSummary:
@@ -400,7 +400,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     way: "workshop",
     title: "Writing a strong essay introduction",
     description: "One session on opening an English Literature essay: framing the question, a clear argument, and getting to the point.",
-    subject: "English Literature",
+    subject: "English",
     level: "GCSE",
     pricePence: 2000,
     priceUnit: "total",
@@ -429,7 +429,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     way: "walking-talking-mock",
     title: "AQA Maths Paper 1",
     description: "I sit a real past paper live and talk through every decision. Follow along and ask questions.",
-    subject: "Mathematics",
+    subject: "Maths",
     level: "GCSE Higher Tier",
     pricePence: 1000,
     priceUnit: "total",
@@ -442,7 +442,7 @@ const serviceSeeds = (): ServiceSeed[] => [
     way: "workshop",
     title: "Unseen poetry: a way in",
     note: "A calm method for the poem you have never seen before.",
-    subject: "English Literature",
+    subject: "English",
     level: "GCSE",
     pricePence: 2000,
     priceUnit: "total",
@@ -522,6 +522,15 @@ export async function ensureSeedContent(): Promise<void> {
         and(
           eq(tutorsTable.slug, tutor.slug),
           eq(tutorsTable.profileSummary, ""),
+        ),
+      );
+    await db
+      .update(tutorsTable)
+      .set({ subjects: tutor.subjects })
+      .where(
+        and(
+          eq(tutorsTable.slug, tutor.slug),
+          eq(tutorsTable.subjects, []),
         ),
       );
     if (tutor.experience || tutor.education) {

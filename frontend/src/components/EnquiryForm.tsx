@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import type { Tutor } from "@/client";
 import { pillButton } from "@/components/PublicPage";
+import { subjectsLine } from "@/lib/subjects";
 
 interface EnquiryFormProps {
   tutors?: Tutor[];
@@ -183,7 +184,7 @@ export function EnquiryForm({
     submissionInFlight.current = true;
     setIsSubmitting(true);
 
-    // The subject and level come from the Service chosen, or are her subject
+    // The subject and level come from the Service chosen, or are her subjects
     // for Not sure yet; the message says which.
     createEnquiry.mutate({
       data: {
@@ -192,7 +193,7 @@ export function EnquiryForm({
         tutorSlug: form.tutorSlug,
         studentName: form.studentName,
         studentAge: form.studentAge,
-        subjectLevel: chosen?.subjectLevel ?? chosenTutor?.subject ?? "",
+        subjectLevel: chosen?.subjectLevel ?? subjectsLine(chosenTutor?.subjects ?? []),
         message: form.message,
       }
     }, {
@@ -284,7 +285,7 @@ export function EnquiryForm({
               >
                 <option value="">Select a tutor</option>
                 {tutors.map(t => (
-                  <option key={t.slug} value={t.slug}>{t.name} ({t.subject})</option>
+                  <option key={t.slug} value={t.slug}>{t.name} ({subjectsLine(t.subjects)})</option>
                 ))}
               </select>
               <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />

@@ -17,6 +17,7 @@ import {
 } from "../../crud/services";
 import type { InsertService, ServiceRow } from "../../models";
 import { serviceDatesProblem } from "../../domain/services";
+import { isSubject } from "../../domain/subjects";
 import { isCalendarDate, ukDate } from "../../domain/uk-time";
 import { requireApproved, requireWorkspaceAccount } from "../deps";
 import { inServiceOrder, toWorkspaceService } from "../presenters/service-presenter";
@@ -70,9 +71,9 @@ async function ownService(id: number, tutorId: number, res: Response) {
 }
 
 /**
- * The columns a body sets, merged over `current`: blank text becomes null,
- * and dates must be real `YYYY-MM-DD` days. Returns an error message instead when
- * the result doesn't hold together.
+ * The columns a body sets, merged over `current`: blank text becomes null, the
+ * subject must be on the list, and dates must be real `YYYY-MM-DD` days.
+ * Returns an error message instead when the result doesn't hold together.
  */
 function serviceValues(
   body: ServiceBody,
@@ -81,6 +82,9 @@ function serviceValues(
   const values: Partial<InsertService> = {};
   for (const field of TEXT_FIELDS) {
     if (body[field] !== undefined) values[field] = body[field]?.trim() || null;
+  }
+  if (values.subject && !isSubject(values.subject)) {
+    return "Choose a subject from the list.";
   }
   for (const field of PLAIN_FIELDS) {
     if (body[field] !== undefined) Object.assign(values, { [field]: body[field] });

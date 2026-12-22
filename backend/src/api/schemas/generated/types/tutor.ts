@@ -16,7 +16,8 @@ export interface Tutor {
   firstName: string;
   lastName: string;
   initials: string;
-  subject: string;
+  /** One to three names from `GET /subjects`, main subject first; empty only in a draft. */
+  subjects: string[];
   /** @maxLength 200 */
   profileSummary: string;
   university: string;

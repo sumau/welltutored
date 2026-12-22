@@ -72,7 +72,7 @@ before(async () => {
   await cleanUp();
   const tutorDefaults = {
     initials: "RT",
-    subject: "History",
+    subjects: ["History"],
     university: "University of Bristol",
     qualification: "First-class BA (Hons), History",
     teachingPoints: [

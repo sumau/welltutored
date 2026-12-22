@@ -7,6 +7,7 @@ import type { Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   getGetWorkspaceSessionQueryKey,
+  getListSubjectsQueryKey,
   type WorkspaceSession,
 } from "@/client";
 
@@ -23,7 +24,7 @@ const session: WorkspaceSession = {
     firstName: "Maya",
     lastName: "Shah",
     initials: "MS",
-    subject: "Mathematics",
+    subjects: ["Maths", "Physics"],
     profileSummary: "A thoughtful mathematics tutor.",
     university: "University of Cambridge",
     qualification: "BA Mathematics",
@@ -97,6 +98,7 @@ async function renderPage(): Promise<RenderedPage> {
     },
   });
   queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), session);
+  queryClient.setQueryData(getListSubjectsQueryKey(), ["Art", "Maths", "Physics"]);
 
   await act(async () => {
     root.render(
@@ -193,6 +195,7 @@ test("saving sends the tutor's stored accent, availability and experience, not e
 
     assert.equal(bodies.length, 1);
     assert.equal((bodies[0] as { tint: string }).tint, "#A997C7");
+    assert.deepEqual((bodies[0] as { subjects: string[] }).subjects, ["Maths", "Physics"]);
     // Intake comes from her Services, so the profile never sends it.
     assert.equal("intake" in (bodies[0] as object), false);
     assert.equal((bodies[0] as { availability: string }).availability, "Saturday mornings");
@@ -202,6 +205,22 @@ test("saving sends the tutor's stored accent, availability and experience, not e
     );
   } finally {
     globalThis.fetch = originalFetch;
+    await cleanupPage(rendered);
+  }
+});
+
+test("her subjects show in her order, with room for one more until she has three", async () => {
+  const rendered = await renderPage();
+  try {
+    const shown = Array.from(rendered.container.querySelectorAll('[data-testid^="subject-"]')).map(
+      (trigger) => [trigger.getAttribute("aria-label"), trigger.textContent],
+    );
+    assert.deepEqual(shown, [
+      ["Main subject", "Maths"],
+      ["Second subject", "Physics"],
+      ["Third subject", "Add another (optional)"],
+    ]);
+  } finally {
     await cleanupPage(rendered);
   }
 });

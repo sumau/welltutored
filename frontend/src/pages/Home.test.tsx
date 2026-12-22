@@ -14,7 +14,7 @@ const tutor: Tutor = {
   firstName: "Alice",
   lastName: "Smith",
   initials: "AS",
-  subject: "English",
+  subjects: ["English"],
   profileSummary: "A supportive English tutor.",
   university: "University of Oxford",
   qualification: "BA English",

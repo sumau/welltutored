@@ -28,6 +28,7 @@ and a [Deploy](../GLOSSARY.md#delivery). The main examples:
 | In code | Where | What the database holds |
 | --- | --- | --- |
 | [Ways to learn](../GLOSSARY.md#the-public-site), with their labels and descriptions | `backend/src/domain/ways-to-learn.ts` | Each Service's choice, as an enum |
+| [Subjects](../GLOSSARY.md#the-public-site) | `backend/src/domain/subjects.ts` | Each Tutor's one to three and each Service's one, as text |
 | How each Intake is worded and coloured | `frontend/src/lib/intake.ts` | Each Service's Intake, as an enum |
 | The colours a Tutor can choose for her cards | `tutor-accents.ts`, in both `backend/src/domain` and `frontend/src/lib` | Each Tutor's choice, as text |
 | The types of Resource | `resource-types.ts`, in both `backend/src/domain` and `frontend/src/lib` | Each Resource's type, as text |
@@ -49,7 +50,8 @@ another one:
 | Value | Set on | How it gets there |
 | --- | --- | --- |
 | A Tutor's [Intake](../GLOSSARY.md#the-public-site) | Each of her Services | Worked out on every read and never stored: the most open Intake among her Services that can still be booked, or `full` when there are none. `deriveTutorIntake` in `backend/src/domain/services.ts` holds the rule. |
-| The subject shown on an Enquiry | The Service the visitor chose, or the Tutor if they chose none | The visitor doesn't type it. The form fills it in, such as "GCSE English", and it is saved with the Enquiry. If the Service or Tutor changes later, the Enquiry keeps the old wording. |
+| A Service's [Subject](../GLOSSARY.md#the-public-site) | The Service, or the Tutor when the Service's is empty | An empty subject means all the subjects on her published profile. They are looked up on every read and never stored on the Service, so publishing new ones changes what it covers. |
+| The subject shown on an Enquiry | The Service the visitor chose, or the Tutor if they chose none or it has no subject | The visitor doesn't type it. The form fills it in, such as "GCSE English", and it is saved with the Enquiry. If the Service or Tutor changes later, the Enquiry keeps the old wording. |
 
 ## When visitors see a change
 

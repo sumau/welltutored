@@ -16,6 +16,7 @@ import {
 import { findTutorIntake } from "../../crud/services";
 import { listPublishedResourcesByTutor } from "../../crud/resources";
 import { applyTutorDraft } from "../../domain/tutor-drafts";
+import { tutorSubjectsProblem } from "../../domain/subjects";
 import { truncateAtWordBoundary } from "../../domain/text";
 import { ukDate } from "../../domain/uk-time";
 import { splitTutorName } from "../../domain/tutor-names";
@@ -53,6 +54,11 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
       error: "Please check the profile fields.",
       details,
     });
+    return;
+  }
+  const subjectsProblem = tutorSubjectsProblem(body.data.subjects ?? []);
+  if (subjectsProblem) {
+    res.status(400).json({ error: subjectsProblem });
     return;
   }
   const existingTutor = await findTutor(account.tutorId);
@@ -101,7 +107,7 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     firstName: nextFirstName,
     lastName: nextLastName,
     initials: body.data.initials ?? editableTutor.initials,
-    subject: body.data.subject ?? editableTutor.subject,
+    subjects: body.data.subjects ?? editableTutor.subjects,
     profileSummary: body.data.profileSummary ?? editableTutor.profileSummary,
     university: body.data.university ?? editableTutor.university,
     qualification: body.data.qualification ?? editableTutor.qualification,
@@ -127,7 +133,7 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     firstName: nextFirstName,
     lastName: nextLastName,
     initials: publishableProfile.initials,
-    subject: publishableProfile.subject,
+    subjects: publishableProfile.subjects,
     profileSummary: publishableProfile.profileSummary,
     university: publishableProfile.university,
     qualification: publishableProfile.qualification,

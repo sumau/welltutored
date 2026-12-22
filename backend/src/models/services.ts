@@ -33,6 +33,7 @@ export const servicesTable = pgTable(
     title: text("title"),
     note: text("note"),
     description: text("description"),
+    /** A name from `domain/subjects.ts`. Null means all its Tutor's subjects. */
     subject: text("subject"),
     level: text("level"),
     pricePence: integer("price_pence"),

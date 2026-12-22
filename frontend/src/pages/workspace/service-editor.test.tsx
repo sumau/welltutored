@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route } from "wouter";
 import {
   getGetWorkspaceSessionQueryKey,
+  getListSubjectsQueryKey,
   getListWaysToLearnQueryKey,
   getListWorkspaceServicesQueryKey,
   type WayToLearnInfo,
@@ -21,7 +22,7 @@ const session = {
   email: "maya@example.com",
   displayName: "Maya Shah",
   availableTutorAccents: [],
-  tutor: { id: 2, slug: "maya-shah", firstName: "Maya" },
+  tutor: { id: 2, slug: "maya-shah", firstName: "Maya", subjects: ["Biology", "Chemistry"] },
 } as unknown as WorkspaceSession;
 
 const ways: WayToLearnInfo[] = [
@@ -90,6 +91,7 @@ async function renderEditor(url: string, services: WorkspaceService[] = [worksho
   });
   queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), session);
   queryClient.setQueryData(getListWaysToLearnQueryKey(), ways);
+  queryClient.setQueryData(getListSubjectsQueryKey(), ["Biology", "Chemistry", "English"]);
   queryClient.setQueryData(getListWorkspaceServicesQueryKey(), services);
 
   await act(async () => {
@@ -197,6 +199,38 @@ test("the long description is hidden for now, and saving keeps one already writt
 
     assert.equal(requests.length, 1);
     assert.equal(requests[0].body.description, "We plan an essay together.");
+  } finally {
+    restore();
+    await cleanup(rendered);
+  }
+});
+
+test("a Service with no subject says it covers all of hers, and saves it empty", async () => {
+  const anySubject = { ...workshop, subject: null };
+  const { requests, restore } = captureRequests([anySubject]);
+  const rendered = await renderEditor("http://localhost/workspace/services/4", [anySubject]);
+  try {
+    const trigger = rendered.container.querySelector('[data-testid="service-subject"]');
+    assert.equal(trigger?.textContent, "All my subjects (Biology & Chemistry)");
+    assert.match(rendered.container.textContent ?? "", /under each of your subjects/);
+
+    await submit(rendered.container);
+
+    assert.equal(requests[0].body.subject, null);
+  } finally {
+    restore();
+    await cleanup(rendered);
+  }
+});
+
+test("a Service about one subject keeps it, even one that isn't hers", async () => {
+  const { requests, restore } = captureRequests();
+  const rendered = await renderEditor("http://localhost/workspace/services/4");
+  try {
+    assert.equal(rendered.container.querySelector('[data-testid="service-subject"]')?.textContent, "English");
+    assert.doesNotMatch(rendered.container.textContent ?? "", /under each of your subjects/);
+    await submit(rendered.container);
+    assert.equal(requests[0].body.subject, "English");
   } finally {
     restore();
     await cleanup(rendered);

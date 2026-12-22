@@ -12,7 +12,7 @@ export function applyTutorDraft(
     firstName: draft.firstName,
     lastName: draft.lastName,
     initials: draft.initials,
-    subject: draft.subject,
+    subjects: draft.subjects,
     profileSummary: draft.profileSummary,
     university: draft.university,
     qualification: draft.qualification,

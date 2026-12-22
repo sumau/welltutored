@@ -49,6 +49,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
+import { subjectsLine } from "@/lib/subjects";
 import { invalidatePublicTutorQueries } from "@/lib/public-tutor-query";
 
 export default function WorkspaceTutorProfiles() {
@@ -283,7 +284,7 @@ export default function WorkspaceTutorProfiles() {
                             {tutor.name}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            {tutor.subject || "Subject not added"}
+                            {subjectsLine(tutor.subjects) || "Subject not added"}
                           </div>
                         </TableCell>
                         <TableCell>

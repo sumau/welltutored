@@ -15,7 +15,11 @@ export interface TutorProfileUpdate {
   lastName?: string;
   /** @maxLength 4 */
   initials?: string;
-  subject?: string;
+  /**
+     * Names from `GET /subjects`, main subject first, each once. None is allowed in a draft.
+     * @maxItems 3
+     */
+  subjects?: string[];
   /** @maxLength 200 */
   profileSummary?: string;
   university?: string;

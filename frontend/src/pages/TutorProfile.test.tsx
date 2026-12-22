@@ -13,7 +13,7 @@ const fullTutor: Tutor = {
   firstName: "Maya",
   lastName: "Shah",
   initials: "MS",
-  subject: "Mathematics",
+  subjects: ["Maths"],
   profileSummary: "A thoughtful mathematics tutor.",
   university: "University of Cambridge",
   qualification: "BA Mathematics",

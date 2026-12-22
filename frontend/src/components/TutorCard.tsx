@@ -2,13 +2,14 @@ import * as React from "react";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import type { Tutor } from "@/client";
+import { subjectsLine } from "@/lib/subjects";
 import { intakeLabels, intakePillClasses, intakePillDotClasses } from "@/lib/intake";
 
 // Each note card rests at its own slight angle, as if laid on a desk.
 export const CARD_REST = ["-1.5deg", "1deg", "-0.5deg", "1.5deg", "-1deg"];
 
 // A tutor's landscape note card in her tint: her intake stuck on its top edge,
-// then ruled lines: her name, her subject, where she studied (each wraps
+// then ruled lines: her name, her subjects, where she studied (each wraps
 // rather than being cut short), a blank rule and four of her summary. Cards in
 // a row stretch to the tallest. With `href` it opens that page, and an arrow
 // at the end of her name says so, since a phone never sees the hover lift;
@@ -41,7 +42,7 @@ export function TutorCard({
         {href && <ArrowRight className="shrink-0 mt-0.5" size={24} strokeWidth={3} aria-hidden="true" />}
       </h3>
       <div className="note-card-body flex-1 text-[15px] [--rule:26px]">
-        <b className="block text-[17px] font-bold [text-wrap:balance]">{tutor.subject}</b>
+        <b className="block text-[17px] font-bold [text-wrap:balance]">{subjectsLine(tutor.subjects)}</b>
         <span className="block text-[12.5px]">{tutor.university}, {tutor.qualification}</span>
         <p className="m-0 mt-[26px] min-h-[104px] line-clamp-4">{tutor.profileSummary}</p>
       </div>

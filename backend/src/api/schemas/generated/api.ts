@@ -43,7 +43,7 @@ export const ListTutorsResponseItem = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(listTutorsResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -114,7 +114,7 @@ export const GetTutorResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(getTutorResponseOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -150,7 +150,7 @@ export const GetTutorResponse = zod.object({
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
-  "subject": zod.string().nullable(),
+  "subject": zod.string().nullable().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullable(),
   "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
@@ -168,7 +168,7 @@ export const GetTutorResponse = zod.object({
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
-  "subject": zod.string().nullable(),
+  "subject": zod.string().nullable().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullable(),
   "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
@@ -201,7 +201,7 @@ export const ListServicesResponseItem = zod.object({
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
-  "subject": zod.string().nullable(),
+  "subject": zod.string().nullable().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullable(),
   "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
@@ -219,6 +219,13 @@ export const ListServicesResponseItem = zod.object({
   "tutorIntake": zod.enum(['accepting', 'limited', 'full'])
 }))
 export const ListServicesResponse = zod.array(ListServicesResponseItem)
+
+
+/**
+ * @summary List the subjects a Tutor or a Service can have
+ */
+export const ListSubjectsResponseItem = zod.string()
+export const ListSubjectsResponse = zod.array(ListSubjectsResponseItem)
 
 
 /**
@@ -441,7 +448,7 @@ export const GetWorkspaceSessionResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(getWorkspaceSessionResponseTutorOneProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -627,7 +634,7 @@ export const ListWorkspaceServicesResponseItem = zod.object({
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
-  "subject": zod.string().nullable(),
+  "subject": zod.string().nullable().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullable(),
   "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
@@ -666,7 +673,7 @@ export const CreateWorkspaceServiceBody = zod.object({
   "title": zod.string().nullish(),
   "note": zod.string().max(createWorkspaceServiceBodyNoteMax).nullish(),
   "description": zod.string().nullish(),
-  "subject": zod.string().nullish(),
+  "subject": zod.string().nullish().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullish(),
   "pricePence": zod.int().min(createWorkspaceServiceBodyPricePenceMin).nullish(),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]).optional(),
@@ -689,7 +696,7 @@ export const CreateWorkspaceServiceResponse = zod.object({
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
-  "subject": zod.string().nullable(),
+  "subject": zod.string().nullable().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullable(),
   "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
@@ -735,7 +742,7 @@ export const UpdateWorkspaceServiceBody = zod.object({
   "title": zod.string().nullish(),
   "note": zod.string().max(updateWorkspaceServiceBodyNoteMax).nullish(),
   "description": zod.string().nullish(),
-  "subject": zod.string().nullish(),
+  "subject": zod.string().nullish().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullish(),
   "pricePence": zod.int().min(updateWorkspaceServiceBodyPricePenceMin).nullish(),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]).optional(),
@@ -758,7 +765,7 @@ export const UpdateWorkspaceServiceResponse = zod.object({
   "title": zod.string().nullable(),
   "note": zod.string().nullable().describe('The short description, shown in full on cards.'),
   "description": zod.string().nullable().describe('The long description, paragraphs split on blank lines.'),
-  "subject": zod.string().nullable(),
+  "subject": zod.string().nullable().describe('A name from `GET /subjects`. Null means all the Tutor\'s subjects.'),
   "level": zod.string().nullable(),
   "pricePence": zod.int().nullable().describe('0 is free; null asks about price.'),
   "priceUnit": zod.union([zod.enum(['per-lesson', 'total']),zod.null()]),
@@ -792,6 +799,8 @@ export const DeleteWorkspaceServiceResponse = zod.void()
  */
 export const updateWorkspaceProfileBodyInitialsMax = 4;
 
+export const updateWorkspaceProfileBodySubjectsMax = 3;
+
 export const updateWorkspaceProfileBodyProfileSummaryMax = 200;
 
 export const updateWorkspaceProfileBodyExperienceMax = 4000;
@@ -811,7 +820,7 @@ export const UpdateWorkspaceProfileBody = zod.object({
   "firstName": zod.string().optional(),
   "lastName": zod.string().optional(),
   "initials": zod.string().max(updateWorkspaceProfileBodyInitialsMax).optional(),
-  "subject": zod.string().optional(),
+  "subjects": zod.array(zod.string()).max(updateWorkspaceProfileBodySubjectsMax).optional().describe('Names from `GET /subjects`, main subject first, each once. None is allowed in a draft.'),
   "profileSummary": zod.string().max(updateWorkspaceProfileBodyProfileSummaryMax).optional(),
   "university": zod.string().optional(),
   "qualification": zod.string().optional(),
@@ -844,7 +853,7 @@ export const UpdateWorkspaceProfileResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(updateWorkspaceProfileResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -897,7 +906,7 @@ export const DiscardWorkspaceProfileDraftResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(discardWorkspaceProfileDraftResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -950,7 +959,7 @@ export const ListWorkspaceTutorsResponseItem = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(listWorkspaceTutorsResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -1012,7 +1021,7 @@ export const CreateWorkspaceTutorResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(createWorkspaceTutorResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -1073,7 +1082,7 @@ export const ArchiveWorkspaceTutorResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(archiveWorkspaceTutorResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),
@@ -1134,7 +1143,7 @@ export const RestoreWorkspaceTutorResponse = zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
   "initials": zod.string(),
-  "subject": zod.string(),
+  "subjects": zod.array(zod.string()).describe('One to three names from `GET /subjects`, main subject first; empty only in a draft.'),
   "profileSummary": zod.string().max(restoreWorkspaceTutorResponseProfileSummaryMax),
   "university": zod.string(),
   "qualification": zod.string(),

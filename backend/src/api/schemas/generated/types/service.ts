@@ -28,7 +28,10 @@ export interface Service {
      * @nullable
      */
   description: string | null;
-  /** @nullable */
+  /**
+     * A name from `GET /subjects`. Null means all the Tutor's subjects.
+     * @nullable
+     */
   subject: string | null;
   /** @nullable */
   level: string | null;
