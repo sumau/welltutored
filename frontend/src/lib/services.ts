@@ -342,9 +342,14 @@ export function wayLabel(way: WayToLearn, ways: WayNames) {
  */
 export function serviceEnquirySubject(service: PublicFields, tutorSubjects: string[], ways: WayNames) {
   return (
-    [service.level, service.subject?.trim() || subjectsLine(tutorSubjects)].filter((part) => part?.trim()).join(" ") ||
+    levelAndSubject({ level: service.level, subject: service.subject?.trim() || subjectsLine(tutorSubjects) }) ||
     serviceTitle(service, ways)
   );
+}
+
+/** "GCSE Maths", or whichever of the two is filled in, or "". */
+export function levelAndSubject(service: Pick<Service, "level" | "subject">) {
+  return [service.level?.trim(), service.subject?.trim()].filter(Boolean).join(" ");
 }
 
 /** The message the enquiry starts with: the Service's title and dates. */
@@ -368,7 +373,7 @@ export function serviceEnquiryMessage(service: PublicFields, firstName: string, 
  * "Workshop · Essay writing · Sat 7 Mar", "One-to-one · A level English".
  */
 export function serviceOptionLabel(service: PublicFields, ways: WayNames) {
-  const what = service.title?.trim() || [service.level, service.subject].filter((part) => part?.trim()).join(" ");
+  const what = service.title?.trim() || levelAndSubject(service);
   const when = service.startsAt ? `${service.endsAt ? "From " : ""}${formatDay(service.startsAt)}` : "";
   return [wayLabel(service.way, ways), what, when].filter(Boolean).join(" · ");
 }

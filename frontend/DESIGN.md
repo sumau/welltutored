@@ -365,7 +365,7 @@ The one card on the public site, in `.note-card` in `src/index.css`.
 
 ### Tutor card
 - **Background:** the tutor's tint.
-- **Content:** rules 26px apart: her name, her subject, and her university
+- **Content:** rules 26px apart: her name, her subjects, and her university
   and qualification in smaller 12.5px type, each wrapping to a second line
   rather than being cut short; a blank rule; then four lines of
   her summary, about 165 characters. The profile has the rest. Cards in a
@@ -377,10 +377,14 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   after the ones taking students.
 - **On Home:** the hero's tutor grid, one card per box: one column, two
   from `md`, three from `lg`.
+- **Subject icons:** on Home only, a row of 28px line icons above her name,
+  one per subject in her order, in the card's own indigo with no badge or
+  fill. Subjects that share an icon show it once. The subjects are written
+  below, so the icons are hidden from screen readers.
 - **Arrival:** on Home the cards are dealt onto the page once, 90ms apart
   (`.deal-in`).
 - **Loading:** while the tutors load, nothing shows: two invisible cards,
-  each as tall as a card with one line of name, subject and university,
+  each as tall as a card with icons and one line of name, subject and university,
   hold their space in the first two boxes of the same grid, so the real
   cards land where they were and no grey cards
   flash up first. "Loading tutors..." is for screen
@@ -403,9 +407,10 @@ side by side without clashing. The same card on What's on and on her profile.
   available" (green dot), "Few places left" (amber) or "Full" (Full Pale).
 - **Body:** on white, the title (or the way to learn's name when it has
   none) with an arrow; the way-to-learn label, who runs it (left out on her
-  own profile) and the level; her short description in full, never cut off;
-  then the length ("4 × 90 min" for several meetings) and price, "Free", or
-  "Ask about price", over a 20% rule.
+  own profile); her short description in full, never cut off;
+  then, over a 20% rule, the level and subject together ("GCSE Maths"),
+  whichever are filled in, the length ("4 × 90 min" for several meetings) and
+  the price, "Free", or "Ask about price".
 - **Link:** it opens the enquiry page for that Service. It isn't a link and
   has no arrow when it can't be booked, and its pill says why, first match
   wins: grey-dot "Took place" once it has ended, grey-dot "Under way" once it
@@ -416,7 +421,7 @@ side by side without clashing. The same card on What's on and on her profile.
 
 ### Way-to-learn label
 A way to learn's name in its card's or page's text, never a badge or a coloured tag:
-"Workshop with Sophie · GCSE" on a Service card.
+"Workshop with Sophie" on a Service card.
 
 ### Services on her profile
 "Learning with her name", straight under her intro: each of her current

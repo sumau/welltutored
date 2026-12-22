@@ -11,6 +11,7 @@ import {
   formatWhen,
   publicServiceState,
   serviceEnquiryMessage,
+  levelAndSubject,
   serviceEnquirySubject,
   serviceOptionLabel,
   duplicateServiceForm,
@@ -205,6 +206,13 @@ test("the enquiry about a Service names it, its dates, and a subject that's neve
   assert.equal(serviceEnquirySubject({ ...noSubject, level: null }, ["English"], ways), "English");
   assert.equal(serviceEnquirySubject({ ...noSubject, level: null }, [], ways), "Essay writing");
   assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, [], ways), "Workshops");
+});
+
+test("a tile shows whichever of level and subject are filled in", () => {
+  assert.equal(levelAndSubject({ level: "GCSE", subject: "Maths" }), "GCSE Maths");
+  assert.equal(levelAndSubject({ level: " ", subject: "Maths" }), "Maths");
+  assert.equal(levelAndSubject({ level: "GCSE", subject: null }), "GCSE");
+  assert.equal(levelAndSubject({ level: null, subject: null }), "");
 });
 
 test("an option under How would you like to learn names the Way to learn, the title or else the subject and level, and the date", () => {

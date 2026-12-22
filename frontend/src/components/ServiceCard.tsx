@@ -8,6 +8,7 @@ import {
   formatShape,
   formatWhen,
   isBookable,
+  levelAndSubject,
   publicServiceState,
   publicServiceStateLabels,
   serviceEnquiryHref,
@@ -74,7 +75,7 @@ export function ServiceCard({
       ? formatWhen(service)
       : [start.weekdayLong, formatWhen(service)].filter(Boolean).join(", ")
     : availability || "Times to suit you";
-  const facts = [service.level?.trim(), formatShape(service), formatMaxStudents(service), formatServicePrice(service)]
+  const facts = [levelAndSubject(service), formatShape(service), formatMaxStudents(service), formatServicePrice(service)]
     .filter(Boolean)
     .join(" · ");
 
@@ -113,7 +114,7 @@ export function ServiceCard({
       {/* When and what it costs sit at the foot, level across a row. */}
       <div className="mt-auto pt-[14px]">
         <span className="block text-[13.5px] leading-[1.35] text-foreground/85 [text-wrap:balance]">{when}</span>
-        {facts && <span className="block mt-[2px] text-[13.5px] leading-[1.35] font-semibold text-foreground">{facts}</span>}
+        {facts && <span className="block mt-[2px] text-[13.5px] leading-[1.35] font-semibold text-foreground [text-wrap:balance]">{facts}</span>}
       </div>
     </>
   );

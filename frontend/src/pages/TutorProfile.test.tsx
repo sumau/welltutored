@@ -186,6 +186,12 @@ test("a full tutor's cards aren't links and read Full", () => {
   assert.match(markup, /Maya is full for now/);
 });
 
+test("a card shows the Service's level and subject together", () => {
+  const service: Service = { ...oneToOne, level: "GCSE", subject: "Maths" };
+  const markup = render(<TutorServices tutor={{ ...profile, services: [service] }} ways={ways} />);
+  assert.match(markup, />GCSE Maths · /);
+});
+
 test("no current Services hides the section", () => {
   assert.equal(render(<TutorServices tutor={{ ...profile, services: [] }} ways={ways} />), "");
 });
