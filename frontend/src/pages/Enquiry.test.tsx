@@ -47,7 +47,7 @@ const oneToOne: Service = {
   meetings: null,
   schedule: null,
 };
-const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00" };
+const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00", description: "We plan an essay together.\n\nThen you write one." };
 const fullPair: Service = { ...oneToOne, id: 9, way: "pair", intake: "full" };
 const aliceProfile: TutorProfile = { ...alice, services: [oneToOne, workshop, fullPair], pastServices: [] };
 const ways = [
@@ -250,6 +250,23 @@ test("arriving from Book a place starts with the workshop chosen and its tile sh
     const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
     assert.equal(summary.classList.contains("hidden"), false);
     assert.equal(container.querySelector("[data-testid=enquiry-tutor-card]"), null);
+  } finally {
+    await cleanupEnquiry(rendered);
+  }
+});
+
+test("a Service's long description sits under the tile behind a closed toggle; none without one", async () => {
+  const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
+  try {
+    const { container } = rendered;
+    const details = container.querySelector<HTMLDetailsElement>("[data-testid=enquiry-service-description]")!;
+    assert.equal(details.open, false);
+    assert.equal(details.querySelector("summary")?.textContent, "What happens on the day");
+    assert.deepEqual(Array.from(details.querySelectorAll("p")).map((p) => p.textContent), ["We plan an essay together.", "Then you write one."]);
+
+    await chooseWay(container, 7);
+    assert.ok(container.querySelector("[data-testid=service-card-7]"));
+    assert.equal(container.querySelector("[data-testid=enquiry-service-description]"), null);
   } finally {
     await cleanupEnquiry(rendered);
   }

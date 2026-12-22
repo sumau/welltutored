@@ -1,6 +1,6 @@
 import * as React from "react";
 import { getGetTutorQueryKey, useGetTutor, useListTutors, useListWaysToLearn } from "@/client";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { ErrorState } from "@/components/ErrorState";
@@ -12,6 +12,7 @@ import { enquiryReassurance } from "@/lib/enquiry-steps";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceCard } from "@/components/ServiceCard";
 import {
+  descriptionParagraphs,
   isBookable,
   publicServiceState,
   serviceEnquiryMessage,
@@ -135,6 +136,22 @@ export default function Enquiry() {
             {chosenTutor && service ? (
               <div className={`${service.id === arrivedServiceId ? "flex" : "hidden lg:flex"} flex-col gap-[18px] max-w-[420px]`}>
                 <ServiceCard service={service} tutor={chosenTutor} ways={ways} availability={chosenTutor.availability || undefined} link={false} />
+                {/* The long description isn't on the tile anywhere else, so
+                    it's here, behind a toggle that starts closed: on a phone
+                    the form still follows close after. */}
+                {service.description && (
+                  <details className="group" data-testid="enquiry-service-description">
+                    <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-[6px] text-[15px] font-semibold text-foreground underline-offset-4 hover:underline">
+                      {service.startsAt ? "What happens on the day" : "More about this"}
+                      <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div className="mt-[10px] grid gap-[10px] text-[15px] text-foreground/85 leading-[1.6]">
+                      {descriptionParagraphs(service.description).map((paragraph, index) => (
+                        <p key={index} className="m-0">{paragraph}</p>
+                      ))}
+                    </div>
+                  </details>
+                )}
                 <Link
                   href={`/tutors/${chosenTutor.slug}`}
                   onClick={(event) => {
