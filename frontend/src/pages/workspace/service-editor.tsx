@@ -490,7 +490,7 @@ export default function WorkspaceServiceEditor() {
                     <FormControl>
                       <Input {...field} className={fieldClass} inputMode="numeric" />
                     </FormControl>
-                    <FormDescription className="text-xs">Shows as "Up to 6 students" when a parent books.</FormDescription>
+                    <FormDescription className="text-xs">Shows as "Up to 6 students" on its tile and when a parent books.</FormDescription>
                     <FormMessage className="text-xs" />
                   </FormItem>
                 )}
