@@ -260,18 +260,11 @@ test("arriving from Book a place starts with the workshop chosen and its tile sh
   }
 });
 
-test("a Service's long description sits under the tile behind a closed toggle; none without one", async () => {
+test("a Service's long description isn't shown for now", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
   try {
-    const { container } = rendered;
-    const details = container.querySelector<HTMLDetailsElement>("[data-testid=enquiry-service-description]")!;
-    assert.equal(details.open, false);
-    assert.equal(details.querySelector("summary")?.textContent, "What happens on the day");
-    assert.deepEqual(Array.from(details.querySelectorAll("p")).map((p) => p.textContent), ["We plan an essay together.", "Then you write one."]);
-
-    await chooseWay(container, 7);
-    assert.ok(container.querySelector("[data-testid=service-card-7]"));
-    assert.equal(container.querySelector("[data-testid=enquiry-service-description]"), null);
+    assert.ok(rendered.container.querySelector("[data-testid=service-card-8]"));
+    assert.doesNotMatch(rendered.container.textContent ?? "", /We plan an essay together/);
   } finally {
     await cleanupEnquiry(rendered);
   }

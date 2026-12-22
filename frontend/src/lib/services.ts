@@ -371,7 +371,8 @@ export function serviceOptionLabel(service: PublicFields, ways: WayNames) {
   return [wayLabel(service.way, ways), what, when].filter(Boolean).join(" · ");
 }
 
-/** Paragraphs of a long description, split on blank lines. */
+/** Paragraphs of a long description, split on blank lines. Unused while the
+ * long description is hidden; kept for when it comes back. */
 export function descriptionParagraphs(text: string) {
   return text.trim().split(/\n\s*\n/).filter(Boolean);
 }

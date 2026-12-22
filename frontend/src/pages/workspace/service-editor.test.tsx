@@ -5,6 +5,7 @@ import * as React from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Route } from "wouter";
 import {
   getGetWorkspaceSessionQueryKey,
   getListWaysToLearnQueryKey,
@@ -75,7 +76,7 @@ function installDom(url: string) {
   return dom;
 }
 
-async function renderEditor(url: string): Promise<Rendered> {
+async function renderEditor(url: string, services: WorkspaceService[] = [workshop]): Promise<Rendered> {
   const dom = installDom(url);
   const [{ createRoot }, { default: WorkspaceServiceEditor }] = await Promise.all([
     import("react-dom/client"),
@@ -89,12 +90,15 @@ async function renderEditor(url: string): Promise<Rendered> {
   });
   queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), session);
   queryClient.setQueryData(getListWaysToLearnQueryKey(), ways);
-  queryClient.setQueryData(getListWorkspaceServicesQueryKey(), [workshop]);
+  queryClient.setQueryData(getListWorkspaceServicesQueryKey(), services);
 
   await act(async () => {
     root.render(
       <QueryClientProvider client={queryClient}>
-        <WorkspaceServiceEditor />
+        {/* As in the app, so an edit link gives the editor its id. */}
+        <Route path="/workspace/services/:id">
+          <WorkspaceServiceEditor />
+        </Route>
       </QueryClientProvider>,
     );
   });
@@ -108,13 +112,13 @@ async function cleanup({ container, root, queryClient, dom }: Rendered) {
   dom.window.close();
 }
 
-function captureRequests() {
+function captureRequests(services: WorkspaceService[] = [workshop]) {
   const original = globalThis.fetch;
   const requests: { method: string; url: string; body: Record<string, unknown> }[] = [];
   globalThis.fetch = async (input, init) => {
     const method = init?.method ?? "GET";
     if (method === "GET") {
-      return new Response(JSON.stringify([workshop]), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify(services), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     const body = init?.body ? JSON.parse(String(init.body)) : {};
     requests.push({ method, url: String(input), body });
@@ -174,6 +178,25 @@ test("Duplicate opens a copy with the dates cleared, still on set dates, and won
 
     assert.equal(requests.length, 0);
     assert.match(rendered.container.textContent ?? "", /Add a start, or untick "Runs on set dates"/);
+  } finally {
+    restore();
+    await cleanup(rendered);
+  }
+});
+
+test("the long description is hidden for now, and saving keeps one already written", async () => {
+  const written = { ...workshop, description: "We plan an essay together." };
+  const { requests, restore } = captureRequests([written]);
+  const rendered = await renderEditor("http://localhost/workspace/services/4", [written]);
+  try {
+    assert.equal(input(rendered.container, "title").value, "Essay writing");
+    assert.equal(rendered.container.querySelector('[name="description"]'), null);
+    assert.doesNotMatch(rendered.container.textContent ?? "", /Long description/);
+
+    await submit(rendered.container);
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].body.description, "We plan an essay together.");
   } finally {
     restore();
     await cleanup(rendered);
