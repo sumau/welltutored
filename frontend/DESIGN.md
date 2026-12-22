@@ -259,7 +259,7 @@ for names and the hero, 600 for section headings and labels, 400 for reading.
 - **Body** (400, 16px, 1.5–1.6): summaries, profile text. Lines capped around
   46em on profiles.
 - **Label** (600, 14–15px): nav links, form labels, pills.
-- **Small** (400, 15px): "Step 1" labels, dates, notes under a heading.
+- **Small** (400, 15px): dates, notes under a heading.
 
 ### Named Rules
 **The Her Name Is Bold Rule.** On the public site only a Tutor's name is
@@ -275,24 +275,30 @@ Sans inside `.public-site`.
 
 Content sits in a centred column: 1210px for the nav and profile, 1150px
 for section content. Gutters are 24px on small screens and 30px from `md`
-(768px). Sections breathe with 56px of vertical padding, 80px from `md`.
+(768px). Sections breathe with 56px of vertical padding, 80px from `md`; on
+Home, 72px and 120px.
 
-The Home hero is the tutors. The headline and tagline run across the
-column, as on What's on, straight on the white page, with 28px of top
-padding (48px from `md`). The tutor grid follows 48px below: one centred
-column of cards (no wider than 440px from `sm`), two from `md` (768px), three from `lg`
-(1024px), 28px apart and 44px between rows. "How an enquiry works" follows
-the grid after the usual section padding and a hairline. Desktop
+Home is centred: headline, tagline, steps and ending all sit down the
+middle. The other public pages stay left-aligned, since their titles line up
+with the lists and forms below them.
+
+The Home hero is the tutors. The headline and tagline sit straight on the
+white page, with 40px of top padding (88px from `md`). The tagline breaks
+only between its phrases. The tutor grid follows 56px below (88px from
+`md`): one centred column of cards no wider than 440px, two from `md`
+(768px), three from `lg` (1024px), 40px apart and 64px between rows (56px in
+one column). A short last row sits in the middle. "How an enquiry works"
+follows the grid after the section padding and a hairline. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
 
 Every public page is built the same way (`src/components/PublicPage.tsx`):
 - **Opening:** an optional "All tutors" back link (only a profile has one),
   the Display title, then the Lead. A profile opens on her bold name; the enquiry page has no Lead.
 - **Sections:** each under a Headline, with a hairline between them.
-- **Entries:** in a list (steps, ways, months, Past), each under a 2px indigo
+- **Entries:** in a list (ways, months, Past), each under a 2px indigo
   rule with an Entry heading or a Title.
 - **Ending:** a Headline, one line, and one pill button level with the
-  heading from `md` (`ClosingBand`). Home ends on small classes, What's on on
+  heading from `md` (`ClosingBand`); on Home all three are centred. Home ends on small classes, What's on on
   one-to-one lessons, Ways to learn on choosing a tutor, a profile on asking
   about lessons with her.
 
@@ -439,7 +445,8 @@ the form has been filled in.
 ### Page ending
 Every public page ends with a `ClosingBand`: a Headline, one line, and one
 pill button. From `md` the pill sits level with the heading; on a phone it
-follows the line, so the line isn't stranded under the button.
+follows the line, so the line isn't stranded under the button. Home's is
+`centred`: heading, line and pill stacked down the middle at every width.
 
 A tutor's profile has no form of its own: the enquiry form lives only on
 `/enquire`. Her profile ends "Ask about lessons with her name", one line
@@ -457,9 +464,9 @@ way keeps its anchor, so a profile can link to it.
 
 ### Enquiry steps
 The three steps of an enquiry, worded once (`src/lib/enquiry-steps.ts`)
-and drawn one way (`EnquiryStepList`): each step under a 2px indigo rule,
-with a quiet "Step 1" label, a 20px title and muted text, set as three
-columns on Home. `/enquire` leaves them out: one line under the title
+and shown on Home (`EnquiryStepList`): three centred columns from `md`, one
+below it, each a 64px numeral (read out as "Step 1"), a 20px title and muted
+text. The "Make an enquiry" pill follows them. `/enquire` leaves them out: one line under the title
 says what happens next, naming the chosen tutor, and for a booking that she
 will email to confirm the place.
 

@@ -27,7 +27,7 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
             tutor grid: they fill its first two boxes, so the real cards
             land where these were, without grey cards
             flashing up first. */}
-        <div className="invisible flex flex-wrap justify-center gap-[28px] md:contents" aria-hidden="true">
+        <div className="invisible flex flex-wrap justify-center gap-[56px] md:contents" aria-hidden="true">
           {Array.from({ length: 2 }, (_, index) => (
             <div className="flex w-full sm:max-w-[440px] md:max-w-none md:w-auto" key={index}>
               <TutorCard
