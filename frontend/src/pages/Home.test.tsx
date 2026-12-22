@@ -148,7 +148,7 @@ test("renders tutor cards after the tutor request succeeds without replacing the
   await cleanupHome(rendered);
 });
 
-test("a tutor's card has an icon for each subject, hidden from screen readers", async () => {
+test("a tutor's card has an icon beside each subject, hidden from screen readers", async () => {
   const rendered = await renderHome(async () =>
     new Response(JSON.stringify([{ ...tutor, subjects: ["Physics", "Science"] }]), {
       headers: { "content-type": "application/json" },
@@ -159,9 +159,9 @@ test("a tutor's card has an icon for each subject, hidden from screen readers", 
     await new Promise((resolve) => setTimeout(resolve, 25));
   });
 
-  const icons = rendered.container.querySelector("[data-testid=tutor-card-alice-smith] [data-testid=subject-icons]");
-  assert.equal(icons?.querySelectorAll("svg").length, 2);
-  assert.equal(icons?.getAttribute("aria-hidden"), "true");
+  const subjects = rendered.container.querySelector("[data-testid=tutor-card-alice-smith] [data-testid=subject-icons]");
+  assert.equal(subjects?.textContent, "Physics, Science");
+  assert.equal(subjects?.querySelectorAll("svg[aria-hidden=true]").length, 2);
 
   await cleanupHome(rendered);
 });

@@ -373,22 +373,22 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   row stretch to the tallest.
 - **Intake:** her intake pill is stuck on the card's top edge at the right,
   half on and half off, like a label.
-- **Shape:** landscape. It links to her profile, and an arrow at the right
-  end of her name says so, since a phone never sees the hover lift. A tutor who is full comes
-  after the ones taking students.
+- **Shape:** landscape. It links to her profile, and an arrow in the
+  bottom right corner says so, since a phone never sees the hover lift. The
+  summary's fourth line stops short of it. A tutor who is full comes after
+  the ones taking students.
 - **On Home:** the hero's tutor grid, one card per box: one column, two
   from `md`, three from `lg`.
-- **Subject icons:** on Home only, a row of 28px line icons above her name,
-  one per subject in her order, in the card's own indigo with no badge or
-  fill. Subjects that share an icon show it once. The subjects are written
-  below, so the icons are hidden from screen readers.
+- **Subject icons:** on Home only, each subject has its 18px line icon just
+  before it, in the card's own indigo with no badge or fill, instead of commas
+  and "&". The icon lines up with the text below. A long list wraps between subjects. The icons are hidden from screen
+  readers.
 - **Arrival:** on Home the cards are dealt onto the page once, 90ms apart
   (`.deal-in`), and not again when the subject filter brings them back.
 - **Loading:** while the tutors load, nothing shows: two invisible cards,
-  each as tall as a card with icons and one line of name, subject and university,
+  each as tall as a card with one line of name, subject and university,
   hold their space in the first two boxes of the same grid, so the real
-  cards land where they were and no grey cards
-  flash up first. "Loading tutors..." is for screen
+  cards land where they were and no grey cards flash up first. "Loading tutors..." is for screen
   readers only.
 
 ### Service card (calendar leaf)
