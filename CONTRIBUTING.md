@@ -21,14 +21,19 @@ Issues live in `sumau/welltutored` on GitHub.
   marked as such. Tick each box as its step lands on `main`, link the pull
   requests, and close the issue when the last box is ticked.
 - Plans live in issues, not in `*-PLAN.md` files in the repo.
-- [.claude/settings.json](.claude/settings.json) enables the two Claude Code
-  plugins below and pins each to one commit, so everyone runs the same
-  version; to upgrade one, change its commit in a pull request. Install both
-  once per clone: open Claude Code in the clone and trust the folder, which
-  adds the pinned marketplaces, then run
-  `claude plugin install mattpocock-skills@mattpocock --scope project` and
-  `claude plugin install impeccable@impeccable --scope project`. The install
-  fails if you run it before that first session.
+- Claude Code skills come from the repo, never from a personal install, so
+  everyone runs the same ones:
+  - A skill used as published comes from a plugin that
+    [.claude/settings.json](.claude/settings.json) enables and pins to one
+    commit. To upgrade, change the commit in a pull request. Today that is
+    mattpocock-skills and Impeccable. Install them once per clone: open
+    Claude Code in the clone and trust the folder, which adds the pinned
+    marketplaces, then run
+    `claude plugin install mattpocock-skills@mattpocock --scope project` and
+    `claude plugin install impeccable@impeccable --scope project`. The
+    install fails if you run it before that first session.
+  - A skill this project changes lives in `.claude/skills/`, with its source
+    and commit noted in its `SKILL.md` and its licence kept beside it.
 - Plan each change with `/grill-with-docs` from the mattpocock-skills plugin.
   It records the terms it settles in [GLOSSARY.md](GLOSSARY.md) and its
   decisions as ADRs. Its config is in [docs/agents/](docs/agents/).
