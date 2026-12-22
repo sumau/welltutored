@@ -239,13 +239,13 @@ test("her open Services are listed; full ones are left out", async () => {
   try {
     const labels = Array.from(rendered.container.querySelectorAll("[data-testid=enquiry-how-to-learn] label"))
       .map((label) => label.textContent);
-    assert.deepEqual(labels, ["One-to-one · GCSE English", "Workshop · GCSE English · Sat 7 Mar", "Not sure yet"]);
+    assert.deepEqual(labels, ["One-to-one · GCSE English", "Workshop · Essay writing · Sat 7 Mar", "Not sure yet"]);
   } finally {
     await cleanupEnquiry(rendered);
   }
 });
 
-test("arriving from Book a place starts with the workshop chosen and its tile shown, on a phone too", async () => {
+test("arriving from Book a place starts with the workshop chosen and its tile shown, but not on a phone", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=8");
   try {
     const { container } = rendered;
@@ -253,7 +253,8 @@ test("arriving from Book a place starts with the workshop chosen and its tile sh
     assert.equal(visibleTitle(container), "Book a place");
     assert.match(container.textContent ?? "", /Alice will email you to confirm your place/);
     const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
-    assert.equal(summary.classList.contains("hidden"), false);
+    assert.equal(summary.classList.contains("hidden"), true);
+    assert.equal(summary.classList.contains("lg:flex"), true);
     assert.equal(container.querySelector("[data-testid=enquiry-tutor-card]"), null);
   } finally {
     await cleanupEnquiry(rendered);

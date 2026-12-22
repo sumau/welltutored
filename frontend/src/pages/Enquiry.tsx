@@ -45,8 +45,8 @@ export default function Enquiry() {
   // ones in GET /tutors/{slug}; there's no database link between an Enquiry
   // and a Service.
   const serviceId = Number(search.get("service")) || 0;
-  // A Service named in the link on arrival is shown above the form on a
-  // phone too. One chosen on the form isn't, so the page doesn't jump.
+  // The Service named in the link on arrival, so the page waits for it once
+  // and the form starts with it chosen.
   const [arrivedServiceId] = React.useState(serviceId);
   const profileQuery = useGetTutor(chosenSlug, {
     query: {
@@ -150,8 +150,12 @@ export default function Enquiry() {
               </p>
               <SafeguardingNote />
             </div>
+            {/* The Service's tile beside the form, but not on a phone,
+                where it would sit above the form and repeat what the form
+                already shows: her name and the chosen option. As with her
+                card below. */}
             {chosenTutor && service ? (
-              <div className={`${service.id === arrivedServiceId ? "flex" : "hidden lg:flex"} flex-col gap-[18px] max-w-[420px]`}>
+              <div className="hidden lg:flex flex-col gap-[18px] max-w-[420px]">
                 <ServiceCard service={service} tutor={chosenTutor} ways={ways} availability={chosenTutor.availability || undefined} link={false} />
               </div>
             ) : null}

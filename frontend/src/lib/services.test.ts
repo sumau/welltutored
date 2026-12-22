@@ -203,12 +203,13 @@ test("the enquiry about a Service names it, its dates, and a subject that's neve
   assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, ways), "Workshops");
 });
 
-test("an option under How would you like to learn names the Way to learn, the subject and level, and the date", () => {
-  assert.equal(serviceOptionLabel(publicWorkshop, ways), "Workshop · GCSE English · Tue 12 Jan");
-  assert.equal(serviceOptionLabel({ ...publicWorkshop, endsAt: "2027-02-02" }, ways), "Workshop · GCSE English · From Tue 12 Jan");
+test("an option under How would you like to learn names the Way to learn, the title or else the subject and level, and the date", () => {
+  assert.equal(serviceOptionLabel(publicWorkshop, ways), "Workshop · Essay writing · Tue 12 Jan");
+  assert.equal(serviceOptionLabel({ ...publicWorkshop, endsAt: "2027-02-02" }, ways), "Workshop · Essay writing · From Tue 12 Jan");
+  assert.equal(serviceOptionLabel({ ...publicWorkshop, title: " " }, ways), "Workshop · GCSE English · Tue 12 Jan");
   assert.equal(
-    serviceOptionLabel({ ...publicWorkshop, way: "one-to-one", level: "A level", startsAt: null }, ways),
+    serviceOptionLabel({ ...publicWorkshop, way: "one-to-one", level: "A level", title: null, startsAt: null }, ways),
     "One-to-one · A level English",
   );
-  assert.equal(serviceOptionLabel({ ...publicWorkshop, level: null, subject: null }, ways), "Workshop · Essay writing · Tue 12 Jan");
+  assert.equal(serviceOptionLabel({ ...publicWorkshop, title: null, level: null, subject: null }, ways), "Workshop · Tue 12 Jan");
 });

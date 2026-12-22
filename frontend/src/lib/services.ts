@@ -361,12 +361,12 @@ export function serviceEnquiryMessage(service: PublicFields, firstName: string, 
 
 /**
  * A Service as one option under "How would you like to learn?": its Way to
- * learn, then "<level> <subject>" (or its title when both are blank), then
- * the date when it has one, so a booking shows as one before it's chosen:
- * "Workshop · GCSE English · Sat 7 Mar", "One-to-one · A level English".
+ * learn, then its title (or "<level> <subject>" when it has none), then the
+ * date when it has one, so a booking shows as one before it's chosen:
+ * "Workshop · Essay writing · Sat 7 Mar", "One-to-one · A level English".
  */
 export function serviceOptionLabel(service: PublicFields, ways: WayNames) {
-  const what = [service.level, service.subject].filter((part) => part?.trim()).join(" ") || service.title?.trim();
+  const what = service.title?.trim() || [service.level, service.subject].filter((part) => part?.trim()).join(" ");
   const when = service.startsAt ? `${service.endsAt ? "From " : ""}${formatDay(service.startsAt)}` : "";
   return [wayLabel(service.way, ways), what, when].filter(Boolean).join(" · ");
 }
