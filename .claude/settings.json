@@ -13,10 +13,29 @@
         "repo": "pbakaus/impeccable",
         "ref": "e27f603ee6259fd7a7bc1429b9006a1bb3f16bca"
       }
+    },
+    "wondelai": {
+      "source": {
+        "source": "settings",
+        "name": "wondelai",
+        "plugins": [
+          {
+            "name": "technical-documentation",
+            "description": "Google developer documentation style guide, as a skill",
+            "source": {
+              "source": "git-subdir",
+              "url": "https://github.com/wondelai/skills.git",
+              "path": "technical-documentation",
+              "sha": "c172996495bed0fcd26896a9416b2093fd7073f0"
+            }
+          }
+        ]
+      }
     }
   },
   "enabledPlugins": {
     "mattpocock-skills@mattpocock": true,
-    "impeccable@impeccable": true
+    "impeccable@impeccable": true,
+    "technical-documentation@wondelai": true
   }
 }
