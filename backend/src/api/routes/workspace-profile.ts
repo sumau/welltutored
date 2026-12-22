@@ -22,10 +22,7 @@ import { ukDate } from "../../domain/uk-time";
 import { splitTutorName } from "../../domain/tutor-names";
 import { publicTutorSlug } from "../../domain/tutor-slugs";
 import { normalizeTutorTint } from "../../domain/tutor-accents";
-import {
-  requireApproved,
-  requireWorkspaceAccount as workspaceAccount,
-} from "../deps";
+import { ownTutorId } from "../deps";
 import { isUniqueViolation } from "../../crud/workspace-accounts";
 import { toTutorResponse } from "../presenters/tutor-presenter";
 import { toResourceSummary } from "../presenters/resource-presenter";
@@ -50,12 +47,8 @@ async function profileResponse(tutor: Tutor, slug?: string) {
 }
 
 router.patch("/workspace/profile", async (req, res): Promise<void> => {
-  const account = await workspaceAccount(req, res);
-  if (!account || !requireApproved(account, res)) return;
-  if (!account.tutorId) {
-    res.status(403).json({ error: "A tutor profile must be assigned first." });
-    return;
-  }
+  const tutorId = await ownTutorId(req, res);
+  if (!tutorId) return;
   const body = UpdateWorkspaceProfileBody.safeParse(req.body);
   if (!body.success) {
     const details = body.error.issues.map((issue) => ({
@@ -63,7 +56,7 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
       message: issue.message,
     }));
     console.warn("Invalid workspace profile update", {
-      accountId: account.id,
+      tutorId,
       details,
     });
     res.status(400).json({
@@ -77,7 +70,7 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
     res.status(400).json({ error: subjectsProblem });
     return;
   }
-  const existingTutor = await findTutor(account.tutorId);
+  const existingTutor = await findTutor(tutorId);
   if (!existingTutor) {
     res.status(404).json({ error: "Tutor profile not found." });
     return;
@@ -179,14 +172,10 @@ router.patch("/workspace/profile", async (req, res): Promise<void> => {
 });
 
 router.delete("/workspace/profile/draft", async (req, res): Promise<void> => {
-  const account = await workspaceAccount(req, res);
-  if (!account || !requireApproved(account, res)) return;
-  if (!account.tutorId) {
-    res.status(403).json({ error: "A tutor profile must be assigned first." });
-    return;
-  }
+  const tutorId = await ownTutorId(req, res);
+  if (!tutorId) return;
 
-  const tutor = await findTutor(account.tutorId);
+  const tutor = await findTutor(tutorId);
   if (!tutor) {
     res.status(404).json({ error: "Tutor profile not found." });
     return;

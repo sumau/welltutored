@@ -5,11 +5,13 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { TutorAccent } from './tutorAccent';
 import type { TutorFields } from './tutorFields';
 import type { WorkspaceTeachingPoint } from './workspaceTeachingPoint';
 import type { WorkspaceTutorProfileStatus } from './workspaceTutorProfileStatus';
 
 export type WorkspaceTutor = TutorFields & {
+  tint: TutorAccent;
   /** As written, so a draft's can be half-finished. */
   teachingPoints: WorkspaceTeachingPoint[];
   profileStatus: WorkspaceTutorProfileStatus;

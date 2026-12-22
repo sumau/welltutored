@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { useListWorkspaceResources, useCreateWorkspaceResource, useUpdateWorkspaceResource, getListWorkspaceResourcesQueryKey, WorkspaceResourceStatus } from "@/client";
+import { useListWorkspaceResources, useCreateWorkspaceResource, useUpdateWorkspaceResource, getListWorkspaceResourcesQueryKey, ResourceType, WorkspaceResourceStatus } from "@/client";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -24,7 +24,7 @@ const resourceSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   subject: z.string().min(1, "Subject is required"),
   level: z.string().min(1, "Level is required"),
-  type: z.enum(["Study note", "Guide", "Essay", "Revision notes"]),
+  type: z.enum(ResourceType),
   excerpt: z.string().min(10, "Excerpt is too short"),
   body: z.string().min(20, "Introduction must be at least 20 characters"),
   sections: z.array(sectionSchema),
@@ -385,10 +385,9 @@ export default function WorkspaceResourceEditor() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="rounded-none border-border shadow-md">
-                         <SelectItem value="Study note" className="rounded-none">Study note</SelectItem>
-                        <SelectItem value="Guide" className="rounded-none">Guide</SelectItem>
-                        <SelectItem value="Essay" className="rounded-none">Essay</SelectItem>
-                         <SelectItem value="Revision notes" className="rounded-none">Revision notes</SelectItem>
+                        {Object.values(ResourceType).map((type) => (
+                          <SelectItem key={type} value={type} className="rounded-none">{type}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage className="text-xs" />

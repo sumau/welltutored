@@ -6,6 +6,7 @@ import {
   useDiscardWorkspaceProfileDraft,
   getGetWorkspaceSessionQueryKey,
   useGetTutor,
+  TutorAccent,
   type WorkspaceTutor,
 } from "@/client";
 import { useForm } from "react-hook-form";
@@ -19,11 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertCircle, Check, Loader2, ExternalLink } from "lucide-react";
-import {
-  normalizeTutorAccent,
-  TUTOR_ACCENTS,
-  TUTOR_ACCENT_VALUES,
-} from "@/lib/tutor-accents";
+import { tutorAccentLabels } from "@/lib/tutor-accents";
 import { MAX_TUTOR_SUBJECTS } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
 import { SubjectPicker } from "@/components/workspace/SubjectPicker";
@@ -66,7 +63,7 @@ const profileSchema = z.object({
   teachingIntro: z.string().min(20, "Teaching introduction should be at least 20 characters").max(200, "Teaching approach must be 200 characters or fewer"),
   teachingPoints: z.array(teachingPointSchema).max(3),
   availability: z.string().max(120, "Availability must be 120 characters or fewer"),
-  tint: z.enum(TUTOR_ACCENT_VALUES),
+  tint: z.enum(TutorAccent),
 });
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
@@ -85,24 +82,25 @@ const cvFields = [
   },
 ] as const;
 
-function profileFormValues(tutor: WorkspaceTutor): ProfileFormValues {
+// The form's values for a tutor, or a blank form before hers have loaded.
+function profileFormValues(tutor?: WorkspaceTutor): ProfileFormValues {
   return {
-    firstName: tutor.firstName,
-    lastName: tutor.lastName,
-    initials: tutor.initials,
-    subjects: tutor.subjects,
-    profileSummary: tutor.profileSummary,
-    university: tutor.university,
-    qualification: tutor.qualification,
-    experience: tutor.experience,
-    education: tutor.education,
-    teachingIntro: tutor.teachingIntro,
+    firstName: tutor?.firstName ?? "",
+    lastName: tutor?.lastName ?? "",
+    initials: tutor?.initials ?? "",
+    subjects: tutor?.subjects ?? [],
+    profileSummary: tutor?.profileSummary ?? "",
+    university: tutor?.university ?? "",
+    qualification: tutor?.qualification ?? "",
+    experience: tutor?.experience ?? "",
+    education: tutor?.education ?? "",
+    teachingIntro: tutor?.teachingIntro ?? "",
     teachingPoints: [
-      ...tutor.teachingPoints,
+      ...(tutor?.teachingPoints ?? []),
       ...Array.from({ length: 3 }, () => ({ title: "", body: "" })),
     ].slice(0, 3),
-    availability: tutor.availability,
-    tint: normalizeTutorAccent(tutor.tint),
+    availability: tutor?.availability ?? "",
+    tint: tutor?.tint ?? "#8EA8CE",
   };
 }
 
@@ -119,25 +117,7 @@ export default function WorkspaceProfile() {
 
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      initials: "",
-      subjects: [],
-      profileSummary: "",
-      university: "",
-      qualification: "",
-      experience: "",
-      education: "",
-        teachingIntro: "",
-        teachingPoints: [
-          { title: "", body: "" },
-          { title: "", body: "" },
-          { title: "", body: "" },
-        ],
-      availability: "",
-      tint: "#8EA8CE",
-    }
+    defaultValues: profileFormValues(),
   });
 
   const isInitialized = useRef(false);
@@ -636,22 +616,22 @@ export default function WorkspaceProfile() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {TUTOR_ACCENTS.map((accent) => {
+                        {Object.values(TutorAccent).map((accent) => {
                           const isAvailable =
-                            session?.availableTutorAccents?.includes(accent.value) ?? false;
-                          const isCurrent = field.value === accent.value;
+                            session?.availableTutorAccents?.includes(accent) ?? false;
+                          const isCurrent = field.value === accent;
                           return (
                             <SelectItem
-                              key={accent.value}
-                              value={accent.value}
+                              key={accent}
+                              value={accent}
                               disabled={!isAvailable && !isCurrent}
                             >
                               <span className="flex items-center gap-2">
                                 <span
                                   className="h-4 w-4 shrink-0 border border-foreground/10"
-                                  style={{ backgroundColor: accent.value }}
+                                  style={{ backgroundColor: accent }}
                                 />
-                                <span>{accent.label}</span>
+                                <span>{tutorAccentLabels[accent]}</span>
                                 {!isAvailable && !isCurrent && (
                                   <span className="text-muted-foreground">(in use)</span>
                                 )}

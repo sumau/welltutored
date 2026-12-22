@@ -6,7 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Resource } from './resource';
-import type { TutorFieldsIntake } from './tutorFieldsIntake';
+import type { ServiceIntake } from './serviceIntake';
 
 /**
  * What `Tutor` and `WorkspaceTutor` share, which is everything but their teaching points.
@@ -32,7 +32,7 @@ export interface TutorFields {
   /** @maxLength 120 */
   availability: string;
   /** The most open Intake among the Tutor's Services that can still be booked; `full` when there are none. */
-  intake: TutorFieldsIntake;
+  intake: ServiceIntake;
   tint: string;
   resources: Resource[];
 }

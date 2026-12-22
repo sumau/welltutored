@@ -16,11 +16,12 @@ import {
   updateResource,
 } from "../../crud/resources";
 import { findTutorAuthor } from "../../crud/tutors";
-import { estimateReadMinutes } from "../../domain/text";
+import { estimateReadMinutes, wordSlug } from "../../domain/text";
 import { normalizeResourceType } from "../../domain/resource-types";
 import { normalizeTutorTint } from "../../domain/tutor-accents";
 import {
   canEdit,
+  ownTutorId,
   requireApproved,
   requireWorkspaceAccount as workspaceAccount,
 } from "../deps";
@@ -29,15 +30,8 @@ import { isPublishableResource } from "../../domain/workspace-validation";
 
 const router: IRouter = Router();
 
-function slugify(title: string) {
-  const base = title
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60);
-  return `${base || "resource"}-${Date.now().toString(36).slice(-6)}`;
+function resourceSlug(title: string) {
+  return `${wordSlug(title) || "resource"}-${Date.now().toString(36).slice(-6)}`;
 }
 
 router.get(["/workspace/resources", "/workspace/articles"], async (req, res): Promise<void> => {
@@ -53,18 +47,14 @@ router.get(["/workspace/resources", "/workspace/articles"], async (req, res): Pr
 });
 
 router.post(["/workspace/resources", "/workspace/articles"], async (req, res): Promise<void> => {
-  const account = await workspaceAccount(req, res);
-  if (!account || !requireApproved(account, res)) return;
-  if (!account.tutorId) {
-    res.status(403).json({ error: "A tutor profile must be assigned first." });
-    return;
-  }
+  const tutorId = await ownTutorId(req, res);
+  if (!tutorId) return;
   const body = CreateWorkspaceResourceBody.safeParse(req.body);
   if (!body.success) {
     res.status(400).json({ error: "Please check the resource fields." });
     return;
   }
-  const tutor = await findTutorAuthor(account.tutorId);
+  const tutor = await findTutorAuthor(tutorId);
   if (!tutor) {
     res.status(404).json({ error: "Tutor profile not found." });
     return;
@@ -77,8 +67,8 @@ router.post(["/workspace/resources", "/workspace/articles"], async (req, res): P
     excerpt: body.data.excerpt ?? "",
     body: body.data.body ?? "",
     sections: body.data.sections ?? [],
-    slug: slugify(body.data.title),
-    tutorId: account.tutorId,
+    slug: resourceSlug(body.data.title),
+    tutorId,
     readMinutes: estimateReadMinutes(body.data.body ?? "", body.data.sections ?? []),
     tint: normalizeTutorTint(tutor.tint),
     publishedAt: new Date().toISOString().slice(0, 10),

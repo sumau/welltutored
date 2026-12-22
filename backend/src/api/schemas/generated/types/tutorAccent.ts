@@ -6,10 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TutorProfileUpdateTint = typeof TutorProfileUpdateTint[keyof typeof TutorProfileUpdateTint];
+/**
+ * The colours a Tutor can choose for her cards, each used by one Tutor at a time.
+ */
+export type TutorAccent = typeof TutorAccent[keyof typeof TutorAccent];
 
 
-export const TutorProfileUpdateTint = {
+export const TutorAccent = {
   '#D98F7F': '#D98F7F',
   '#D8B267': '#D8B267',
   '#B5A1CC': '#B5A1CC',

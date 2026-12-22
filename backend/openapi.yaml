@@ -737,8 +737,7 @@ components:
         availability: { type: string, maxLength: 120 }
         intake:
           description: The most open Intake among the Tutor's Services that can still be booked; `full` when there are none.
-          type: string
-          enum: [accepting, limited, full]
+          $ref: "#/components/schemas/ServiceIntake"
         tint: { type: string }
         resources:
           type: array
@@ -759,8 +758,9 @@ components:
       allOf:
         - $ref: "#/components/schemas/TutorFields"
         - type: object
-          required: [teachingPoints, profileStatus]
+          required: [teachingPoints, tint, profileStatus]
           properties:
+            tint: { $ref: "#/components/schemas/TutorAccent" }
             teachingPoints:
               description: As written, so a draft's can be half-finished.
               type: array
@@ -814,19 +814,26 @@ components:
     ResourceType:
       type: string
       enum: [Study note, Guide, Essay, Revision notes]
+    TutorAccent:
+      description: The colours a Tutor can choose for her cards, each used by one Tutor at a time.
+      type: string
+      enum: ["#D98F7F", "#D8B267", "#B5A1CC", "#83B7B0", "#9DBB83", "#8EA8CE", "#C98B9B", "#A88DBD", "#7FA6A0", "#8B9FC2", "#D08C76", "#C2A06E", "#B48C9E", "#8C8FB5", "#73A9A1", "#8FAE7E", "#A997C7", "#7899B5", "#C18A9A", "#9C9A72"]
+    WorkspaceRole:
+      description: What an account can do in the Workspace. `pending` awaits the Owner's approval.
+      type: string
+      enum: [owner, tutor, pending]
     WorkspaceSession:
       type: object
       required: [id, role, email, displayName, availableTutorAccents]
       properties:
         id: { type: integer }
-        role: { type: string, enum: [owner, tutor, pending] }
+        role: { $ref: "#/components/schemas/WorkspaceRole" }
         email: { type: string }
         displayName: { type: string }
         availableTutorAccents:
           type: array
           items:
-            type: string
-            enum: ["#D98F7F", "#D8B267", "#B5A1CC", "#83B7B0", "#9DBB83", "#8EA8CE", "#C98B9B", "#A88DBD", "#7FA6A0", "#8B9FC2", "#D08C76", "#C2A06E", "#B48C9E", "#8C8FB5", "#73A9A1", "#8FAE7E", "#A997C7", "#7899B5", "#C18A9A", "#9C9A72"]
+            $ref: "#/components/schemas/TutorAccent"
         tutor:
           oneOf:
             - $ref: "#/components/schemas/WorkspaceTutor"
@@ -836,7 +843,7 @@ components:
       required: [id, role, email, displayName, tutorProfileStatus]
       properties:
         id: { type: integer }
-        role: { type: string, enum: [owner, tutor, pending] }
+        role: { $ref: "#/components/schemas/WorkspaceRole" }
         email: { type: string }
         displayName: { type: string }
         tutorId: { type: ["integer", "null"] }
@@ -846,7 +853,7 @@ components:
       type: object
       required: [role]
       properties:
-        role: { type: string, enum: [owner, tutor, pending] }
+        role: { $ref: "#/components/schemas/WorkspaceRole" }
         tutorId: { type: ["integer", "null"] }
     WorkspaceResource:
       type: object
@@ -924,9 +931,7 @@ components:
           items:
             $ref: "#/components/schemas/WorkspaceTeachingPoint"
         availability: { type: string, maxLength: 120 }
-        tint:
-          type: string
-          enum: ["#D98F7F", "#D8B267", "#B5A1CC", "#83B7B0", "#9DBB83", "#8EA8CE", "#C98B9B", "#A88DBD", "#7FA6A0", "#8B9FC2", "#D08C76", "#C2A06E", "#B48C9E", "#8C8FB5", "#73A9A1", "#8FAE7E", "#A997C7", "#7899B5", "#C18A9A", "#9C9A72"]
+        tint: { $ref: "#/components/schemas/TutorAccent" }
         status: { type: string, enum: [draft, published] }
     TutorStubInput:
       type: object
@@ -1065,7 +1070,7 @@ components:
             tutorName: { type: string }
             tutorSlug: { type: string }
             tutorTint: { type: string }
-            tutorIntake: { type: string, enum: [accepting, limited, full] }
+            tutorIntake: { $ref: "#/components/schemas/ServiceIntake" }
     WayToLearnInfo:
       type: object
       required: [way, label, plural, short, description, tutors]

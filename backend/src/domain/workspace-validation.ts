@@ -3,6 +3,7 @@ import {
   isCompleteTeachingPoint,
   MAX_TEACHING_POINTS,
 } from "./teaching-points";
+import { RESOURCE_TYPES } from "./resource-types";
 import { tutorSubjectsProblem } from "./subjects";
 import { APPROVED_TUTOR_ACCENTS } from "./tutor-accents";
 import type { TutorProfileValues } from "./tutor-drafts";
@@ -20,7 +21,7 @@ export function isPublishableResource(resource: {
     resource.title.trim().length >= 3 &&
     resource.subject.trim().length >= 1 &&
     resource.level.trim().length >= 1 &&
-    ["Study note", "Guide", "Essay", "Revision notes"].includes(resource.type) &&
+    (RESOURCE_TYPES as readonly string[]).includes(resource.type) &&
     resource.excerpt.trim().length >= 10 &&
     resource.body.trim().length >= 20 &&
     resource.sections.every(

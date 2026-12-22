@@ -5,11 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { WorkspaceAccountRole } from './workspaceAccountRole';
+import type { WorkspaceRole } from './workspaceRole';
 
 export interface WorkspaceAccount {
   id: number;
-  role: WorkspaceAccountRole;
+  role: WorkspaceRole;
   email: string;
   displayName: string;
   /** @nullable */
