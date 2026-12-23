@@ -3,17 +3,20 @@ import { subjectIcon } from "@/lib/subject-icons";
 
 // A Tutor's subjects in her order, each with its icon just before it, as on
 // Home's cards and her profile. Commas are there for screen readers only.
+// `gapClass` sets the space between subjects; Home's cards set theirs tighter.
 export function SubjectsWithIcons({
   subjects,
   iconSize,
   strokeWidth,
+  gapClass = "gap-x-[14px]",
 }: {
   subjects: string[];
   iconSize: number;
   strokeWidth: number;
+  gapClass?: string;
 }) {
   return (
-    <span className="relative flex flex-wrap gap-x-[14px]" data-testid="subject-icons">
+    <span className={`relative flex flex-wrap ${gapClass}`} data-testid="subject-icons">
       {subjects.map((subject, index) => {
         const Icon = subjectIcon(subject);
         return (
