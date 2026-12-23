@@ -9,13 +9,18 @@ import { intakeLabels, intakePillClasses, intakePillDotClasses } from "@/lib/int
 // Each note card rests at its own slight angle, as if laid on a desk.
 export const CARD_REST = ["-1.5deg", "1deg", "-0.5deg", "1.5deg", "-1deg"];
 
+// On Home the tutors' cards lean further. Neighbours lean opposite ways, so
+// the list has an even number of angles.
+export const HOME_CARD_REST = ["-2.5deg", "2deg", "-1.5deg", "2.5deg", "-2deg", "1.5deg"];
+
 // A tutor's landscape note card in her tint: her intake stuck on its top edge,
 // then ruled lines: her name, her subjects, where she studied and her whole
 // summary (each wraps rather than being cut short), with a blank rule before
-// the summary. Cards in a row stretch to the tallest. With `href` it opens
-// that page, and an indigo disc with an arrow in the bottom right corner says
-// so, since a phone never sees the hover lift; without, it only shows who she
-// is. With `showIcons`, as on Home, each subject has its icon beside it.
+// the summary. A card is as tall as its words, with room for at least three
+// lines of summary. With `href` it opens that page, and an indigo disc with an
+// arrow in the bottom right corner says so, since a phone never sees the hover
+// lift; without, it only shows who she is. With `showIcons`, as on Home,
+// each subject has its icon beside it.
 export function TutorCard({
   tutor,
   rest,

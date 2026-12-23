@@ -361,10 +361,11 @@ sections (`.section-rule`), and a 2px indigo rule above each entry in a list
 
 ### Note card (signature)
 The one card on the public site, in `.note-card` in `src/index.css`.
-- **Shape:** 3px corners, the soft paper shadow. A tinted card rests at a
-  slight angle (between -1.5° and 1.5°, set per card with `--rest`), and so
-  does a tutor's white teaching-point note; a white note in Well Tutored's
-  voice leaves `--rest` unset and sits straight.
+- **Shape:** 3px corners, the soft paper shadow. A tinted card and a
+  tutor's white teaching-point note rest at a slight angle, up to 1.5° either
+  way, set per card with `--rest`. The tutors' cards on Home lean further,
+  1.5° to 2.5°, with neighbours in a row leaning opposite ways. A white note
+  in Well Tutored's voice leaves `--rest` unset and sits straight.
 - **Head:** the title above a 2px rule at 55% indigo (`.note-card-head`).
 - **Body:** text sits on faint ruled lines (16% indigo) every 28px; each line
   of text is one rule tall (`.note-card-body`, `--rule` to change the
@@ -378,8 +379,9 @@ The one card on the public site, in `.note-card` in `src/index.css`.
 - **Content:** rules 26px apart: her name, her subjects, and her university
   and qualification in smaller 12.5px type, each wrapping to a second line
   rather than being cut short; a blank rule; then her whole summary (at
-  most 200 characters), never cut short. Cards in a row stretch to the
-  tallest.
+  most 200 characters), never cut short. A card is as tall as its words,
+  with room for at least three lines of summary; cards in a row line up at
+  the top.
 - **Intake:** her intake pill is stuck on the card's top edge at the right,
   half on and half off, like a label.
 - **Shape:** landscape. It links to her profile, and an arrow in the

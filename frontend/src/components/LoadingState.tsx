@@ -1,9 +1,9 @@
 import * as React from "react";
 import type { Tutor } from "@/client";
-import { CARD_REST, TutorCard } from "@/components/TutorCard";
+import { HOME_CARD_REST, TutorCard } from "@/components/TutorCard";
 
 // One line each of name, subject and university. The card holds the summary's
-// four lines even when they're empty.
+// three lines even when they're empty.
 const placeholderTutor = {
   name: "Tutor",
   subjects: ["Subject"],
@@ -32,7 +32,7 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
             <div className="flex w-full sm:max-w-[440px] md:max-w-none md:w-auto" key={index}>
               <TutorCard
                 tutor={placeholderTutor}
-                rest={CARD_REST[index]}
+                rest={HOME_CARD_REST[index]}
                 className="w-full"
                 showIcons
                 testId={`tutor-card-skeleton-${index + 1}`}
