@@ -377,7 +377,7 @@ The one card on the public site, in `.note-card` in `src/index.css`.
 ### Tutor card
 - **Background:** the tutor's tint.
 - **Content:** rules 26px apart: her name, her subjects, and her university
-  and qualification in smaller 14px type, each wrapping to a second line
+  and qualification in smaller 13px medium type, each wrapping to a second line
   rather than being cut short; a blank rule; then her whole summary (at
   most 200 characters), never cut short. A card is as tall as its words,
   with room for at least three lines of summary; cards in a row line up at

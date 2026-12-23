@@ -51,7 +51,7 @@ export function TutorCard({
         <b className="block text-[17px] font-bold [text-wrap:balance]">
           {showIcons ? <SubjectsWithIcons subjects={tutor.subjects} iconSize={18} strokeWidth={2.25} gapClass="gap-x-[9px]" /> : subjectsLine(tutor.subjects)}
         </b>
-        <span className="block text-[14px]">{tutor.university}, {tutor.qualification}</span>
+        <span className="block text-[13px] font-medium">{tutor.university}, {tutor.qualification}</span>
         <p className="m-0 mt-[26px] min-h-[78px]">
           {tutor.profileSummary}
           {/* A space after the last word keeps the end of the last line clear
