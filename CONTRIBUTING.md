@@ -23,7 +23,8 @@ Issues live in `sumau/welltutored` on GitHub.
 - Plans live in issues, not in `*-PLAN.md` files in the repo.
 - Plan each change with `/grill-with-docs` from the mattpocock-skills plugin.
   It records the terms it settles in [GLOSSARY.md](GLOSSARY.md) and its
-  decisions as ADRs. Its config is in [docs/agents/](docs/agents/).
+  decisions as ADRs where relevant. Its config is in
+  [docs/agents/](docs/agents/).
 - Design work uses `/impeccable`. Its shared settings are in
   `frontend/.impeccable/`.
 - Triage uses the labels in
@@ -63,7 +64,9 @@ Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
 - Docs state the current rules and what they are for. History goes in issues
   and ADRs: an issue number is fine as a pointer, not as the story.
   Record a decision a reader will question as an ADR in
-  [docs/adr/](docs/adr/).
+  [docs/adr/](docs/adr/). When a decision changes, write a new ADR and mark
+  the old one `superseded by ADR-NNNN`, rather than rewriting it. A rename or
+  a broken link can still be fixed in place.
 - After changing `backend/openapi.yaml`, run
   `pnpm --filter @welltutored/scripts run api-codegen` and commit its output,
   as [docs/api-contract.md](docs/api-contract.md#change-an-endpoint) says.
