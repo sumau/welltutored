@@ -1,6 +1,7 @@
 # Runs on every pull request: deterministic repository verification, as
 # defined by `pnpm run verify`, and the CI Smoke against the production image.
-# Both are required checks, so keep their names. A merge to main runs
+# Both are required checks, so keep their names. A change to Markdown files
+# alone runs only the Docs Check, and no CI Smoke. A merge to main runs
 # deploy.yml instead, not these again.
 # docs/pipeline.md is the description of what each gate covers and why;
 # this file only supplies the environment they need.
@@ -27,6 +28,11 @@ concurrency:
 jobs:
   verify:
     name: verify
+    needs: changes
+    # Skip steps, never this job: a skipped job counts as passing a required
+    # check, so a broken doc could merge. !cancelled() runs it even when
+    # `changes` fails, and CODE is then true, so it runs the whole gate.
+    if: ${{ !cancelled() }}
     # ubuntu-latest is linux-x64/glibc. pnpm-workspace.yaml prunes every other
     # platform's native binaries (esbuild, lightningcss, @tailwindcss/oxide,
     # rollup) from the lockfile, so an arm runner or a musl container could not
@@ -50,6 +56,7 @@ jobs:
           --health-retries 30
 
     env:
+      CODE: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
       # Both connections are set, and set differently, so the refusal in
       # backend/src/core/config.ts (databaseUrl()) to run integration tests
       # against the application database is exercised rather than trivially
@@ -81,16 +88,24 @@ jobs:
       # applies a schema through drizzle-kit, which cannot create the database
       # that holds it.
       - name: Create the integration-test database
+        if: env.CODE == 'true'
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -c 'CREATE DATABASE welltutored_test'
 
       # The steps and their order are `verify` in the root package.json.
       - name: Verify
+        if: env.CODE == 'true'
         run: pnpm run verify
 
-  # Lists the PR's changed files, so ci-smoke can skip a change that touches
-  # only Markdown. verify still runs on those: it checks the docs.
+      # Markdown alone: the Docs Check is the only part of `verify` that reads
+      # it.
+      - name: Docs Check
+        if: env.CODE != 'true'
+        run: pnpm run docs:check
+
+  # Lists the PR's changed files, so verify can run only the Docs Check, and
+  # ci-smoke can skip, on a change that touches only Markdown.
   changes:
     name: changes
     runs-on: ubuntu-latest
@@ -126,8 +141,10 @@ jobs:
     needs: changes
     # Skipped on drafts and on Markdown-only changes. A skipped job counts as
     # passing for a required check, so ready_for_review above is what makes it
-    # run before a merge.
-    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.code == 'true' }}
+    # run before a merge. Without !cancelled(), a failed `changes` would skip
+    # it too, and a code change could merge unsmoked: it runs unless `changes`
+    # succeeded and found only Markdown.
+    if: ${{ !cancelled() && !github.event.pull_request.draft && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 

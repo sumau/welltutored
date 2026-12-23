@@ -66,7 +66,7 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 | Check | Runs against | When | Covers |
 |---|---|---|---|
-| `verify` | The repository, with a dedicated test database | Every PR | Tests (including `test:smoke`), API codegen, typecheck, build, docs, CSS budget |
+| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | Tests (including `test:smoke`), API codegen, typecheck, build, docs, CSS budget |
 | [CI Smoke](#the-ci-smoke) (`ci-smoke` job) | A throwaway build of the production image, with a seeded throwaway database and the Clerk development instance | Every PR that isn't a draft and changes more than Markdown | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Workspace](smoke-checks.md#the-workspace-smoke) Smokes. A PR from a fork skips the Workspace Smoke |
 | [Health Check](#blue-green-deploys) (`/api/healthz`) | The new Fly machine | During a [Deploy](#the-deploy-job), before it takes traffic | Process up, database answers `SELECT 1` within 3s |
 | [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Domain](smoke-checks.md#the-domain-smoke) Smokes |
@@ -127,6 +127,24 @@ scripts they name, so a renamed script can't reach a deploy job that calls it.
 
 Only the `ci-smoke` job has Clerk credentials; see
 [Credentials](#credentials) for why.
+
+### Markdown-only pull requests
+
+The `changes` job lists a pull request's files. When every one is Markdown,
+`verify` runs only `pnpm run docs:check`, the only part of it that reads
+Markdown, and `ci-smoke` is skipped.
+
+A path filter on the workflow (`paths-ignore`) can't do this. A workflow it
+skips never reports its checks, and GitHub leaves a required check that never
+reports pending, which blocks the merge. A job skipped with `if:` reports
+skipped, which counts as passing. So `verify` skips steps rather than the job,
+or a broken doc could merge, and both jobs run in full if `changes` fails,
+rather than being skipped with it. GitHub's
+[troubleshooting page](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks#handling-skipped-but-required-checks)
+has the rules.
+
+`deploy.yml` can use `paths-ignore`, since none of its jobs is a required
+check.
 
 ## The CI Smoke
 
