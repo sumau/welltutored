@@ -52,8 +52,3 @@ See `docs/agents/triage-labels.md`.
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root.
 See `docs/agents/domain.md`.
-
-To decide whether a decision gets an ADR, use "Record a decision" in
-`CONTRIBUTING.md`, not the domain-modeling skill's three-part rule. This
-applies however the skill is loaded, including from `/grill-with-docs`,
-`/triage`, `/wayfinder` and `/improve-codebase-architecture`.
