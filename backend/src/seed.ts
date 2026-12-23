@@ -10,6 +10,7 @@ import { normalizeResourceType } from "./domain/resource-types";
 import { ukDate } from "./domain/uk-time";
 import type { WayToLearn } from "./domain/ways-to-learn";
 
+// The summaries differ in length on purpose, so Home's cards do too.
 const tutorSeeds = [
   {
     slug: "maya-shah",
@@ -79,7 +80,7 @@ const tutorSeeds = [
       "Oct 2016 – Jun 2017 | Volunteer maths mentor, a local secondary school",
     ].join("\n"),
     profileSummary:
-      "Sophie helps GCSE and A-level students make sense of maths and chemistry by making difficult ideas feel manageable and connected.",
+      "Sophie makes difficult GCSE and A-level maths and chemistry feel manageable and connected.",
     teachingIntro:
       "Sessions are calm, structured and practical. Sophie breaks difficult problems into steps, then gives students space to test their own reasoning and build confidence.",
     teachingPoints: [
@@ -110,7 +111,7 @@ const tutorSeeds = [
     university: "University of Edinburgh",
     qualification: "BSc (Hons), Neuroscience",
     profileSummary:
-      "Amina helps GCSE and A-level students connect complex biology and psychology ideas through clear explanations and memorable examples.",
+      "Amina helps GCSE and A-level students connect complex biology and psychology ideas through clear explanations, memorable examples and plenty of practice putting each one into their own words.",
     teachingIntro:
       "Sessions are curious, visual and rooted in understanding. Amina helps students connect the detail of a topic to the bigger picture, then practise explaining it in their own words.",
     teachingPoints: [

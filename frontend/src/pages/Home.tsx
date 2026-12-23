@@ -7,7 +7,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { enquirySteps } from "@/lib/enquiry-steps";
 import { EnquiryStepList } from "@/components/EnquiryStepList";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
-import { CARD_REST, TutorCard } from "@/components/TutorCard";
+import { HOME_CARD_REST, TutorCard } from "@/components/TutorCard";
 import { SubjectFilter } from "@/components/SubjectFilter";
 import { scrollToTutors } from "@/lib/scroll-to-tutors";
 import { useSubjectFilter } from "@/lib/subject-filter";
@@ -97,13 +97,14 @@ export default function Home() {
             </p>
           ) : (
             // One column below md, then two, then three from lg. A short last
-            // row starts at the left, under the left-aligned headline.
-            <ul role="list" className="list-none m-0 p-0 flex flex-wrap justify-start gap-x-[40px] gap-y-[56px] md:gap-y-[64px]" aria-label="The tutors" data-testid="tutor-grid">
+            // row starts at the left, under the left-aligned headline. Cards
+            // in a row line up at the top and end where their words do.
+            <ul role="list" className="list-none m-0 p-0 flex flex-wrap items-start justify-start gap-x-[40px] gap-y-[56px] md:gap-y-[64px]" aria-label="The tutors" data-testid="tutor-grid">
               {listedTutors.map((tutor, index) => (
                 <li key={tutor.id} className={`${dealt ? "" : "deal-in "}flex w-full max-w-[440px] md:max-w-none md:w-[calc((100%-40px)/2)] lg:w-[calc((100%-80px)/3)]`} style={{ "--delay": `${index * 90}ms` } as React.CSSProperties}>
                   <TutorCard
                     tutor={tutor}
-                    rest={CARD_REST[index % CARD_REST.length]}
+                    rest={HOME_CARD_REST[index % HOME_CARD_REST.length]}
                     href={`/tutors/${tutor.slug}`}
                     className="w-full"
                     showIcons
