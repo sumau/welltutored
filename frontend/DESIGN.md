@@ -377,7 +377,7 @@ The one card on the public site, in `.note-card` in `src/index.css`.
 ### Tutor card
 - **Background:** the tutor's tint.
 - **Content:** rules 26px apart: her name, her subjects, and her university
-  and qualification in smaller 12.5px type, each wrapping to a second line
+  and qualification in smaller 14px type, each wrapping to a second line
   rather than being cut short; a blank rule; then her whole summary (at
   most 200 characters), never cut short. A card is as tall as its words,
   with room for at least three lines of summary; cards in a row line up at
@@ -386,7 +386,7 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   half on and half off, like a label.
 - **Shape:** landscape. It links to her profile, and an arrow in the
   bottom right corner says so, since a phone never sees the hover lift: a
-  30px indigo disc with an 18px white arrow. A small space after the
+  26px indigo disc, one rule tall, with a 16px white arrow. A small space after the
   summary's last word keeps the end of its last line clear of the disc. A tutor who is full comes after
   the ones taking students.
 - **On Home:** the hero's tutor grid, one card per box: one column, two
