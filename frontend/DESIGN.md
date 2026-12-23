@@ -454,6 +454,7 @@ keeps it straight.
 ### Approach card
 On a tutor's profile, her approach is a note card in her tint, headed
 "Her name's approach", beside her name, subject, intake and summary.
+The line breaks she writes are kept.
 
 ### Enquiry card
 On the enquiry page, once a tutor is chosen in the form, her tutor card
