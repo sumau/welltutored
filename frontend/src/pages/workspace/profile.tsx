@@ -53,7 +53,6 @@ const teachingPointSchema = z
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
-  initials: z.string().min(1, "Initials are required").max(4, "Too long"),
   subjects: z.array(z.string()).min(1, "Choose at least one subject").max(MAX_TUTOR_SUBJECTS),
   profileSummary: z.string().max(200, "Profile summary must be 200 characters or fewer"),
   university: z.string().min(2, "University is required"),
@@ -87,7 +86,6 @@ function profileFormValues(tutor?: WorkspaceTutor): ProfileFormValues {
   return {
     firstName: tutor?.firstName ?? "",
     lastName: tutor?.lastName ?? "",
-    initials: tutor?.initials ?? "",
     subjects: tutor?.subjects ?? [],
     profileSummary: tutor?.profileSummary ?? "",
     university: tutor?.university ?? "",
@@ -231,7 +229,6 @@ export default function WorkspaceProfile() {
       const labels: Record<string, string> = {
         firstName: "a first name",
         lastName: "a last name",
-        initials: "initials",
         subjects: "a subject",
         university: "a university",
         qualification: "a qualification",
@@ -503,83 +500,62 @@ export default function WorkspaceProfile() {
             }}
             className="space-y-8"
           >
+            <div className="grid grid-cols-2 gap-4 md:gap-8">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">First Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Last Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">First Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Last Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="initials"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Initials</FormLabel>
-                        <FormControl>
-                          <Input {...field} maxLength={4} className="rounded-none border-border bg-transparent shadow-none h-10" />
-                        </FormControl>
-                        <FormMessage className="text-xs" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="university"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">University</FormLabel>
-                      <FormControl>
-                        <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
-                      </FormControl>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="qualification"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Degree / Qualification</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. BSc Mathematics (First Class)" className="rounded-none border-border bg-transparent shadow-none h-10" />
-                      </FormControl>
-                      <FormMessage className="text-xs" />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <FormField
+                control={form.control}
+                name="university"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">University</FormLabel>
+                    <FormControl>
+                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="qualification"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Degree / Qualification</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="e.g. BSc Mathematics (First Class)" className="rounded-none border-border bg-transparent shadow-none h-10" />
+                    </FormControl>
+                    <FormMessage className="text-xs" />
+                  </FormItem>
+                )}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
