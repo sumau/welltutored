@@ -368,21 +368,22 @@ The one card on the public site, in `.note-card` in `src/index.css`.
 - **Background:** the tutor's tint.
 - **Content:** rules 26px apart: her name, her subjects, and her university
   and qualification in smaller 12.5px type, each wrapping to a second line
-  rather than being cut short; a blank rule; then four lines of
-  her summary, about 165 characters. The profile has the rest. Cards in a
-  row stretch to the tallest.
+  rather than being cut short; a blank rule; then her whole summary (at
+  most 200 characters), never cut short. Cards in a row stretch to the
+  tallest.
 - **Intake:** her intake pill is stuck on the card's top edge at the right,
   half on and half off, like a label.
 - **Shape:** landscape. It links to her profile, and an arrow in the
-  bottom right corner says so, since a phone never sees the hover lift. The
-  summary's fourth line stops short of it. A tutor who is full comes after
+  bottom right corner says so, since a phone never sees the hover lift: a
+  30px indigo disc with an 18px white arrow. A small space after the
+  summary's last word keeps the end of its last line clear of the disc. A tutor who is full comes after
   the ones taking students.
 - **On Home:** the hero's tutor grid, one card per box: one column, two
   from `md`, three from `lg`.
 - **Subject icons:** on Home, each subject has its 18px line icon just
   before it, in the card's own indigo with no badge or fill, instead of commas
-  and "&". The icon lines up with the text below. A long list wraps between
-  subjects. The icons are hidden from screen readers. Her profile shows her
+  and "&". Subjects sit 9px apart. The icon lines up with the text below. A
+  long list wraps between subjects. The icons are hidden from screen readers. Her profile shows her
   subjects the same way under her name, with 20px icons; her card on the
   enquiry page has none.
 - **Arrival:** on Home the cards are dealt onto the page once, 90ms apart
