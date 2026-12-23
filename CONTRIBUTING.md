@@ -62,12 +62,33 @@ Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
   update the statement in the same pull request.
 - Docs state the current rules and what they are for. History goes in issues
   and ADRs: an issue number is fine as a pointer, not as the story.
-  Record a decision a reader will question as an ADR in
-  [docs/adr/](docs/adr/).
+  Some decisions need an ADR; [Record a decision](#record-a-decision) says
+  which.
 - After changing `backend/openapi.yaml`, run
   `pnpm --filter @welltutored/scripts run api-codegen` and commit its output,
   as [docs/api-contract.md](docs/api-contract.md#change-an-endpoint) says.
   Never edit generated code by hand.
+
+## Record a decision
+
+Docs say how things work now, with short reasons. An ADR in
+[docs/adr/](docs/adr/) records a decision and the options weighed against it.
+
+- Record a decision as an ADR when a reader will question it and explaining it
+  means weighing options you turned down. If a sentence or two of reasons in
+  the doc that owns the topic would do, put them there instead. This bar
+  replaces the domain-modeling skill's three-part rule (hard to reverse,
+  surprising, a real trade-off).
+- An ADR holds the decision, why, the considered options and the
+  consequences. Name a mechanism (a setting, a file, a check) only if it would
+  change only when the decision does. Link to the doc that owns anything that
+  changes on its own, such as which checks run where.
+- An ADR with no status line is accepted, and an accepted ADR isn't edited. A
+  changed decision gets a new ADR, and the old one gains one line under its
+  title: `Superseded by ADR-NNNN`. The exceptions are fixing a broken link and
+  removing detail that restates another doc.
+- A superseded ADR keeps the names it was written with. The glossary's
+  _Avoid_ lists don't apply to it.
 
 ## Prepare a pull request
 
