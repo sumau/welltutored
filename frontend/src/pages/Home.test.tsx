@@ -252,6 +252,21 @@ test("Home has no safeguarding note", async () => {
   await cleanupHome(rendered);
 });
 
+test("the hero links down to how an enquiry works", async () => {
+  const rendered = await renderHome(async () =>
+    new Response(JSON.stringify([tutor]), {
+      headers: { "content-type": "application/json" },
+    }),
+  );
+
+  const link = rendered.container.querySelector("[data-testid=link-hero-enquiry-steps]");
+  assert.equal(link?.textContent, "How an enquiry works ");
+  const target = rendered.container.querySelector(link?.getAttribute("href") ?? "#missing");
+  assert.equal(target?.getAttribute("aria-labelledby"), "home-enquiry-title");
+
+  await cleanupHome(rendered);
+});
+
 test("opening /#tutors jumps to the tutors once they load", async () => {
   const rendered = await renderHome(
     async () =>

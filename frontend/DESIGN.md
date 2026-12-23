@@ -238,7 +238,8 @@ for names and the hero, 600 for section headings and labels, 400 for reading.
 ### Hierarchy
 - **Display** (400, clamp 42–72px, 1.02, -0.025em, `.display-title`): the
   page title on every public page but a profile, which opens on her bold
-  name. Home's headline is one line on a laptop and two on a phone.
+  name. Home's headline is two lines at every width, broken after "girls" by
+  its width (8em), not a `<br>`.
 - **Tutor name** (700, clamp 26–30px on her card, wrapping rather than cut short, 1.0, -0.04em; clamp 44–68px
   on her profile): the largest thing on her card.
 - **Headline** (400, clamp 32–48px, 1.08, -0.02em, `.heading-section`): the
@@ -279,16 +280,24 @@ for section content. Gutters are 24px on small screens and 30px from `md`
 (768px). Sections breathe with 56px of vertical padding, 80px from `md`; on
 Home, 72px and 120px.
 
-Home is centred: headline, tagline, steps and ending all sit down the
-middle. The other public pages stay left-aligned, since their titles line up
-with the lists and forms below them.
+Home's hero is left-aligned, like the other public pages, so its edges line
+up with the tutor grid below. Its steps and ending stay centred down the
+middle. The other public pages are left-aligned throughout, since their titles
+line up with the lists and forms below them.
 
-The Home hero is the tutors. The headline and tagline sit straight on the
-white page, with 40px of top padding (88px from `md`). The tagline breaks
-only between its phrases. The subject dropdown follows 28px below (40px from
-`md`), and the tutor grid 44px below that (56px from `md`): one centred column of cards no wider than 440px, two from `md`
-(768px), three from `lg` (1024px), 40px apart and 64px between rows (56px in
-one column). A short last row sits in the middle. "How an enquiry works"
+The Home hero is the tutors. The headline, tagline and subject dropdown sit
+straight on the white page, with 40px of top padding (88px from `md`). From
+1210px the hero splits: the headline on the left, and the tagline with the
+dropdown 28px below it in a 320px column on the right, level with the
+headline's foot. The headline starts at the first card's left edge and the
+dropdown ends at the last card's right edge. Narrower, they stack: the
+tagline 24px under the headline, the dropdown 28px under that. The tagline
+breaks only between its phrases. On a phone a "How an enquiry works ↓" link
+(44px tall) follows the dropdown and jumps to the steps, which otherwise start
+below every card. The tutor grid follows 44px below (56px from `md`): one
+column of cards no wider than 440px, two from `md` (768px), three from `lg`
+(1024px), 40px apart and 64px between rows (56px in one column). A short last
+row starts at the left. "How an enquiry works"
 follows the grid after the section padding and a hairline. Desktop
 nav links collapse into a rounded dropdown card below `md`. The body never goes narrower than 320px.
 
@@ -505,8 +514,9 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
 - **Focus:** the border turns School Indigo.
 - **Subject filter** (`SubjectFilter`): the same select, 260px wide (full width
   up to that on a phone), with no written label since it starts at "All
-  subjects". On Home it is centred between the tagline and the cards; on
-  What's on it sits at the left under the Lead. It offers only subjects that
+  subjects". On Home it is 320px, full width on a phone, under the tagline
+  (see the Home hero above); on What's on it sits at the left under the
+  Lead. It offers only subjects that
   find something and is left out when there are fewer than two. The choice is
   kept in the page address (`?subject=maths`), and an address naming any other
   subject shows everything. On What's on, months with no match disappear, and
