@@ -19,7 +19,7 @@ version:
 ```
 docker compose up api web          # http://localhost:5173
 docker compose run --rm migrate    # apply schema changes
-docker compose run --rm verify     # the checks CI runs on every PR
+docker compose run --rm verify     # the checks CI runs on a code change
 docker compose run --rm docs-check # only the Docs Check, for a Markdown-only change
 ```
 

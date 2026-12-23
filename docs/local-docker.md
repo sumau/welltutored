@@ -44,7 +44,7 @@ docker compose up api web           # start
 docker compose logs -f api          # follow logs
 docker compose down                 # stop, keeping the database
 docker compose down -v              # stop and discard the database
-docker compose run --rm verify      # the checks CI runs on every PR
+docker compose run --rm verify      # the checks CI runs on a code change
 docker compose run --rm docs-check  # only the Docs Check, for a Markdown-only change
 ```
 
