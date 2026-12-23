@@ -40,6 +40,9 @@ the same ones.
   commit. To upgrade, change the commit in a pull request.
 - To change a published skill, don't copy it. Pin it the same way, and write a
   small skill in `.claude/skills/` that calls it and adds only what differs.
+  That works only for a skill you invoke yourself. Other skills load some
+  skills by name (`/grill-with-docs` loads domain-modeling), which skips a
+  wrapper. Put a change to one of those in `AGENTS.md` instead.
 - When a plugin bundles skills the project doesn't want, pin only the folder of
   the one it does, as the `wondelai` entry in that settings file does.
 
