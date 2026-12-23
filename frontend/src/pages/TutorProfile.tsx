@@ -321,7 +321,8 @@ export default function TutorProfile() {
           <figcaption className="note-card-head text-[clamp(26px,2.6vw,32px)] leading-[1.1] tracking-[-0.02em] font-medium pb-[12px]">
             {firstName}'s approach
           </figcaption>
-          <blockquote className="note-card-body text-[20px] md:text-[22px] [--rule:34px] m-0">
+          {/* Her line breaks are kept, so steps written on lines of their own stay apart. */}
+          <blockquote className="note-card-body whitespace-pre-line text-[20px] md:text-[22px] [--rule:34px] m-0">
             {tutor.teachingIntro}
           </blockquote>
         </figure>
