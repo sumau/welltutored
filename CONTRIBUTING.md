@@ -78,7 +78,7 @@ Docs say how things work now, with short reasons. An ADR in
   means weighing options you turned down. If a sentence or two of reasons in
   the doc that owns the topic would do, put them there instead. This bar
   replaces the domain-modeling skill's three-part rule (hard to reverse,
-  surprising, a real trade-off).
+  surprising, a real trade-off); `AGENTS.md` points agents here.
 - An ADR holds the decision, why, the considered options and the
   consequences. Name a mechanism (a setting, a file, a check) only if it would
   change only when the decision does. Link to the doc that owns anything that
