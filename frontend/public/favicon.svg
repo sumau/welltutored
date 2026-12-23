@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- The header's logo disc: two hand-drawn ticks making a "w", in white on
        School Indigo (the same drawing as src/components/layout/LogoMark.tsx,
-       with heavier strokes so the thin flicks survive at 16px). On a dark
+       with heavier strokes so the thin flicks survive at 16px). The last
+       flick runs to the disc's edge, so the ticks are clipped to it. On a dark
        browser theme it swaps, like the footer's. -->
   <style>
     .disc { fill: #231E4D; }
@@ -11,11 +12,14 @@
       .ticks { stroke: #231E4D; }
     }
   </style>
+  <clipPath id="edge"><circle cx="16" cy="16" r="16"/></clipPath>
   <circle class="disc" cx="16" cy="16" r="16"/>
-  <g class="ticks" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(0.8) translate(-0.5 0.8)">
-    <path d="M8.5 19.5 L13 26" stroke-width="4.6"/>
-    <path d="M13 26 Q15.5 19 19.5 15" stroke-width="3.2"/>
-    <path d="M18.5 19.5 L23 26" stroke-width="4.6"/>
-    <path d="M23 26 Q26.5 17 32.5 11.5" stroke-width="3.2"/>
+  <g clip-path="url(#edge)">
+    <g class="ticks" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(0.8)">
+      <path d="M7.8 19.5 L11.8 26.3" stroke-width="4.6"/>
+      <path d="M11.8 26.3 Q13.6 21.6 17 19.5" stroke-width="3.2"/>
+      <path d="M17 19.5 L22 27" stroke-width="4.6"/>
+      <path d="M22 27 Q25.5 16.5 32.5 10.5 L37 6.6" stroke-width="3.2"/>
+    </g>
   </g>
 </svg>

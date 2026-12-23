@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 72" role="img" aria-labelledby="title">
   <title id="title">well tutored</title>
+  <clipPath id="edge"><circle cx="36" cy="36" r="28"/></clipPath>
   <circle cx="36" cy="36" r="28" fill="#231E4D"/>
-  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8) scale(1.4) translate(-0.5 0.8)">
-    <path d="M8.5 19.5 L13 26" stroke-width="3.8"/>
-    <path d="M13 26 Q15.5 19 19.5 15" stroke-width="2.2"/>
-    <path d="M18.5 19.5 L23 26" stroke-width="3.8"/>
-    <path d="M23 26 Q26.5 17 32.5 11.5" stroke-width="2.2"/>
+  <g clip-path="url(#edge)">
+    <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8) scale(1.4)">
+      <path d="M7.8 19.5 L11.8 26.3" stroke-width="3.8"/>
+      <path d="M11.8 26.3 Q13.6 21.6 17 19.5" stroke-width="2.2"/>
+      <path d="M17 19.5 L22 27" stroke-width="3.8"/>
+      <path d="M22 27 Q25.5 16.5 32.5 10.5 L37 6.6" stroke-width="2.2"/>
+    </g>
   </g>
   <text x="76" y="44" font-family="'Instrument Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#231E4D">well tutored</text>
 </svg>
