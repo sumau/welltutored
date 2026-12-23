@@ -79,6 +79,8 @@ Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
 
 - `docker compose run --rm verify` is green. It runs `pnpm run verify`, the same
   checks as CI's `verify` job ([docs/code-checks.md](docs/code-checks.md)).
+  For a change to Markdown files alone, `docker compose run --rm docs-check`
+  is enough: it runs only the Docs Check, as CI does for that change.
   The smokes against the production image run in CI
   ([docs/pipeline.md](docs/pipeline.md)).
 - For a UI or build change, click through the running app as well

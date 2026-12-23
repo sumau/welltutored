@@ -124,6 +124,16 @@ services:
     # it, so create it first. Repeat runs find it present and carry on.
     command: bash -lc 'createdb -h db -U postgres welltutored_test 2>/dev/null || true; pnpm run verify'
 
+  # Runs only `pnpm run docs:check`: what CI's verify job runs on a change to
+  # Markdown files alone. It needs no database.
+  docs-check:
+    <<: *node
+    profiles: ["tools"]
+    depends_on:
+      deps:
+        condition: service_completed_successfully
+    command: pnpm run docs:check
+
   # The deployment image, for checking it locally before pushing it anywhere.
   # Unlike the services above it has no bind mount and no pnpm: it runs the
   # built bundle exactly as a container host would. See docs/pipeline.md.

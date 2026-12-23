@@ -168,6 +168,15 @@ It also reads the code, skipping tests and generated code, and fails when:
 - a code, config or workflow comment names a doc, or a doc's heading, that
   doesn't exist.
 
+To run it on its own, without the tests and build:
+
+```
+docker compose run --rm docs-check
+```
+
+CI's `verify` job runs only this check when a pull request changes Markdown
+files alone ([pipeline.md](pipeline.md#markdown-only-pull-requests)).
+
 ## The API codegen check
 
 `backend/openapi.yaml` is written by hand, and Orval generates the React Query

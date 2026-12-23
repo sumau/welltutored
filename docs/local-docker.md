@@ -45,6 +45,7 @@ docker compose logs -f api          # follow logs
 docker compose down                 # stop, keeping the database
 docker compose down -v              # stop and discard the database
 docker compose run --rm verify      # the checks CI runs on every PR
+docker compose run --rm docs-check  # only the Docs Check, for a Markdown-only change
 ```
 
 What the suite runs, and why it needs the `verify` service, is in
