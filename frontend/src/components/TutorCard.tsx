@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
 import type { Tutor } from "@/client";
+import { DiscArrow } from "@/components/DiscArrow";
 import { SubjectsWithIcons } from "@/components/SubjectsWithIcons";
 import { subjectsLine } from "@/lib/subjects";
 import { intakeLabels, intakePillClasses, intakePillDotClasses } from "@/lib/intake";
@@ -54,11 +54,7 @@ export function TutorCard({
           {href && <span className="inline-block w-[40px] h-px" aria-hidden="true" />}
         </p>
       </div>
-      {href && (
-        <span className="absolute right-[14px] bottom-[14px] flex items-center justify-center w-[30px] h-[30px] rounded-full bg-primary text-primary-foreground" aria-hidden="true">
-          <ArrowRight size={18} strokeWidth={3} />
-        </span>
-      )}
+      {href && <DiscArrow />}
     </>
   );
   const props = {

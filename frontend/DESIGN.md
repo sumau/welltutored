@@ -419,13 +419,14 @@ side by side without clashing. The same card on What's on and on her profile.
   like a tutor card's intake pill, in the Intake pill styles: "Places
   available" (green dot), "Few places left" (amber) or "Full" (Full Pale).
 - **Body:** on white, the title (or the way to learn's name when it has
-  none) with an arrow; the way-to-learn label, who runs it (left out on her
+  none); the way-to-learn label, who runs it (left out on her
   own profile); her short description in full, never cut off;
   then, over a 20% rule, the level and subject together ("GCSE Maths"),
   whichever are filled in, the length ("4 × 90 min" for several meetings) and
   the price, "Free", or "Ask about price".
-- **Link:** it opens the enquiry page for that Service. It isn't a link and
-  has no arrow when it can't be booked, and its pill says why, first match
+- **Link:** it opens the enquiry page for that Service, and has the tutor
+  card's disc arrow in its bottom right corner; the lines at its foot stop
+  short of the disc. It isn't a link and has no arrow when it can't be booked, and its pill says why, first match
   wins: grey-dot "Took place" once it has ended, grey-dot "Under way" once it
   has started, then "Full" when it or its tutor is full.
 - **Past:** under Past, the same "Took place" card.

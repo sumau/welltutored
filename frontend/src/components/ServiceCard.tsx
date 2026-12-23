@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "wouter";
 import type { Service, ServiceIntake, WayToLearnInfo } from "@/client";
+import { DiscArrow } from "@/components/DiscArrow";
 import { intakePillClasses, intakePillDotClasses } from "@/lib/intake";
 import {
   formatMaxStudents,
@@ -30,9 +31,9 @@ export type ServiceCardTutor = {
 // person.
 //
 // While it can be booked the whole tile opens the enquiry page with the
-// Service chosen. Once it has started or ended, or when it or its Tutor is
-// full, it isn't a link. On the enquiry page it is never one, since the page
-// is already that enquiry.
+// Service chosen, and a disc arrow in the corner says so. Once it has started
+// or ended, or when it or its Tutor is full, it isn't a link and has no arrow.
+// On the enquiry page it is never one, since the page is already that enquiry.
 export function ServiceCard({
   service,
   tutor,
@@ -53,7 +54,7 @@ export function ServiceCard({
   link?: boolean;
 }) {
   const state = publicServiceState(service, tutor.intake);
-  const bookable = isBookable(state);
+  const opensEnquiry = isBookable(state) && link;
   // Once it has started or ended it is grey, with a grey dot: it can no
   // longer be booked.
   const grey = state === "took-place" || state === "under-way";
@@ -75,9 +76,10 @@ export function ServiceCard({
       ? formatWhen(service)
       : [start.weekdayLong, formatWhen(service)].filter(Boolean).join(", ")
     : availability || "Times to suit you";
+  // The no-break space keeps a wrapped line from starting with a dot.
   const facts = [levelAndSubject(service), formatShape(service), formatMaxStudents(service), formatServicePrice(service)]
     .filter(Boolean)
-    .join(" · ");
+    .join("\u00a0· ");
 
   const body = (
     <>
@@ -111,18 +113,20 @@ export function ServiceCard({
         <h3 className="m-0 font-medium tracking-[-0.02em] leading-[1.1] text-[20px] lg:text-[22px] [text-wrap:balance]">{title}</h3>
         {service.note && <p className="m-0 mt-[8px] text-[14.5px] leading-[1.5] text-foreground/75">{service.note}</p>}
       </div>
-      {/* When and what it costs sit at the foot, level across a row. */}
-      <div className="mt-auto pt-[14px]">
+      {/* When and what it costs sit at the foot, level across a row,
+          and stop short of the arrow. */}
+      <div className={`mt-auto pt-[14px] ${opensEnquiry ? "pr-[38px]" : ""}`}>
         <span className="block text-[13.5px] leading-[1.35] text-foreground/85 [text-wrap:balance]">{when}</span>
         {facts && <span className="block mt-[2px] text-[13.5px] leading-[1.35] font-semibold text-foreground [text-wrap:balance]">{facts}</span>}
       </div>
+      {opensEnquiry && <DiscArrow />}
     </>
   );
 
   const base = "note-card relative flex flex-col w-full p-[14px] lg:p-[16px] min-h-[180px] text-left text-foreground";
   const style = { "--tint": "hsl(var(--card))" } as React.CSSProperties;
   const testId = `service-card-${service.id}`;
-  if (!bookable || !link) {
+  if (!opensEnquiry) {
     return (
       <article className={base} style={style} data-testid={testId}>
         {body}

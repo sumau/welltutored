@@ -150,14 +150,14 @@ test("each current Service is a card linking to the enquiry page, with her Avail
   assert.match(markup, /One-to-one lessons/);
   assert.match(markup, /Weekday evenings after 4pm/);
   assert.doesNotMatch(markup, /Times to suit you/);
-  assert.match(markup, /1 hr · £45 per lesson/);
+  assert.match(markup, /1 hr\u00a0· £45 per lesson/);
   assert.match(markup, /Places available/);
 });
 
 test("a card gives the most students between the length and the price", () => {
   const group: Service = { ...oneToOne, maxStudents: 6 };
   const markup = render(<TutorServices tutor={{ ...profile, services: [group] }} ways={ways} />);
-  assert.match(markup, /GCSE · 1 hr · Up to 6 students · £45 per lesson/);
+  assert.match(markup, /GCSE\u00a0· 1 hr\u00a0· Up to 6 students\u00a0· £45 per lesson/);
 });
 
 test("an undated card reads Times to suit you when she has no Availability", () => {
@@ -165,9 +165,16 @@ test("an undated card reads Times to suit you when she has no Availability", () 
   assert.match(markup, /Times to suit you/);
 });
 
+test("a card that opens the enquiry page has the disc arrow", () => {
+  const markup = render(<TutorServices tutor={{ ...profile, services: [oneToOne] }} ways={ways} />);
+  assert.match(markup, /href="\/enquire/);
+  assert.match(markup, /data-testid="disc-arrow"/);
+});
+
 test("a full tutor's cards aren't links and read Full", () => {
   const markup = render(<TutorServices tutor={{ ...profile, intake: "full" }} ways={ways} />);
   assert.doesNotMatch(markup, /href="\/enquire/);
+  assert.doesNotMatch(markup, /disc-arrow/);
   assert.match(markup, /data-testid="service-card-pill"[^>]*>.*Full</);
   assert.match(markup, /Maya is full for now/);
 });
@@ -175,7 +182,7 @@ test("a full tutor's cards aren't links and read Full", () => {
 test("a card shows the Service's level and subject together", () => {
   const service: Service = { ...oneToOne, level: "GCSE", subject: "Maths" };
   const markup = render(<TutorServices tutor={{ ...profile, services: [service] }} ways={ways} />);
-  assert.match(markup, />GCSE Maths · /);
+  assert.match(markup, />GCSE Maths\u00a0· /);
 });
 
 test("no current Services hides the section", () => {
