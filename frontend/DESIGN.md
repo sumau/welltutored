@@ -384,7 +384,8 @@ The one card on the public site, in `.note-card` in `src/index.css`.
   half on and half off, like a label.
 - **Shape:** landscape. It links to her profile, and an arrow in the
   bottom right corner says so, since a phone never sees the hover lift: a
-  30px indigo disc with an 18px white arrow. A small space after the
+  30px indigo disc with an 18px white arrow, lifting to Indigo Lift as the
+  card lifts. A small space after the
   summary's last word keeps the end of its last line clear of the disc. A tutor who is full comes after
   the ones taking students.
 - **On Home:** the hero's tutor grid, one card per box: one column, two
@@ -531,6 +532,9 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
   in" link on the right. There is no separate tutors link: the logo is it.
 - **Logo hover:** the disc and the wordmark lift to Indigo Lift together,
   like the buttons.
+- **Current page:** the header link to the page you're on (Ways to learn,
+  What's on, a resource under Insights & resources) keeps the 2px indigo
+  underline the links show on hover, in the mobile menu too.
 - **Mobile:** a toggle opens a 20px-cornered white card under the bar.
 - **Logo mark:** the disc holds two hand-drawn ticks that make a "w", thick
   on the downstroke and thin on the flick up, as a teacher marks work

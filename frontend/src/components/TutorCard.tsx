@@ -14,8 +14,9 @@ export const CARD_REST = ["-1.5deg", "1deg", "-0.5deg", "1.5deg", "-1deg"];
 // summary (each wraps rather than being cut short), with a blank rule before
 // the summary. Cards in a row stretch to the tallest. With `href` it opens
 // that page, and an indigo disc with an arrow in the bottom right corner says
-// so, since a phone never sees the hover lift; without, it only shows who she
-// is. With `showIcons`, as on Home, each subject has its icon beside it.
+// so, since a phone never sees the hover lift. When the card is pointed at,
+// the disc lifts to Indigo Lift along with it. Without `href`, it only shows
+// who she is. With `showIcons`, as on Home, each subject has its icon beside it.
 export function TutorCard({
   tutor,
   rest,
@@ -55,14 +56,14 @@ export function TutorCard({
         </p>
       </div>
       {href && (
-        <span className="absolute right-[14px] bottom-[14px] flex items-center justify-center w-[30px] h-[30px] rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+        <span className="absolute right-[14px] bottom-[14px] flex items-center justify-center w-[30px] h-[30px] rounded-full bg-primary text-primary-foreground transition-colors duration-[320ms] group-hover:bg-primary-border group-focus-visible:bg-primary-border" aria-hidden="true">
           <ArrowRight size={18} strokeWidth={3} />
         </span>
       )}
     </>
   );
   const props = {
-    className: `note-card relative flex flex-col px-[20px] pt-[20px] pb-[14px] ${className}`,
+    className: `note-card group relative flex flex-col px-[20px] pt-[20px] pb-[14px] ${className}`,
     style: { "--tint": tutor.tint, "--rest": rest } as React.CSSProperties,
     "data-testid": testId,
   };

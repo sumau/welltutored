@@ -22,6 +22,10 @@ export function Shell({
   // On a tutor's profile, "Make an enquiry" keeps her chosen.
   const profileSlug = location.match(/^\/tutors\/([^/]+)$/)?.[1];
   const enquireHref = profileSlug ? `/enquire?tutor=${profileSlug}` : "/enquire";
+  // The header link to the page you're on stays underlined, so the nav says
+  // where you are. A resource counts as being on Insights & resources.
+  const navCurrent = (href: string) =>
+    location === href || location.startsWith(`${href}/`) ? ("page" as const) : undefined;
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -69,10 +73,10 @@ export function Shell({
         
         {/* Desktop Links */}
         <div className="hidden md:flex items-center gap-7 text-[14px] font-semibold">
-          <Link href="/ways-to-learn" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-ways-to-learn">Ways to learn</Link>
-          <Link href="/whats-on" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-whats-on">What's on</Link>
+          <Link href="/ways-to-learn" aria-current={navCurrent("/ways-to-learn")} className="underline-offset-[6px] decoration-2 decoration-primary hover:underline aria-[current=page]:underline" data-testid="nav-ways-to-learn">Ways to learn</Link>
+          <Link href="/whats-on" aria-current={navCurrent("/whats-on")} className="underline-offset-[6px] decoration-2 decoration-primary hover:underline aria-[current=page]:underline" data-testid="nav-whats-on">What's on</Link>
           {PUBLIC_RESOURCES_ENABLED && (
-            <Link href="/resources" className="underline-offset-[6px] decoration-2 decoration-primary hover:underline" data-testid="nav-resources">Insights & resources</Link>
+            <Link href="/resources" aria-current={navCurrent("/resources")} className="underline-offset-[6px] decoration-2 decoration-primary hover:underline aria-[current=page]:underline" data-testid="nav-resources">Insights & resources</Link>
           )}
           <Link href={enquireHref} aria-current={location === "/enquire" ? "page" : undefined} className="rounded-full bg-primary text-primary-foreground px-5 py-2.5 hover:bg-primary-border transition-colors" data-testid="nav-enquire">
             Make an enquiry
@@ -98,10 +102,10 @@ export function Shell({
       {/* Mobile Menu Dropdown */}
       {menuOpen && (
         <div id="nav-mobile-menu" className="md:hidden absolute top-[82px] left-4 right-4 rounded-[20px] bg-card z-30 px-6 py-6 border border-border flex flex-col gap-4 text-[16px] font-medium" data-testid="nav-mobile-menu">
-          <Link href="/ways-to-learn" onClick={closeMenu} data-testid="nav-mobile-ways-to-learn">Ways to learn</Link>
-          <Link href="/whats-on" onClick={closeMenu} data-testid="nav-mobile-whats-on">What's on</Link>
+          <Link href="/ways-to-learn" onClick={closeMenu} aria-current={navCurrent("/ways-to-learn")} className="w-fit underline-offset-[6px] decoration-2 decoration-primary aria-[current=page]:underline" data-testid="nav-mobile-ways-to-learn">Ways to learn</Link>
+          <Link href="/whats-on" onClick={closeMenu} aria-current={navCurrent("/whats-on")} className="w-fit underline-offset-[6px] decoration-2 decoration-primary aria-[current=page]:underline" data-testid="nav-mobile-whats-on">What's on</Link>
           {PUBLIC_RESOURCES_ENABLED && (
-            <Link href="/resources" onClick={closeMenu} data-testid="nav-mobile-resources">Insights & resources</Link>
+            <Link href="/resources" onClick={closeMenu} aria-current={navCurrent("/resources")} className="w-fit underline-offset-[6px] decoration-2 decoration-primary aria-[current=page]:underline" data-testid="nav-mobile-resources">Insights & resources</Link>
           )}
           <Link href={enquireHref} onClick={closeMenu} aria-current={location === "/enquire" ? "page" : undefined} className="rounded-full bg-primary text-primary-foreground font-semibold px-5 py-3 w-fit" data-testid="nav-mobile-enquire">Make an enquiry</Link>
           <Link href={isSignedIn ? "/workspace" : "/sign-in"} onClick={closeMenu} className="text-muted-foreground hover:text-foreground flex items-center gap-2 pt-4 border-t border-border" data-testid="nav-mobile-workspace">
