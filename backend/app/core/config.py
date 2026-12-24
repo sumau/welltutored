@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # default in production, as for database_url.
     trusted_origins: str = "http://localhost:5173 http://127.0.0.1:5173 http://localhost:8000"
     cors_origins: str = ""  # added to trusted_origins
+    # The one address the site is known by. Unset, nothing redirects to it.
+    public_origin: str = ""
+    log_level: str = "info"
 
 
 @lru_cache

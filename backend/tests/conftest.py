@@ -21,6 +21,7 @@ from app.models import Tutor, WorkspaceAccount, WorkspaceRole
 os.environ["CLERK_SECRET_KEY"] = "sk_test_placeholder"
 os.environ["TRUSTED_ORIGINS"] = "https://app.example"
 os.environ["CORS_ORIGINS"] = ""
+os.environ["PUBLIC_ORIGIN"] = ""
 
 
 @pytest.fixture(scope="session")
