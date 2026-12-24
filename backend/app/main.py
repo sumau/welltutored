@@ -4,7 +4,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.api.routes import workspace_services
+from app.api.routes import workspace
 
 app = FastAPI(title="Well Tutored", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -16,5 +16,5 @@ def error_body(_request: Request, error: HTTPException) -> JSONResponse:
 
 
 api = APIRouter(prefix="/api")
-api.include_router(workspace_services.router)
+api.include_router(workspace.router)
 app.include_router(api)
