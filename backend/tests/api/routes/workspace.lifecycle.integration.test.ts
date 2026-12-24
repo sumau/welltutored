@@ -17,6 +17,7 @@ import {
   ListWorkspaceResourcesResponse,
   UpdateWorkspaceResourceResponse,
 } from "../../../src/api/schemas";
+import { availableTutorAccents } from "../../../src/crud/tutors";
 import contentRouter from "../../../src/api/routes/content";
 import workspaceRouter from "../../../src/api/routes/workspace";
 import { PUBLIC_TUTOR_CACHE_CONTROL } from "../../../src/api/public-cache";
@@ -1189,4 +1190,74 @@ test("owner can link their own account to a tutor profile and edit it", async ()
   );
   assert.equal(unlinked.response.status, 200);
   assert.equal(unlinked.body.tutorId, null);
+});
+
+
+test("a tutor with no profile lists no resources, and the owner lists everyone's", async () => {
+  const userId = `workspace-lifecycle-no-profile-${runId}`;
+  const resourceSlug = `lifecycle-private-draft-${runId}`;
+  const placeholderSlug = (index: number) => `lifecycle-accent-${runId}-${index}`;
+
+  // With every accent taken, an approved tutor can't be given a profile.
+  const accents = await availableTutorAccents(null);
+  const placeholderSlugs = accents.map((_, index) => placeholderSlug(index));
+
+  try {
+    if (accents.length > 0) {
+      await db.insert(tutorsTable).values(
+        accents.map((tint, index) =>
+          tutorRow({
+            slug: placeholderSlug(index),
+            name: `Lifecycle Accent ${runId} ${index}`,
+            tint,
+            profileStatus: "draft",
+          }),
+        ),
+      );
+    }
+    const [author] = await db
+      .select({ id: tutorsTable.id })
+      .from(tutorsTable)
+      .where(eq(tutorsTable.slug, secondTutorSlug));
+    await db.insert(resourcesTable).values({
+      slug: resourceSlug,
+      title: "Another tutor's draft",
+      tutorId: author.id,
+      subject: "English",
+      level: "GCSE",
+      type: "Guide",
+      readMinutes: 1,
+      excerpt: "",
+      body: "",
+      sections: [],
+      tint: baselineTutorTint,
+      publishedAt: "2026-01-01",
+      status: "draft",
+    });
+    await db.insert(workspaceAccountsTable).values({
+      clerkUserId: userId,
+      email: `${userId}@example.test`,
+      displayName: "Lifecycle No Profile",
+      role: "tutor",
+    });
+
+    const session = await request("/api/workspace/me", {}, userId);
+    assert.equal(session.response.status, 200);
+    assert.equal(session.body.role, "tutor");
+    assert.equal(session.body.tutor, null);
+
+    for (const path of ["/api/workspace/resources", "/api/workspace/articles"]) {
+      const asTutor = await request(path, {}, userId);
+      assert.equal(asTutor.response.status, 200);
+      assert.deepEqual(asTutor.body, []);
+    }
+
+    const asOwner = await request("/api/workspace/resources", {}, ownerUserId);
+    assert.equal(asOwner.response.status, 200);
+    assert(asOwner.body.some((item: { slug: string }) => item.slug === resourceSlug));
+  } finally {
+    await db.delete(workspaceAccountsTable).where(eq(workspaceAccountsTable.clerkUserId, userId));
+    await db.delete(resourcesTable).where(eq(resourcesTable.slug, resourceSlug));
+    await db.delete(tutorsTable).where(inArray(tutorsTable.slug, placeholderSlugs));
+  }
 });
