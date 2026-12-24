@@ -70,6 +70,14 @@ Schema changes are applied the same way as the initial push, with
 `pnpm --filter @welltutored/backend run push`, through
 `docker compose run --rm migrate`.
 
+### The Python API
+
+The FastAPI backend ([ADR-0004](adr/0004-fastapi-backend.md)) isn't used by the
+site yet. It runs on the host with [uv](https://docs.astral.sh/uv/), against the
+`db` service. From `backend/`, `uv run fastapi dev app/main.py` serves it with
+its generated docs at <http://localhost:8000/api/docs>, and reloads on a change.
+Its checks are in [code-checks.md](code-checks.md#python-api).
+
 ### Where the database lives
 
 PostgreSQL keeps its files in `pgdata`, a named Docker volume: storage that

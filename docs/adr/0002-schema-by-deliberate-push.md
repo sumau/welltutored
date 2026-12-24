@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0005
+---
+
 # Schema changes are applied by a deliberate `push`, not by a migration history
 
 There is no migrations directory and no migration runner. Schema changes are

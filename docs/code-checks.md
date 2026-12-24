@@ -97,6 +97,25 @@ To stub Clerk, replace the method on the shared users API prototype:
 `clerkClient.users` can return a fresh object on each access, so a stub
 assigned through it is silently discarded and the route reaches Clerk.
 
+### Python API
+
+The FastAPI backend in `backend/app`
+([ADR-0004](adr/0004-fastapi-backend.md)) is being built beside the Express one
+and isn't deployed yet. Its tools run on the host with
+[uv](https://docs.astral.sh/uv/), not in a container. From `backend/`:
+
+```sh
+uv sync                                       # install
+uv run pytest
+uv run mypy                                   # typecheck
+uv run ruff check --fix && uv run ruff format # lint and format
+```
+
+CI's `verify` job runs the same checks after `pnpm run verify`;
+`docker compose run --rm verify` doesn't. The tests need the `db` service, and
+the `welltutored_test` database with its schema, which that command creates.
+Each test's changes are undone when it ends.
+
 ### Web application
 
 Run the Well Tutored web tests with:
