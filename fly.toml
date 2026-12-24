@@ -39,9 +39,11 @@ primary_region = "lhr"
 [http_service]
   internal_port = 8080
   force_https = true
+  # One machine always runs, so a visitor after a quiet spell doesn't wait for it
+  # to wake. Its Health Check queries the database, so Neon stays awake too.
   auto_stop_machines = "suspend"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1
 
   [[http_service.checks]]
     method = "GET"
