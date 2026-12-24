@@ -1,5 +1,5 @@
 import { clerkClient } from "@clerk/express";
-import { and, asc, eq, ilike, ne } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { db } from "../core/db";
 import { tutorsTable, workspaceAccountsTable } from "../models";
 import { splitTutorName } from "../domain/tutor-names";
@@ -67,6 +67,11 @@ export async function updateWorkspaceAccount(
   return updated;
 }
 
+/** The same email, ignoring case. Not `ilike`, which reads `_` and `%` in it as wildcards. */
+function hasEmail(email: string) {
+  return sql`lower(${workspaceAccountsTable.email}) = lower(${email})`;
+}
+
 export async function findOrProvisionFromClerkUser(
   userId: string,
 ): Promise<WorkspaceAccount | null> {
@@ -104,7 +109,7 @@ export async function findOrProvisionFromClerkUser(
   const [existingByEmail] = await db
     .select()
     .from(workspaceAccountsTable)
-    .where(ilike(workspaceAccountsTable.email, email))
+    .where(hasEmail(email))
     .orderBy(asc(workspaceAccountsTable.id))
     .limit(1);
   if (existingByEmail) {
@@ -125,7 +130,7 @@ export async function findOrProvisionFromClerkUser(
     const [createdByAnotherEmail] = await tx
       .select()
       .from(workspaceAccountsTable)
-      .where(ilike(workspaceAccountsTable.email, email))
+      .where(hasEmail(email))
       .orderBy(asc(workspaceAccountsTable.id))
       .limit(1);
     if (createdByAnotherEmail) return createdByAnotherEmail;
