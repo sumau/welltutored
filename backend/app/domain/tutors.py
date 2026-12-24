@@ -9,7 +9,7 @@ from typing import Literal, get_args
 from app.domain.text import word_slug
 
 # In the order they are given out. Each Tutor has a different one.
-TutorAccent = Literal[
+type TutorAccent = Literal[
     "#D98F7F",
     "#D8B267",
     "#B5A1CC",
@@ -31,7 +31,7 @@ TutorAccent = Literal[
     "#C18A9A",
     "#9C9A72",
 ]
-APPROVED_ACCENTS: tuple[TutorAccent, ...] = get_args(TutorAccent)
+APPROVED_ACCENTS: tuple[TutorAccent, ...] = get_args(TutorAccent.__value__)
 
 LEGACY_ACCENTS = {
     "#E7C5B5": "#D98F7F",

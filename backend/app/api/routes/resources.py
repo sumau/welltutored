@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic.json_schema import SkipJsonSchema
 
 from app.api.deps import SessionDep
 from app.api.invalid_request import invalid_request_says
@@ -21,8 +22,9 @@ router = APIRouter()
 @invalid_request_says("Give `page` as 1 or more, and `pageSize` from 1 to 24.")
 def list_resources(
     session: SessionDep,
-    subject: str | None = None,
-    query: str | None = None,
+    # SkipJsonSchema: a web address can't hold a null, so the contract shouldn't offer one.
+    subject: str | SkipJsonSchema[None] = None,
+    query: str | SkipJsonSchema[None] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=24)] = 9,
 ) -> ResourcePage:

@@ -75,7 +75,7 @@ The project is built with:
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval, from a hand-written OpenAPI spec ([docs/api-contract.md](docs/api-contract.md))
+- API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
 - Build: esbuild (ESM bundle)
 
 ## Layout
@@ -86,7 +86,8 @@ The project is built with:
 | `frontend/src/index.css` | Editorial visual system and theme tokens |
 | `frontend/src/client` | Generated React Query hooks and the fetch they use |
 | `backend` | Express 5 API, which also serves the frontend build |
-| `backend/openapi.yaml` | API contract, source for the generated hooks and Zod schemas |
+| `backend/openapi.json` | API contract, generated from the Python code; source for the generated hooks |
+| `backend/openapi.yaml` | The Express backend's own spec, source for its Zod schemas |
 | `backend/src/api` | Routes, request checks, response shapes and generated Zod schemas |
 | `backend/src/crud` | Every database query |
 | `backend/src/domain` | Rules with no database or HTTP in them |
@@ -107,7 +108,7 @@ against a running service, or see
 - `PORT=8080 pnpm --filter @welltutored/backend run dev` — run the API server
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — docs check + typecheck + build all packages
-- `pnpm --filter @welltutored/scripts run api-codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec ([docs/api-contract.md](docs/api-contract.md))
+- `pnpm --filter @welltutored/scripts run api-codegen` — regenerate API hooks and Zod schemas from the two OpenAPI files ([docs/api-contract.md](docs/api-contract.md))
 - `pnpm --filter @welltutored/backend run push` — apply schema changes, deliberately and by hand ([ADR-0002](docs/adr/0002-schema-by-deliberate-push.md))
 
 The test commands are in [docs/code-checks.md](docs/code-checks.md), and the

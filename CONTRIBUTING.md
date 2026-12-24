@@ -71,9 +71,8 @@ or PostgreSQL. See [docs/local-docker.md](docs/local-docker.md).
   [docs/adr/](docs/adr/). When a decision changes, write a new ADR and mark
   the old one `superseded by ADR-NNNN`, rather than rewriting it. A rename or
   a broken link can still be fixed in place.
-- After changing `backend/openapi.yaml`, run
-  `pnpm --filter @welltutored/scripts run api-codegen` and commit its output,
-  as [docs/api-contract.md](docs/api-contract.md#change-an-endpoint) says.
+- After changing the API, regenerate the contract and the code made from it, and
+  commit both, as [docs/api-contract.md](docs/api-contract.md#change-an-endpoint) says.
   Never edit generated code by hand.
 
 ## Prepare a pull request

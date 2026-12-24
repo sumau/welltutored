@@ -29,6 +29,12 @@ class ApiModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
 
 
+class Error(ApiModel):
+    """The body of every error, whatever its status."""
+
+    error: str
+
+
 class HealthStatus(ApiModel):
     status: Literal["ok", "unavailable"]
 

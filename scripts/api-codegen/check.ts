@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Fails when the generated API code in the working tree isn't what Orval
-// produces from backend/openapi.yaml. The dev image has no git, so instead of
+// produces from backend/openapi.json and backend/openapi.yaml. The dev image has no git, so instead of
 // diffing against a commit this keeps a copy of each folder, regenerates, and
 // compares; the copy is put back either way, so the check never edits files.
 
@@ -104,7 +104,7 @@ async function main(): Promise<void> {
   try {
     const exitCode = await runOrval();
     if (exitCode !== 0) {
-      console.error("API codegen check: Orval failed on backend/openapi.yaml.");
+      console.error("API codegen check: Orval failed on backend/openapi.json or backend/openapi.yaml.");
       process.exitCode = exitCode;
       return;
     }
@@ -120,7 +120,7 @@ async function main(): Promise<void> {
   if (differences.length > 0) {
     console.error(
       [
-        "Generated API code doesn't match backend/openapi.yaml:",
+        "Generated API code doesn't match backend/openapi.json and backend/openapi.yaml:",
         ...differences,
         "Run `pnpm --filter @welltutored/scripts run api-codegen` and commit the result.",
       ].join("\n"),
@@ -129,7 +129,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log("Generated API code matches backend/openapi.yaml.");
+  console.log("Generated API code matches backend/openapi.json and backend/openapi.yaml.");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
