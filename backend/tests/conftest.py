@@ -1,0 +1,68 @@
+"""Fixtures: a test gets one by naming it as an argument. Pytest finds this file itself."""
+
+import os
+from collections.abc import Callable, Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+from sqlmodel import Session
+
+from app.api.deps import get_clerk_user_id, get_session
+from app.core.db import make_engine
+from app.main import app
+
+
+@pytest.fixture(scope="session")
+def engine() -> Engine:
+    # Never DATABASE_URL, so a test can't change application data.
+    url = os.environ["TEST_DATABASE_URL"]
+    assert url != os.environ.get("DATABASE_URL"), "The test database must be a separate one"
+    return make_engine(url)
+
+
+@pytest.fixture
+def session(engine: Engine) -> Generator[Session]:
+    """A database session whose changes, commits included, are undone after the test."""
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(connection, join_transaction_mode="create_savepoint") as session:
+            yield session
+        transaction.rollback()
+
+
+@pytest.fixture
+def client(session: Session) -> Generator[TestClient]:
+    """Calls the API without a server. The route sees the test's own session."""
+    app.dependency_overrides[get_session] = lambda: session
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def sign_in(client: TestClient) -> Callable[[str], None]:
+    """`sign_in("some-id")` makes later requests come from that Clerk user."""
+
+    def sign_in_as(clerk_user_id: str) -> None:
+        app.dependency_overrides[get_clerk_user_id] = lambda: clerk_user_id
+
+    return sign_in_as
+
+
+@pytest.fixture
+def make_tutor(session: Session) -> Callable[[str], int]:
+    """`make_tutor("ada")` adds a Tutor and returns its id. Plain SQL, as there is
+    no Tutor class in the trial."""
+
+    def make(slug: str) -> int:
+        tutor_id = session.connection().scalar(
+            text(
+                "insert into tutors (slug, name, initials, university, qualification, tint)"
+                " values (:slug, :slug, 'ST', 'Bristol', 'BA History', :slug) returning id"
+            ),
+            {"slug": slug},
+        )
+        assert isinstance(tutor_id, int)
+        return tutor_id
+
+    return make

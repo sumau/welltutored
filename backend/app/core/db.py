@@ -1,0 +1,21 @@
+"""The database connection. Mirrors src/core/db.ts."""
+
+from functools import lru_cache
+
+from sqlalchemy import Engine
+from sqlmodel import create_engine
+
+from app.core.config import get_settings
+
+
+def make_engine(database_url: str) -> Engine:
+    # "postgresql+psycopg" is how SQLAlchemy is told to use the psycopg 3 driver.
+    _, separator, rest = database_url.partition("://")
+    # pool_pre_ping checks a pooled connection is alive before using it, because
+    # Postgres ends idle ones when it restarts.
+    return create_engine(f"postgresql+psycopg{separator}{rest}", pool_pre_ping=True)
+
+
+@lru_cache
+def get_engine() -> Engine:
+    return make_engine(get_settings().database_url)

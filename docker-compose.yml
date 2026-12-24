@@ -134,6 +134,31 @@ services:
         condition: service_completed_successfully
     command: pnpm run docs:check
 
+  # The FastAPI trial (#249), beside the Express API rather than instead of it.
+  #   docker compose up api-py                     # http://localhost:8000/api/docs
+  #   docker compose run --rm api-py uv run pytest
+  api-py:
+    profiles: ["fastapi"]
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.python.dev
+    image: welltutored-python-dev:latest
+    volumes:
+      - .:/app
+      - venv:/venv
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
+      TEST_DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored_test
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uv run fastapi dev app/main.py --host 0.0.0.0
+
   # The deployment image, for checking it locally before pushing it anywhere.
   # Unlike the services above it has no bind mount and no pnpm: it runs the
   # built bundle exactly as a container host would. See docs/pipeline.md.
@@ -170,3 +195,4 @@ services:
 
 volumes:
   pgdata:
+  venv:

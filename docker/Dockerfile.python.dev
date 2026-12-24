@@ -1,0 +1,11 @@
+# Local development image for the FastAPI trial (#249).
+FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim
+
+# The virtual environment lives outside the bind mount, in a named volume that
+# inherits this ownership, so it can't clash with a .venv made on the host.
+ENV UV_PROJECT_ENVIRONMENT=/venv UV_CACHE_DIR=/tmp/uv UV_LINK_MODE=copy \
+    PYTHONDONTWRITEBYTECODE=1
+RUN useradd --uid 1000 --create-home app && mkdir /venv && chown app:app /venv
+
+WORKDIR /app/backend
+USER app

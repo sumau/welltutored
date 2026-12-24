@@ -67,3 +67,7 @@ frontend/.impeccable/critique/*
 !frontend/.impeccable/live/
 frontend/.impeccable/live/*
 !frontend/.impeccable/live/config.json
+
+# Python
+.venv/
+__pycache__/
