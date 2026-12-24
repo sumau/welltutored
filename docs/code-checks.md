@@ -116,6 +116,21 @@ CI's `verify` job runs the same checks after `pnpm run verify`;
 the `welltutored_test` database with its schema, which that command creates.
 Each test's changes are undone when it ends.
 
+The tables are the classes in `backend/app/models.py`, and the migrations that
+build them are in `backend/migrations/versions`. After changing a class, draft
+a migration against a database that has all the earlier ones:
+
+```sh
+DATABASE_URL=postgres://... uv run alembic revision --autogenerate -m "what changed"
+```
+
+Format it before linting it, and read it: Alembic doesn't notice a changed
+`CHECK` constraint ([ADR-0005](adr/0005-alembic-migrations-by-hand.md)). The
+tests apply every migration to a new database, and fail if the classes have a
+change with no migration, or if the result differs from the schema Drizzle
+builds. So until FastAPI replaces Express, a change to `backend/src/models`
+needs the same change here.
+
 ### Web application
 
 Run the Well Tutored web tests with:

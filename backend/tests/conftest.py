@@ -5,13 +5,14 @@ from collections.abc import Callable, Generator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine
 from sqlmodel import Session
 
 from app.api.deps import get_clerk_user_id, get_session
 from app.core.config import get_settings
 from app.core.db import make_engine
 from app.main import app
+from app.models import Tutor
 
 # The suite needs no real Clerk key. Set here so it neither fails without one, as
 # in CI, nor uses the one in .env.
@@ -58,18 +59,20 @@ def sign_in(client: TestClient) -> Callable[[str], None]:
 
 @pytest.fixture
 def make_tutor(session: Session) -> Callable[[str], int]:
-    """`make_tutor("ada")` adds a Tutor and returns its id. Plain SQL, as there is
-    no Tutor class yet."""
+    """`make_tutor("ada")` adds a Tutor and returns its id."""
 
     def make(slug: str) -> int:
-        tutor_id = session.connection().scalar(
-            text(
-                "insert into tutors (slug, name, initials, university, qualification, tint)"
-                " values (:slug, :slug, 'ST', 'Bristol', 'BA History', :slug) returning id"
-            ),
-            {"slug": slug},
+        tutor = Tutor(
+            slug=slug,
+            name=slug,
+            initials="ST",
+            university="Bristol",
+            qualification="BA History",
+            tint=slug,  # must differ between Tutors
         )
-        assert isinstance(tutor_id, int)
-        return tutor_id
+        session.add(tutor)
+        session.commit()
+        assert tutor.id is not None
+        return tutor.id
 
     return make
