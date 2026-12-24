@@ -1,11 +1,30 @@
 """Database queries about Tutors. Mirrors src/crud/tutors.ts."""
 
+from collections.abc import Sequence
 from itertools import count
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.domain.tutors import APPROVED_ACCENTS, initials, normalise_accent, slug_base
 from app.models import Tutor, TutorProfileStatus
+
+
+def list_published_tutors(session: Session) -> Sequence[Tutor]:
+    """In the site's order."""
+    return session.exec(
+        select(Tutor)
+        .where(Tutor.profile_status == TutorProfileStatus.PUBLISHED)
+        .order_by(col(Tutor.sort_order))
+    ).all()
+
+
+def find_published_tutor(session: Session, slug: str) -> Tutor | None:
+    """The published Tutor at this address. The stored slug wins, then the one made
+    from their name, which is the one the site links to."""
+    tutors = list_published_tutors(session)
+    by_stored_slug = (tutor for tutor in tutors if tutor.slug == slug)
+    by_name = (tutor for tutor in tutors if slug_base(tutor.name) == slug)
+    return next(by_stored_slug, None) or next(by_name, None)
 
 
 def new_draft_tutor(session: Session, name: str) -> Tutor | None:

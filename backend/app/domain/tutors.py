@@ -1,7 +1,7 @@
 """Rules about Tutors with no database or HTTP in them.
 
-Mirrors src/domain/tutor-accents.ts, tutor-names.ts and tutor-slugs.ts, and
-wordSlug from text.ts.
+Mirrors src/domain/tutor-accents.ts, tutor-names.ts, tutor-slugs.ts and
+teaching-points.ts, and wordSlug from text.ts.
 """
 
 import re
@@ -61,3 +61,14 @@ def slug_base(name: str) -> str:
     text = unicodedata.normalize("NFKD", name.lower())
     text = re.sub(r"[\u0300-\u036f]", "", text)
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")[:60] or "tutor"
+
+
+def split_name(name: str, first_name: str, last_name: str) -> tuple[str, str]:
+    """The first and last names, taken from the full name where either is blank."""
+    first, _, last = " ".join(name.split()).partition(" ")
+    return first_name or first, last_name or last
+
+
+def is_complete_teaching_point(title: str, body: str) -> bool:
+    """Only complete teaching points are public. A draft's can be half-written."""
+    return len(title.strip()) >= 2 and len(body.strip()) >= 10

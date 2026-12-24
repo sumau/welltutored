@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 from sqlmodel import create_engine
 
 from app.core.config import get_settings
@@ -19,3 +19,9 @@ def make_engine(database_url: str) -> Engine:
 @lru_cache
 def get_engine() -> Engine:
     return make_engine(get_settings().database_url)
+
+
+def ping_database() -> None:
+    """Raises if the database can't answer a query."""
+    with get_engine().connect() as connection:
+        connection.execute(text("SELECT 1"))

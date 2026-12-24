@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Callable, Generator
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -83,18 +84,20 @@ def make_account(session: Session) -> Callable[..., WorkspaceAccount]:
 
 
 @pytest.fixture
-def make_tutor(session: Session) -> Callable[[str], int]:
-    """`make_tutor("ada")` adds a Tutor and returns its id."""
+def make_tutor(session: Session) -> Callable[..., int]:
+    """`make_tutor("ada")` adds a published Tutor and returns its id. Name any
+    column to change it: `make_tutor("ada", availability="Weekends")`."""
 
-    def make(slug: str) -> int:
-        tutor = Tutor(
-            slug=slug,
-            name=slug,
-            initials="ST",
-            university="Bristol",
-            qualification="BA History",
-            tint=slug,  # must differ between Tutors
-        )
+    def make(slug: str, **changes: Any) -> int:
+        columns: dict[str, Any] = {
+            "slug": slug,
+            "name": slug,
+            "initials": "ST",
+            "university": "Bristol",
+            "qualification": "BA History",
+            "tint": slug,  # must differ between Tutors
+        }
+        tutor = Tutor(**(columns | changes))
         session.add(tutor)
         session.commit()
         assert tutor.id is not None
