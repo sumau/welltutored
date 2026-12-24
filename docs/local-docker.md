@@ -59,8 +59,9 @@ watch, so restart it after server changes:
 docker compose restart api
 ```
 
-After changing `backend/openapi.yaml`, regenerate the client inside the
-container ([api-contract.md](api-contract.md)), then restart:
+After changing `backend/openapi.json` or `backend/openapi.yaml`, regenerate the
+code made from them inside the container ([api-contract.md](api-contract.md)),
+then restart:
 
 ```
 docker compose exec api pnpm --filter @welltutored/scripts run api-codegen

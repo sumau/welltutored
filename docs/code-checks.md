@@ -204,9 +204,9 @@ It also reads the code, skipping tests and generated code, and fails when:
 
 ## The API codegen check
 
-`backend/openapi.yaml` is written by hand, and Orval generates the React Query
-hooks in `frontend/src/client/generated` and the Zod schemas in
-`backend/src/api/schemas/generated` from it
+Orval generates the React Query hooks in `frontend/src/client/generated` from
+`backend/openapi.json`, and the Express backend's Zod schemas in
+`backend/src/api/schemas/generated` from `backend/openapi.yaml`
 ([api-contract.md](api-contract.md)). `verify` runs
 
 ```sh
@@ -227,6 +227,10 @@ pnpm --filter @welltutored/scripts run api-codegen
 then commit the result. The check puts the folders back as they were
 afterwards, so it never edits files itself. An Orval upgrade that changes the
 output's formatting trips it too; regenerate in the upgrade's pull request.
+
+`backend/openapi.json` is itself generated, from the Python code. A test in
+[the Python suite](#python-api), `backend/tests/test_openapi.py`, checks that it is
+up to date, so `docker compose run --rm verify` doesn't.
 
 ## Bundle size
 

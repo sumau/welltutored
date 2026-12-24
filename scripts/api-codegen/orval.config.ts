@@ -1,11 +1,14 @@
-// Generates the React Query hooks in frontend/src/client/generated and the Zod
+// Generates the React Query hooks in frontend/src/client/generated from
+// backend/openapi.json, which FastAPI writes, and the Express backend's Zod
 // schemas in backend/src/api/schemas/generated from backend/openapi.yaml. Why it
 // lives here, and how to change the API, is in docs/api-contract.md.
 import { defineConfig, InputTransformerFn } from "orval";
 import path from "path";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..", "..");
-const spec = path.resolve(repositoryRoot, "backend", "openapi.yaml");
+const fastapiSpec = path.resolve(repositoryRoot, "backend", "openapi.json");
+// Goes with the Express backend (#249).
+const expressSpec = path.resolve(repositoryRoot, "backend", "openapi.yaml");
 const apiClientReactSrc = path.resolve(repositoryRoot, "frontend", "src", "client");
 const apiZodSrc = path.resolve(repositoryRoot, "backend", "src", "api", "schemas");
 
@@ -19,7 +22,7 @@ const titleTransformer: InputTransformerFn = (config) => {
 export default defineConfig({
   "api-client-react": {
     input: {
-      target: spec,
+      target: fastapiSpec,
       override: {
         transformer: titleTransformer,
       },
@@ -31,7 +34,6 @@ export default defineConfig({
       target: "generated",
       client: "react-query",
       mode: "split",
-      baseUrl: "/api",
       clean: true,
       override: {
         query: {
@@ -49,7 +51,7 @@ export default defineConfig({
   },
   zod: {
     input: {
-      target: spec,
+      target: expressSpec,
       override: {
         transformer: titleTransformer,
       },

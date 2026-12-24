@@ -20,7 +20,7 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-@router.post("/enquiries", status_code=201)
+@router.post("/enquiries", status_code=201, operation_id="createEnquiry")
 @invalid_request_says("Please check the enquiry details.")
 def send_enquiry(body: EnquiryInput, session: SessionDep) -> EnquiryReceipt:
     tutor = find_published_tutor(session, body.tutor_slug)
