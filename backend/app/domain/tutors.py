@@ -1,14 +1,15 @@
 """Rules about Tutors with no database or HTTP in them.
 
 Mirrors src/domain/tutor-accents.ts, tutor-names.ts, tutor-slugs.ts and
-teaching-points.ts, and wordSlug from text.ts.
+teaching-points.ts.
 """
 
-import re
-import unicodedata
+from typing import Literal, get_args
+
+from app.domain.text import word_slug
 
 # In the order they are given out. Each Tutor has a different one.
-APPROVED_ACCENTS = (
+TutorAccent = Literal[
     "#D98F7F",
     "#D8B267",
     "#B5A1CC",
@@ -29,7 +30,8 @@ APPROVED_ACCENTS = (
     "#7899B5",
     "#C18A9A",
     "#9C9A72",
-)
+]
+APPROVED_ACCENTS: tuple[TutorAccent, ...] = get_args(TutorAccent)
 
 LEGACY_ACCENTS = {
     "#E7C5B5": "#D98F7F",
@@ -57,10 +59,7 @@ def initials(name: str) -> str:
 
 def slug_base(name: str) -> str:
     """The name as it goes in an address: "zoe-o-neill" for Zoë O'Neill."""
-    # NFKD splits "ë" into "e" and its accent, which the next line drops.
-    text = unicodedata.normalize("NFKD", name.lower())
-    text = re.sub(r"[\u0300-\u036f]", "", text)
-    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")[:60] or "tutor"
+    return word_slug(name) or "tutor"
 
 
 def split_name(name: str, first_name: str, last_name: str) -> tuple[str, str]:

@@ -13,7 +13,11 @@ def make_engine(database_url: str) -> Engine:
     _, separator, rest = database_url.partition("://")
     # pool_pre_ping checks a pooled connection is alive before using it, because
     # Postgres ends idle ones when it restarts.
-    return create_engine(f"postgresql+psycopg{separator}{rest}", pool_pre_ping=True)
+    # hide_parameters keeps the values being saved, such as an Enquiry's, out of the
+    # logs when a query fails.
+    return create_engine(
+        f"postgresql+psycopg{separator}{rest}", pool_pre_ping=True, hide_parameters=True
+    )
 
 
 @lru_cache

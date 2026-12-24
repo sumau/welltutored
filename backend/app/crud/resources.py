@@ -1,9 +1,11 @@
 """Database queries about Resources. Mirrors src/crud/resources.ts.
 
-Each one here is public: both the Resource and its Tutor must be published.
+The ones named "published" are public: both the Resource and its Tutor must be
+published. The rest are for the Workspace, and the route checks who may use them.
 """
 
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import func
 from sqlmodel import Session, col, or_, select
@@ -64,3 +66,51 @@ def find_published_resource(session: Session, slug: str) -> tuple[Resource, Tuto
     return session.exec(
         select(Resource, Tutor).join(Tutor).where(*IS_PUBLIC, Resource.slug == slug)
     ).first()
+
+
+def list_resources(
+    session: Session, tutor_id: int | None = None
+) -> Sequence[tuple[Resource, Tutor]]:
+    """Every Resource, drafts included; one Tutor's when given."""
+    query = select(Resource, Tutor).join(Tutor)
+    if tutor_id is not None:
+        query = query.where(Resource.tutor_id == tutor_id)
+    return session.exec(query.order_by(col(Resource.id))).all()
+
+
+def list_tutor_published_resources(
+    session: Session, tutor_id: int
+) -> Sequence[tuple[Resource, Tutor]]:
+    """Like list_published_resources, but whatever the Tutor's own status, because
+    they still see their Resources while their profile is a draft."""
+    return [
+        (resource, tutor)
+        for resource, tutor in list_resources(session, tutor_id)
+        if resource.status == ResourceStatus.PUBLISHED
+    ]
+
+
+def find_resource(session: Session, resource_id: int) -> tuple[Resource, Tutor] | None:
+    return session.exec(
+        select(Resource, Tutor).join(Tutor).where(Resource.id == resource_id)
+    ).first()
+
+
+def create_resource(session: Session, resource: Resource) -> Resource:
+    session.add(resource)
+    session.commit()
+    session.refresh(resource)
+    return resource
+
+
+def update_resource(session: Session, resource: Resource, changes: dict[str, Any]) -> Resource:
+    """`changes` is new values by column name."""
+    resource.sqlmodel_update(changes)
+    session.commit()
+    session.refresh(resource)
+    return resource
+
+
+def delete_resource(session: Session, resource: Resource) -> None:
+    session.delete(resource)
+    session.commit()

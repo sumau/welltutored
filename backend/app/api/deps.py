@@ -19,13 +19,13 @@ A route names the last one it needs, and gets the ones before it too.
 from collections.abc import Generator
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Path, Request
 from sqlmodel import Session
 
 from app.core.clerk import ClerkUser, fetch_clerk_user, signed_in_user_id
 from app.core.db import get_engine
 from app.crud.workspace_accounts import find_or_create_account
-from app.models import WorkspaceAccount, WorkspaceRole
+from app.models import Tutor, WorkspaceAccount, WorkspaceRole
 
 
 def get_session() -> Generator[Session]:
@@ -35,6 +35,9 @@ def get_session() -> Generator[Session]:
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+# The `{id}` in an address.
+PathId = Annotated[int, Path(ge=1)]
 
 
 def get_clerk_user_id(request: Request) -> str:
@@ -98,3 +101,10 @@ def can_edit(account: WorkspaceAccount, tutor_id: int) -> bool:
     """Whether an approved account may edit something of this Tutor's. Not a
     dependency: the route has to load the thing to know whose it is."""
     return account.role == WorkspaceRole.OWNER or account.tutor_id == tutor_id
+
+
+def get_tutor_or_404(session: Session, tutor_id: int) -> Tutor:
+    tutor = session.get(Tutor, tutor_id)
+    if tutor is None:
+        raise HTTPException(404, "Tutor profile not found.")
+    return tutor

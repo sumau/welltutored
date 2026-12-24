@@ -4,13 +4,15 @@ A Clerk user is who signed in; a Workspace Account is what they may do here. Thi
 joins the two, making the account on a first sign-in.
 """
 
+from collections.abc import Sequence
+
 from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, select
 
 from app.core.clerk import ClerkUser
 from app.crud.tutors import new_draft_tutor
-from app.models import WorkspaceAccount, WorkspaceRole
+from app.models import Tutor, WorkspaceAccount, WorkspaceRole
 
 
 def find_or_create_account(session: Session, user: ClerkUser) -> WorkspaceAccount | None:
@@ -83,4 +85,35 @@ def add_draft_tutor(session: Session, account: WorkspaceAccount) -> None:
             session.add(tutor)
             session.flush()  # sends the insert, which gives the Tutor its id
             account.tutor_id = tutor.id
+    session.commit()
+
+
+def list_accounts(session: Session) -> Sequence[tuple[WorkspaceAccount, Tutor | None]]:
+    """Every account, with its Tutor if it has one."""
+    return session.exec(
+        select(WorkspaceAccount, Tutor).join(Tutor, isouter=True).order_by(col(WorkspaceAccount.id))
+    ).all()
+
+
+def is_tutor_assigned_elsewhere(session: Session, tutor_id: int, account_id: int) -> bool:
+    """Whether another account already has this Tutor profile."""
+    other = session.exec(
+        select(WorkspaceAccount).where(
+            WorkspaceAccount.tutor_id == tutor_id, WorkspaceAccount.id != account_id
+        )
+    ).first()
+    return other is not None
+
+
+def update_account(
+    session: Session, account: WorkspaceAccount, role: WorkspaceRole, tutor_id: int | None
+) -> None:
+    account.role = role
+    account.tutor_id = tutor_id
+    session.commit()
+
+
+def delete_account(session: Session, account: WorkspaceAccount) -> None:
+    """The Tutor profile assigned to it stays."""
+    session.delete(account)
     session.commit()

@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.api.invalid_request import invalid_request_message
-from app.api.routes import health, resources, services, subjects, tutors, workspace
+from app.api.routes import enquiries, health, resources, services, subjects, tutors, workspace
 
 app = FastAPI(title="Well Tutored", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -29,5 +29,6 @@ api.include_router(tutors.router)
 api.include_router(resources.router)
 api.include_router(services.router)
 api.include_router(subjects.router)
+api.include_router(enquiries.router)
 api.include_router(workspace.router)
 app.include_router(api)

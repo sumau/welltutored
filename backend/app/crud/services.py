@@ -6,6 +6,7 @@ leave out any Tutor who isn't published.
 
 from collections.abc import Sequence
 from datetime import date
+from typing import Any
 
 from sqlalchemy import ColumnElement, func
 from sqlmodel import Session, col, or_, select
@@ -76,3 +77,34 @@ def find_tutor_intakes(
         id: tutor_intake((service for service in services if service.tutor_id == id), today)
         for id in ids
     }
+
+
+def find_tutor_intake(session: Session, tutor_id: int, today: date) -> Intake:
+    return tutor_intake(list_tutor_services(session, tutor_id), today)
+
+
+def find_tutor_service(session: Session, tutor_id: int, service_id: int) -> Service | None:
+    """None for another Tutor's Service, as for one that doesn't exist."""
+    return session.exec(
+        select(Service).where(Service.id == service_id, Service.tutor_id == tutor_id)
+    ).first()
+
+
+def create_service(session: Session, service: Service) -> Service:
+    session.add(service)
+    session.commit()
+    session.refresh(service)
+    return service
+
+
+def update_service(session: Session, service: Service, changes: dict[str, Any]) -> Service:
+    """`changes` is new values by column name."""
+    service.sqlmodel_update(changes)
+    session.commit()
+    session.refresh(service)
+    return service
+
+
+def delete_service(session: Session, service: Service) -> None:
+    session.delete(service)
+    session.commit()
