@@ -1,9 +1,9 @@
-"""Ports the has-ended tests in services.test.ts, and covers the list order."""
+"""Ports the has-ended and Intake tests in services.test.ts, and covers the list order."""
 
 from dataclasses import dataclass
 from datetime import date
 
-from app.domain.services import WayToLearn, has_ended, in_service_order
+from app.domain.services import Intake, WayToLearn, has_ended, in_service_order, tutor_intake
 
 TODAY = date(2026, 7, 14)
 
@@ -37,3 +37,26 @@ def test_undated_services_come_first_by_way_then_dated_by_start() -> None:
     one_to_one = FakeService(4, WayToLearn.ONE_TO_ONE)
     ordered = in_service_order([late, early, pair, one_to_one])
     assert [service.id for service in ordered] == [4, 3, 2, 1]
+
+
+@dataclass
+class Offer:
+    intake: Intake
+    starts_at: date | None = None
+
+
+def test_a_tutors_intake_is_the_most_open_among_their_services() -> None:
+    full, limited, accepting = Offer(Intake.FULL), Offer(Intake.LIMITED), Offer(Intake.ACCEPTING)
+    assert tutor_intake([full, limited, accepting], TODAY) == Intake.ACCEPTING
+    assert tutor_intake([full, limited], TODAY) == Intake.LIMITED
+    assert tutor_intake([full], TODAY) == Intake.FULL
+    assert tutor_intake([], TODAY) == Intake.FULL
+
+
+def test_a_dated_service_counts_towards_intake_until_the_day_it_starts() -> None:
+    tomorrow = Offer(Intake.ACCEPTING, date(2026, 7, 15))
+    today = Offer(Intake.ACCEPTING, TODAY)
+    under_way = Offer(Intake.ACCEPTING, date(2026, 7, 1))
+    assert tutor_intake([tomorrow], TODAY) == Intake.ACCEPTING
+    assert tutor_intake([today], TODAY) == Intake.FULL
+    assert tutor_intake([under_way, Offer(Intake.LIMITED)], TODAY) == Intake.LIMITED

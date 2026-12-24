@@ -33,6 +33,10 @@ class PriceUnit(StrEnum):
     TOTAL = "total"
 
 
+# How many ended Services What's on and a Tutor's profile show.
+PAST_SERVICES_SHOWN = 6
+
+
 class ServiceLike(Protocol):
     """Anything with these attributes, so the rules don't depend on the table."""
 
@@ -40,6 +44,11 @@ class ServiceLike(Protocol):
     way: WayToLearn
     starts_at: date | None
     ends_at: date | None
+
+
+class Bookable(Protocol):
+    intake: Intake
+    starts_at: date | None
 
 
 def uk_today() -> date:
@@ -62,3 +71,17 @@ def in_service_order[S: ServiceLike](services: Iterable[S]) -> list[S]:
         return (service.starts_at, 0, service.id or 0)
 
     return sorted(services, key=key)
+
+
+def tutor_intake(services: Iterable[Bookable], today: date) -> Intake:
+    """A Tutor's Intake: the most open among their Services that can still be
+    booked, and full when there are none. A dated Service can be booked until the
+    day before it starts. Never stored, because a Service starting changes it
+    overnight."""
+    intakes = {
+        service.intake
+        for service in services
+        if service.starts_at is None or service.starts_at > today
+    }
+    most_open_first = (Intake.ACCEPTING, Intake.LIMITED)
+    return next((intake for intake in most_open_first if intake in intakes), Intake.FULL)
