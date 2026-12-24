@@ -143,4 +143,4 @@ def test_only_the_owner_can_edit_another_tutors_things() -> None:
 def test_an_unknown_path_has_the_frontends_error_shape(client: TestClient) -> None:
     response = client.get("/api/nothing-here")
     assert response.status_code == 404
-    assert response.json() == {"error": "Not Found"}
+    assert response.json() == {"error": "Not found."}

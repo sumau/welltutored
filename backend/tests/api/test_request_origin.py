@@ -91,4 +91,5 @@ def test_other_changes_go_on_to_the_sign_in_check(
 
 
 def test_reading_is_not_a_change(client: TestClient) -> None:
-    assert client.get("/tiny", headers={"origin": EVIL}).status_code == 401
+    # No `origin`: with one, TrustedOriginsOnly refuses it first.
+    assert client.get("/tiny", headers={"referer": f"{EVIL}/page"}).status_code == 401
