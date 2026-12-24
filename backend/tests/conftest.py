@@ -8,15 +8,18 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlmodel import Session
 
-from app.api.deps import get_clerk_user_id, get_session
+from app.api.deps import get_clerk_user, get_session
+from app.core.clerk import ClerkUser
 from app.core.config import get_settings
 from app.core.db import make_engine
 from app.main import app
-from app.models import Tutor
+from app.models import Tutor, WorkspaceAccount, WorkspaceRole
 
 # The suite needs no real Clerk key. Set here so it neither fails without one, as
 # in CI, nor uses the one in .env.
 os.environ["CLERK_SECRET_KEY"] = "sk_test_placeholder"
+os.environ["TRUSTED_ORIGINS"] = "https://app.example"
+os.environ["CORS_ORIGINS"] = ""
 
 
 @pytest.fixture(scope="session")
@@ -49,12 +52,34 @@ def client(session: Session) -> Generator[TestClient]:
 
 @pytest.fixture
 def sign_in(client: TestClient) -> Callable[[str], None]:
-    """`sign_in("some-id")` makes later requests come from that Clerk user."""
+    """`sign_in("ada")` makes later requests come from that Clerk user, whose
+    verified email is ada@example.test. Clerk itself isn't called."""
 
-    def sign_in_as(clerk_user_id: str) -> None:
-        app.dependency_overrides[get_clerk_user_id] = lambda: clerk_user_id
+    def sign_in_as(name: str) -> None:
+        user = ClerkUser(id=name, name=name.title(), verified_email=f"{name}@example.test")
+        app.dependency_overrides[get_clerk_user] = lambda: user
 
     return sign_in_as
+
+
+@pytest.fixture
+def make_account(session: Session) -> Callable[..., WorkspaceAccount]:
+    """`make_account("ada", WorkspaceRole.TUTOR, tutor_id)` adds the account that
+    `sign_in("ada")` signs in to."""
+
+    def make(name: str, role: WorkspaceRole, tutor_id: int | None = None) -> WorkspaceAccount:
+        account = WorkspaceAccount(
+            clerk_user_id=name,
+            email=f"{name}@example.test",
+            display_name=name.title(),
+            role=role,
+            tutor_id=tutor_id,
+        )
+        session.add(account)
+        session.commit()
+        return account
+
+    return make
 
 
 @pytest.fixture
