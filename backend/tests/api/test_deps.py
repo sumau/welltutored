@@ -1,4 +1,4 @@
-"""The parts of the trial that were set up in advance: sign-in, database and models."""
+"""Sign-in, the error shape and the account table."""
 
 from collections.abc import Callable, Generator
 
@@ -50,12 +50,12 @@ def test_an_unknown_path_has_the_frontends_error_shape(client: TestClient) -> No
 
 
 def test_an_account_round_trips(session: Session, make_tutor: Callable[[str], int]) -> None:
-    tutor_id = make_tutor("trial-tutor")
+    tutor_id = make_tutor("ada")
     session.add(
         WorkspaceAccount(
-            clerk_user_id="trial-user",
-            email="trial@example.test",
-            display_name="Trial",
+            clerk_user_id="ada",
+            email="ada@example.test",
+            display_name="Ada",
             role=WorkspaceRole.TUTOR,
             tutor_id=tutor_id,
         )
@@ -64,7 +64,7 @@ def test_an_account_round_trips(session: Session, make_tutor: Callable[[str], in
     session.expire_all()  # forget the Python copy, so the next line reads the database
 
     account = session.exec(
-        select(WorkspaceAccount).where(WorkspaceAccount.clerk_user_id == "trial-user")
+        select(WorkspaceAccount).where(WorkspaceAccount.clerk_user_id == "ada")
     ).one()
     assert account.role is WorkspaceRole.TUTOR
     assert account.tutor_id == tutor_id

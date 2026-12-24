@@ -54,8 +54,9 @@ before that first session.
 
 ## Make a change
 
-Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
-[docs/local-docker.md](docs/local-docker.md).
+Everything runs in containers, except the
+[Python API](docs/local-docker.md#the-python-api); there is no host Node, pnpm
+or PostgreSQL. See [docs/local-docker.md](docs/local-docker.md).
 
 - Branch from an up-to-date `main`, one branch per pull request.
 - Don't stack pull requests. GitHub doesn't always retarget a stacked pull

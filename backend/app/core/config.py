@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     # from the repo's .env, which also holds settings for the frontend.
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
-    # Compose's db service. A default suits the trial only: in production a
-    # missing DATABASE_URL should stop the app.
+    # Compose's db service. TODO before the switch (#249): no default in
+    # production, where a missing DATABASE_URL should stop the app.
     database_url: str = "postgres://postgres:postgres@localhost:5432/welltutored"
     clerk_secret_key: str
 

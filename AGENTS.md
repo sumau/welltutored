@@ -12,7 +12,8 @@ file covers only what differs when working through a coding agent.
 
 ## Running things here
 
-Everything runs in containers — there is no host Node, pnpm, or PostgreSQL.
+Everything runs in containers, except the Python API, which uses uv on the host
+— there is no host Node, pnpm, or PostgreSQL.
 [docs/local-docker.md](docs/local-docker.md) has the full workflow; the short
 version:
 

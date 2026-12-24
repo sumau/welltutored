@@ -13,6 +13,10 @@ from app.core.config import get_settings
 from app.core.db import make_engine
 from app.main import app
 
+# The suite needs no real Clerk key. Set here so it neither fails without one, as
+# in CI, nor uses the one in .env.
+os.environ["CLERK_SECRET_KEY"] = "sk_test_placeholder"
+
 
 @pytest.fixture(scope="session")
 def engine() -> Engine:
@@ -55,7 +59,7 @@ def sign_in(client: TestClient) -> Callable[[str], None]:
 @pytest.fixture
 def make_tutor(session: Session) -> Callable[[str], int]:
     """`make_tutor("ada")` adds a Tutor and returns its id. Plain SQL, as there is
-    no Tutor class in the trial."""
+    no Tutor class yet."""
 
     def make(slug: str) -> int:
         tutor_id = session.connection().scalar(

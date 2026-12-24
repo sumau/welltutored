@@ -11,6 +11,7 @@ const ignoredDirectories = new Set([
   ".cache",
   ".git",
   ".local",
+  ".venv",
   "dist",
   "node_modules",
 ]);

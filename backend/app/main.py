@@ -1,4 +1,4 @@
-"""The FastAPI app. Mirrors src/app.ts, for the trial's one route only."""
+"""The FastAPI app. Mirrors src/app.ts."""
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
