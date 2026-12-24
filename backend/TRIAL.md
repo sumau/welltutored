@@ -6,11 +6,16 @@ The decisions and the pass/fail rule are in
 
 ## Commands
 
-    docker compose run --rm api-py uv run pytest        # tests
-    docker compose run --rm api-py uv run mypy          # types
-    docker compose up api-py                            # http://localhost:8000/api/docs
+Python runs on the host with uv; only the database is in Docker. From `backend/`:
 
-Run `uv sync` in `backend/` on the host if you want editor completion.
+    docker compose up -d db                 # once
+    uv sync                                 # once; creates .venv
+    uv run pytest
+    uv run mypy
+    uv run ruff check --fix && uv run ruff format
+    uv run fastapi dev app/main.py          # http://localhost:8000/api/docs
+
+Point your editor at `backend/.venv/bin/python`.
 
 ## Steps
 

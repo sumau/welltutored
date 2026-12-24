@@ -9,6 +9,7 @@ from sqlalchemy import Engine, text
 from sqlmodel import Session
 
 from app.api.deps import get_clerk_user_id, get_session
+from app.core.config import get_settings
 from app.core.db import make_engine
 from app.main import app
 
@@ -16,8 +17,10 @@ from app.main import app
 @pytest.fixture(scope="session")
 def engine() -> Engine:
     # Never DATABASE_URL, so a test can't change application data.
-    url = os.environ["TEST_DATABASE_URL"]
-    assert url != os.environ.get("DATABASE_URL"), "The test database must be a separate one"
+    url = os.environ.get(
+        "TEST_DATABASE_URL", "postgres://postgres:postgres@localhost:5432/welltutored_test"
+    )
+    assert url != get_settings().database_url, "The test database must be a separate one"
     return make_engine(url)
 
 
