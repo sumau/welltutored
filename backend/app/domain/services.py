@@ -33,6 +33,9 @@ class PriceUnit(StrEnum):
     TOTAL = "total"
 
 
+# The short description is shown in full on cards.
+NOTE_MAX_LENGTH = 140
+
 # How many ended Services What's on and a Tutor's profile show.
 PAST_SERVICES_SHOWN = 6
 
@@ -59,6 +62,17 @@ def has_ended(starts_at: date | None, ends_at: date | None, today: date) -> bool
     """Whether its last day is before today. An undated Service never ends."""
     last_day = ends_at or starts_at
     return last_day is not None and last_day < today
+
+
+def service_dates_problem(starts_at: date | None, ends_at: date | None) -> str | None:
+    """What's wrong with a Service's dates, or None."""
+    if ends_at is None:
+        return None
+    if starts_at is None:
+        return "Give a start date before an end date."
+    if ends_at < starts_at:
+        return "The end can't be before the start."
+    return None
 
 
 def in_service_order[S: ServiceLike](services: Iterable[S]) -> list[S]:
