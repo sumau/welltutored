@@ -104,7 +104,7 @@ export function TutorResources({ tutor }: { tutor: Tutor }) {
     <section className="bg-secondary px-6 md:px-[30px] py-[60px] md:py-[88px]" id="resources">
       <div className="max-w-[1150px] mx-auto">
         <span className="block uppercase tracking-[0.17em] text-[10px] font-bold text-primary mb-4">From {firstName}'s desk</span>
-        <h2 className="font-serif text-[clamp(43px,5vw,67px)] leading-[0.91] tracking-tight m-0 mb-6">
+        <h2 className="text-[clamp(43px,5vw,67px)] leading-[0.91] tracking-tight m-0 mb-6">
           Small notes for<br /><em>big ideas.</em>
         </h2>
         <p className="text-muted-foreground text-[14px] leading-[1.7] max-w-[490px]">
@@ -122,7 +122,7 @@ export function TutorResources({ tutor }: { tutor: Tutor }) {
                  <span className="text-[10px] uppercase tracking-[0.13em] text-foreground font-bold opacity-80">
                    · {tutor.resources[0].readMinutes} min read
                  </span>
-                <h3 className="font-serif text-[29px] leading-[1.03] tracking-tight mt-[25px] mb-[20px] max-w-[400px]">{tutor.resources[0].title}</h3>
+                <h3 className="text-[29px] leading-[1.03] tracking-tight mt-[25px] mb-[20px] max-w-[400px]">{tutor.resources[0].title}</h3>
               </div>
               <footer className="border-t border-foreground/10 pt-[12px] text-[11px] flex justify-between items-center w-full mt-auto">
                 <span className="font-medium text-foreground">By {firstName} {tutor.name.split(' ')[1]}</span>
@@ -139,7 +139,7 @@ export function TutorResources({ tutor }: { tutor: Tutor }) {
                      type={resource.type}
                      className="text-[10px] uppercase tracking-[0.13em] text-primary font-bold"
                    />
-                  <h3 className="font-serif text-[22px] leading-[1.05] tracking-tight mt-[16px] mb-[20px]">{resource.title}</h3>
+                  <h3 className="text-[22px] leading-[1.05] tracking-tight mt-[16px] mb-[20px]">{resource.title}</h3>
                 </div>
                 <footer className="border-t border-border pt-[12px] text-[11px] flex justify-between items-center w-full mt-auto">
                   <span className="font-medium">By {firstName}</span>
@@ -174,7 +174,7 @@ export function TutorTeachingPoints({ tutor }: { tutor: Tutor }) {
                 className="note-card px-[22px] pt-[20px] pb-[18px]"
                 style={{ "--tint": "hsl(var(--card))", "--rest": CARD_REST[index % CARD_REST.length] } as React.CSSProperties}
               >
-                <h3 className="note-card-head font-serif font-medium text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
+                <h3 className="note-card-head font-medium text-[22px] leading-[1.2] tracking-[-0.02em] m-0 pb-[10px]">
                   {point.title}
                 </h3>
                 <p className="note-card-body text-[16px] m-0">
@@ -289,7 +289,7 @@ export default function TutorProfile() {
       {/* Hero: who she is, beside her approach on a note card in her tint */}
       <section className="max-w-[1210px] mx-auto px-6 md:px-[30px] pt-[36px] md:pt-[56px] pb-[56px] md:pb-[72px] grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-[40px] lg:gap-[56px] items-center">
         <div>
-          <h1 className="font-serif font-bold tracking-[-0.04em] text-[clamp(44px,5vw,68px)] leading-[1.02] mb-[10px]" data-testid="tutor-name">
+          <h1 className="font-bold tracking-[-0.04em] text-[clamp(44px,5vw,68px)] leading-[1.02] mb-[10px]" data-testid="tutor-name">
             {tutor.name}
           </h1>
           <p className="text-[19px] font-semibold mb-[18px]" data-testid="tutor-subject-kicker">

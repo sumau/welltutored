@@ -25,8 +25,8 @@ function AuthenticatedRouteLoader() {
 
   const authenticated = isAuthenticatedPath(location);
 
-  // The public Shell sets the public palette, but it loads with PublicApp, so
-  // dress the public fallback in it too.
+  // The public Shell brings the public-site rules, but it loads with
+  // PublicApp, so give the public fallback the same wrapper.
   const fallback = authenticated ? (
     <LoadingState message="Loading page..." />
   ) : (

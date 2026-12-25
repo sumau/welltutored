@@ -56,7 +56,7 @@ export default function WorkspaceDashboard() {
       <div className="max-w-xl mx-auto w-full p-6 md:p-12 flex-1 flex flex-col justify-center">
         <Card className="rounded-none border-border shadow-none">
           <CardHeader>
-            <CardTitle className="text-3xl font-serif">Workspace access is by invitation.</CardTitle>
+            <CardTitle className="text-3xl">Workspace access is by invitation.</CardTitle>
             <CardDescription>
               This email address is not approved for a workspace account, or its email ownership has not been verified.
             </CardDescription>
@@ -76,7 +76,7 @@ export default function WorkspaceDashboard() {
     <div className="max-w-5xl mx-auto w-full p-6 md:p-12">
       <div className="mb-12">
         <div>
-          <h1 className="text-3xl font-serif text-foreground mb-2">
+          <h1 className="text-3xl text-foreground mb-2">
             Welcome, {firstName}.
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -90,7 +90,7 @@ export default function WorkspaceDashboard() {
       {hasTutorProfile && <YourServices />}
 
       <div className="mb-8">
-        <h2 className="text-xl font-serif">Your Resources</h2>
+        <h2 className="text-xl">Your Resources</h2>
         <PublicResourcesNotice />
       </div>
 
@@ -123,7 +123,7 @@ export default function WorkspaceDashboard() {
                     </span>
                   )}
                 </div>
-                <CardTitle className="text-lg font-serif line-clamp-2 leading-tight group-hover:text-primary transition-colors cursor-pointer" onClick={() => setLocation(`/workspace/resources/${resource.id}`)}>
+                <CardTitle className="text-lg line-clamp-2 leading-tight group-hover:text-primary-border transition-colors cursor-pointer" onClick={() => setLocation(`/workspace/resources/${resource.id}`)}>
                   {resource.title}
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -149,7 +149,7 @@ export default function WorkspaceDashboard() {
                   </AlertDialogTrigger>
                   <AlertDialogContent className="rounded-none border-border">
                     <AlertDialogHeader>
-                      <AlertDialogTitle className="font-serif">Delete Resource</AlertDialogTitle>
+                      <AlertDialogTitle>Delete Resource</AlertDialogTitle>
                       <AlertDialogDescription>
                         This will permanently delete the resource "{resource.title}". This action cannot be undone.
                       </AlertDialogDescription>
@@ -171,7 +171,7 @@ export default function WorkspaceDashboard() {
           <div className="w-12 h-12 bg-muted flex items-center justify-center rounded-full mb-4">
             <FileText className="text-muted-foreground w-6 h-6" />
           </div>
-          <h3 className="text-lg font-serif mb-2">No resources yet</h3>
+          <h3 className="text-lg mb-2">No resources yet</h3>
           <p className="text-sm text-muted-foreground mb-6 max-w-sm">
              {hasTutorProfile
                ? "You haven't written any resources yet. Create a draft to get started."

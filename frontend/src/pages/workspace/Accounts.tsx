@@ -81,7 +81,7 @@ export default function WorkspaceAccounts() {
     <div className="max-w-5xl mx-auto w-full p-6 md:p-12">
       <div className="mb-10">
         <div>
-          <h1 className="text-3xl font-serif text-foreground mb-2">Workspace accounts</h1>
+          <h1 className="text-3xl text-foreground mb-2">Workspace accounts</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Manage access for approved and pending users. Assign accounts to
             tutor profiles on the Tutor profiles page; use this page for roles
@@ -92,7 +92,7 @@ export default function WorkspaceAccounts() {
 
       <section aria-labelledby="workspace-accounts-heading">
         <div className="mb-5">
-          <h2 id="workspace-accounts-heading" className="font-serif text-xl">Accounts</h2>
+          <h2 id="workspace-accounts-heading" className="text-xl">Accounts</h2>
         </div>
 
         <div className="overflow-x-auto border border-border bg-card">
@@ -154,7 +154,7 @@ export default function WorkspaceAccounts() {
                         {account.tutorName ? (
                           <Link
                             href="/workspace/tutors"
-                            className="text-sm underline-offset-4 hover:text-primary hover:underline"
+                            className="text-sm underline-offset-4 hover:text-primary-border hover:underline"
                             data-testid={`link-account-tutor-profile-${account.id}`}
                           >
                             {account.tutorName}
@@ -206,7 +206,7 @@ export default function WorkspaceAccounts() {
                           </AlertDialogTrigger>
                           <AlertDialogContent className="rounded-none border-border">
                             <AlertDialogHeader>
-                              <AlertDialogTitle className="font-serif">
+                              <AlertDialogTitle>
                                 Remove {account.displayName}?
                               </AlertDialogTitle>
                               <AlertDialogDescription>

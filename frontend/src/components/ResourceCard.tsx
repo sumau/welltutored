@@ -35,7 +35,7 @@ export function ResourceCard({ resource, index }: ResourceCardProps) {
       <span className="text-[10px] uppercase tracking-[0.12em] text-primary font-bold mb-3">
         {resource.type}
       </span>
-      <h2 className="font-serif text-[28px] leading-[1.02] tracking-tight mb-[14px] text-foreground pr-4">
+      <h2 className="text-[28px] leading-[1.02] tracking-tight mb-[14px] text-foreground pr-4">
         {resource.title}
       </h2>
       <p className="text-[12px] text-muted-foreground leading-[1.55] max-w-[270px] m-0 mb-[60px] line-clamp-3">

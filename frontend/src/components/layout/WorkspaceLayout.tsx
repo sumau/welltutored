@@ -34,7 +34,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       <nav className="min-h-[64px] w-full px-6 py-3 flex items-center justify-between border-b border-border bg-card">
         <Link
           href="/"
-          className="flex items-center gap-2 font-bold text-[16px] tracking-tight hover:text-primary transition-colors"
+          className="flex items-center gap-2 font-bold text-[16px] tracking-tight hover:text-primary-border transition-colors"
         >
           <div aria-hidden="true" className="w-[24px] h-[24px] rounded-full bg-primary text-primary-foreground">
             <LogoMark small />

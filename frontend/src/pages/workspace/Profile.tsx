@@ -313,7 +313,7 @@ export default function WorkspaceProfile() {
     <div className="max-w-3xl mx-auto w-full p-6 md:p-12">
       <div className="mb-10 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-serif text-foreground">Your Profile</h1>
+          <h1 className="text-3xl text-foreground">Your Profile</h1>
           <p className="text-muted-foreground text-sm">
             Manage your public presence and how you appear to prospective students.
           </p>
@@ -323,20 +323,16 @@ export default function WorkspaceProfile() {
           <div
             className={cn(
               "flex flex-col gap-5 p-5 md:p-6 border transition-colors duration-300",
-              isPublished && !hasUnsavedChanges 
-                ? "bg-accent/20 border-accent/40" 
-                : isDraft && !hasPublicProfile 
-                  ? "bg-secondary/40 border-secondary/60" 
-                  : isArchived
-                    ? "bg-destructive/5 border-destructive/20"
-                    : "bg-primary/5 border-primary/20"
+              isArchived
+                ? "bg-destructive/5 border-destructive/20"
+                : "bg-card border-border"
             )}
           >
             <div>
               <div className="flex items-center gap-2 mb-1.5">
                 <span className={cn(
                   "flex h-2 w-2 rounded-full",
-                  isPublished && !hasUnsavedChanges ? "bg-emerald-600 dark:bg-emerald-500" :
+                  isPublished && !hasUnsavedChanges ? "bg-emerald-600" :
                   isDraft && !hasPublicProfile ? "bg-muted-foreground" :
                    isArchived ? "bg-destructive" :
                    "bg-primary"
@@ -361,7 +357,7 @@ export default function WorkspaceProfile() {
 
             <div className="flex flex-wrap items-center gap-3 border-t border-current/10 pt-5 md:justify-end">
               {hasPublicProfile && (
-                <Button variant="ghost" className="bg-transparent border-transparent hover:bg-black/5 dark:hover:bg-white/5" asChild>
+                <Button variant="ghost" className="bg-transparent border-transparent hover:bg-black/5" asChild>
                   <a href={`/tutors/${session.tutor.slug}`} target="_blank" rel="noopener noreferrer">
                     View Live
                     <ExternalLink className="ml-2 h-3.5 w-3.5" />
@@ -383,7 +379,7 @@ export default function WorkspaceProfile() {
                   </AlertDialogTrigger>
                   <AlertDialogContent className="rounded-none border-border">
                     <AlertDialogHeader>
-                      <AlertDialogTitle className="font-serif">
+                      <AlertDialogTitle>
                         Discard this draft?
                       </AlertDialogTitle>
                       <AlertDialogDescription>

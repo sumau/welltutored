@@ -83,7 +83,7 @@ export function TutorFormDialog({
     >
       <DialogContent className="max-w-lg rounded-none border-border">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl">
+          <DialogTitle className="text-2xl">
             Create tutor profile stub
           </DialogTitle>
           <DialogDescription>

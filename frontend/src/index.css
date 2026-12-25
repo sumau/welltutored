@@ -1,9 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
 @layer theme, base, components, utilities;
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: hsl(var(--background));
@@ -41,85 +40,12 @@
   --color-destructive-border: hsl(var(--destructive-border));
 
   --font-sans: var(--app-font-sans);
-  --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
 }
 
+/* One palette for the public site and the Workspace: white and indigo ink.
+   On public pages the only other colour is each tutor's own tint. */
 :root {
-  /* Parchment, ink, pimento and sea-glass: a warm editorial palette */
-  --background: 40 44% 94%;
-  --foreground: 218 18% 18%;
-  --card: 42 60% 98%;
-  --card-foreground: 218 18% 18%;
-  --border: 35 22% 80%;
-  --card-border: 35 22% 80%;
-  
-  --popover: 42 60% 98%;
-  --popover-foreground: 218 18% 18%;
-  --popover-border: 35 22% 80%;
-
-  --primary: 15 58% 48%;
-  --primary-foreground: 40 44% 94%;
-  --primary-border: 15 58% 43%;
-
-  --secondary: 39 39% 88%;
-  --secondary-foreground: 218 18% 18%;
-  --secondary-border: 39 30% 80%;
-
-  --muted: 37 28% 90%;
-  --muted-foreground: 218 10% 43%;
-  --muted-border: 37 22% 83%;
-
-  --accent: 160 23% 77%;
-  --accent-foreground: 218 18% 18%;
-  --accent-border: 160 20% 68%;
-
-  --destructive: 3 65% 43%;
-  --destructive-foreground: 40 44% 94%;
-  --destructive-border: 3 65% 38%;
-
-  --input: 35 22% 80%;
-  --ring: 15 58% 48%;
-
-  --app-font-sans: 'DM Sans', sans-serif;
-  --app-font-serif: 'Fraunces', serif;
-  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  
-  --radius: 0rem;
-}
-
-.dark {
-  --background: 218 18% 18%;
-  --foreground: 40 44% 94%;
-  --card: 218 16% 22%;
-  --card-foreground: 40 44% 94%;
-  --border: 218 12% 32%;
-  --card-border: 218 12% 32%;
-  --popover: 218 16% 22%;
-  --popover-foreground: 40 44% 94%;
-  --popover-border: 218 12% 32%;
-  --primary: 15 62% 59%;
-  --primary-foreground: 218 18% 18%;
-  --primary-border: 15 62% 54%;
-  --secondary: 218 14% 27%;
-  --secondary-foreground: 40 44% 94%;
-  --secondary-border: 218 12% 35%;
-  --muted: 218 14% 26%;
-  --muted-foreground: 39 20% 77%;
-  --muted-border: 218 12% 35%;
-  --accent: 160 20% 34%;
-  --accent-foreground: 40 44% 94%;
-  --accent-border: 160 20% 40%;
-  --destructive: 3 55% 55%;
-  --destructive-foreground: 40 44% 94%;
-  --destructive-border: 3 55% 50%;
-  --input: 218 12% 32%;
-  --ring: 15 62% 59%;
-}
-
-/* The public site, prototype "Colour bands": white and indigo ink, with
-   each tutor's own tint at full strength. Scoped to the public Shell. */
-.public-site {
   --background: 0 0% 100%;
   --foreground: 247 44% 21%;
   --card: 0 0% 100%;
@@ -146,16 +72,15 @@
   --accent-foreground: 247 44% 21%;
   --accent-border: 248 18% 87%;
 
+  --destructive: 3 65% 43%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: 3 65% 38%;
+
   --input: 248 18% 75%;
   --ring: 247 44% 21%;
 
   --app-font-sans: 'Instrument Sans', sans-serif;
-  --app-font-serif: 'Instrument Sans', sans-serif;
-}
-
-/* The page behind the public site, seen when scrolling past either end. */
-body:has(.public-site) {
-  background-color: hsl(0 0% 100%);
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 @layer components {
@@ -272,7 +197,7 @@ body:has(.public-site) {
     min-width: 320px;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif font-medium tracking-tight;
+    @apply font-medium tracking-tight;
   }
   em {
     @apply font-normal;

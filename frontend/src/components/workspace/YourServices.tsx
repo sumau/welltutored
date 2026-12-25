@@ -68,7 +68,7 @@ export function YourServices() {
     <section className="mb-16" aria-labelledby="your-services-heading" data-testid="your-services">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 id="your-services-heading" className="text-xl font-serif">Your Services</h2>
+          <h2 id="your-services-heading" className="text-xl">Your Services</h2>
           <p className="text-sm text-muted-foreground mt-2 max-w-xl">
             Each thing you offer: a one-to-one, a pair, a mock on a set date. They go live on your profile as soon as you save, while it's published.
           </p>
@@ -102,7 +102,7 @@ export function YourServices() {
           <div className="w-12 h-12 bg-muted flex items-center justify-center rounded-full mb-4">
             <CalendarDays className="text-muted-foreground w-6 h-6" />
           </div>
-          <h3 className="text-lg font-serif mb-2">No Services yet</h3>
+          <h3 className="text-lg mb-2">No Services yet</h3>
           <p className="text-sm text-muted-foreground max-w-sm">
             Add each thing you offer: one-to-one lessons, a class on set dates, a mock.
           </p>
@@ -111,7 +111,7 @@ export function YourServices() {
 
       {past.length > 0 && (
         <div className="mt-10">
-          <h3 className="text-lg font-serif text-muted-foreground">Past</h3>
+          <h3 className="text-lg text-muted-foreground">Past</h3>
           <p className="text-sm text-muted-foreground mt-1 mb-4">Ended, so off What's on. Duplicate one to run it again.</p>
           {list(past)}
         </div>
@@ -141,7 +141,7 @@ function ServiceRow({
         {service.startsAt ? format(parseISO(service.startsAt), "EEE d MMM yyyy") : "Ongoing"}
       </span>
       <Link href={`/workspace/services/${service.id}`} className="flex-1 group">
-        <span className="block font-serif text-base group-hover:text-primary transition-colors">{title}</span>
+        <span className="block text-base group-hover:text-primary-border transition-colors">{title}</span>
         {service.title && wayLabel && <span className="block text-xs text-muted-foreground">{wayLabel}</span>}
       </Link>
       <span className="inline-flex items-center gap-2 text-xs font-semibold">
@@ -170,7 +170,7 @@ function ServiceRow({
           </AlertDialogTrigger>
           <AlertDialogContent className="rounded-none border-border">
             <AlertDialogHeader>
-              <AlertDialogTitle className="font-serif">Delete Service</AlertDialogTitle>
+              <AlertDialogTitle>Delete Service</AlertDialogTitle>
               <AlertDialogDescription>
                 This permanently deletes "{title}".
                 {service.startsAt && !service.ended ? " If anyone has booked a place, tell them yourself." : ""}

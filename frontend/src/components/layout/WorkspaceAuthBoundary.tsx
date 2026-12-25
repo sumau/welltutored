@@ -51,7 +51,7 @@ export function WorkspaceAuthBoundaryView({
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-6 text-center">
         <AlertCircle className="w-10 h-10 text-destructive mb-4" />
-        <h2 className="text-xl font-serif mb-2">Authentication Error</h2>
+        <h2 className="text-xl mb-2">Authentication Error</h2>
         <p className="text-sm text-muted-foreground mb-6">
           We could not load your workspace session.
         </p>
@@ -71,7 +71,7 @@ export function WorkspaceAuthBoundaryView({
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-6 text-center max-w-md mx-auto">
         <Clock3 className="w-9 h-9 text-primary mb-5" strokeWidth={1.5} />
-        <h2 className="text-2xl font-serif mb-3">Awaiting approval</h2>
+        <h2 className="text-2xl mb-3">Awaiting approval</h2>
         <p className="text-sm text-muted-foreground mb-8">
           Your account has been created successfully. The agency owner will
           review your details and activate your profile soon.
@@ -83,7 +83,7 @@ export function WorkspaceAuthBoundaryView({
     );
   }
 
-  return <div className="flex-1 bg-muted/20">{children}</div>;
+  return <div className="flex-1 bg-muted">{children}</div>;
 }
 
 export function WorkspaceAuthBoundary({ children }: { children: ReactNode }) {

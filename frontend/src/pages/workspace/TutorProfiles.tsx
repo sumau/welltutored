@@ -173,7 +173,7 @@ export default function WorkspaceTutorProfiles() {
   if (!isLoading && !isOwner) {
     return (
       <div className="mx-auto flex min-h-[50vh] w-full max-w-xl flex-col items-center justify-center p-6 text-center md:p-12">
-        <h1 className="mb-3 font-serif text-3xl">Owner access required</h1>
+        <h1 className="mb-3 text-3xl">Owner access required</h1>
         <p className="mb-6 text-sm text-muted-foreground">
           Tutor profiles can only be managed by the agency owner.
         </p>
@@ -190,7 +190,7 @@ export default function WorkspaceTutorProfiles() {
     <div className="mx-auto w-full max-w-6xl p-6 md:p-12">
       <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="mb-2 font-serif text-3xl text-foreground">
+          <h1 className="mb-2 text-3xl text-foreground">
             Tutor profiles
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -400,7 +400,7 @@ export default function WorkspaceTutorProfiles() {
                               </AlertDialogTrigger>
                               <AlertDialogContent className="rounded-none border-border">
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle className="font-serif">
+                                  <AlertDialogTitle>
                                     {tutor.profileStatus === "archived"
                                       ? `Restore ${tutor.name}'s profile?`
                                       : `Archive ${tutor.name}'s profile?`}

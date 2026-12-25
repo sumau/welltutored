@@ -261,7 +261,7 @@ export default function WorkspaceResourceEditor() {
   if (!isNew && !isLoadingResources && !resource) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh]">
-        <h2 className="text-xl font-serif mb-2">Resource not found</h2>
+        <h2 className="text-xl mb-2">Resource not found</h2>
       </div>
     );
   }
@@ -272,7 +272,7 @@ export default function WorkspaceResourceEditor() {
     <div className="max-w-4xl mx-auto w-full p-6 md:p-12 pb-24">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-serif text-foreground">
+          <h1 className="text-3xl text-foreground">
             {isNew ? "New Draft" : "Edit Resource"}
           </h1>
           <PublicResourcesNotice />
@@ -330,7 +330,7 @@ export default function WorkspaceResourceEditor() {
         <form className="space-y-12">
           {/* Metadata Section */}
           <div className="bg-card border border-border p-6 md:p-8 space-y-6">
-            <h2 className="text-lg font-serif mb-4">Metadata</h2>
+            <h2 className="text-lg mb-4">Metadata</h2>
             <FormField
               control={form.control}
               name="title"
@@ -338,7 +338,7 @@ export default function WorkspaceResourceEditor() {
                 <FormItem>
                   <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Title</FormLabel>
                   <FormControl>
-                    <Input {...field} className="text-lg font-serif h-12 rounded-none border-border bg-transparent shadow-none" placeholder="Enter resource title..." />
+                    <Input {...field} className="text-lg h-12 rounded-none border-border bg-transparent shadow-none" placeholder="Enter resource title..." />
                   </FormControl>
                   <FormMessage className="text-xs" />
                 </FormItem>
@@ -414,7 +414,7 @@ export default function WorkspaceResourceEditor() {
 
           {/* Main Content Section */}
           <div className="space-y-6">
-            <h2 className="text-xl font-serif border-b border-border pb-2">Content</h2>
+            <h2 className="text-xl border-b border-border pb-2">Content</h2>
             
             <FormField
               control={form.control}
@@ -432,7 +432,7 @@ export default function WorkspaceResourceEditor() {
 
             <div className="space-y-8 pt-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-serif">Sections</h3>
+                <h3 className="text-lg">Sections</h3>
               </div>
               
               {fields.map((field, index) => (
@@ -455,7 +455,7 @@ export default function WorkspaceResourceEditor() {
                         <FormItem>
                           <FormLabel className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Section Heading</FormLabel>
                           <FormControl>
-                            <Input {...inputField} className="text-base font-serif font-medium rounded-none border-border bg-transparent shadow-none" placeholder="Heading..." />
+                            <Input {...inputField} className="text-base font-medium rounded-none border-border bg-transparent shadow-none" placeholder="Heading..." />
                           </FormControl>
                           <FormMessage className="text-xs" />
                         </FormItem>
