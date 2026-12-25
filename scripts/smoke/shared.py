@@ -17,6 +17,9 @@ import httpx
 TIMEOUT_MIN_MS, TIMEOUT_MAX_MS, TIMEOUT_DEFAULT_MS = 100, 60_000, 15_000
 TOTAL_TIMEOUT_MIN_MS, TOTAL_TIMEOUT_MAX_MS, TOTAL_TIMEOUT_DEFAULT_MS = 1_000, 300_000, 60_000
 
+# How a response's body may be compressed: what httpx can undo with no more packages.
+ENCODINGS = ("gzip", "deflate")
+
 type JsonRecord = dict[str, object]
 
 
@@ -152,6 +155,7 @@ class Requester:
                 f'{path}: response redirected from configured origin "{origin(base_url)}" '
                 f'to final origin "{origin(response.url)}".'
             )
+        _require_readable(response, path)
         return response
 
     def _total_timeout_error(self, path: str) -> SmokeCheckError:
@@ -170,7 +174,7 @@ async def open_requester(timeout_ms: int, total_timeout_ms: int) -> AsyncIterato
         trust_env=False,  # no proxy or certificates from the environment
         # No cookies: one page's could change what the next request gets.
         cookies=CookieJar(DefaultCookiePolicy(allowed_domains=[])),
-        headers={"User-Agent": "welltutored-smoke"},
+        headers={"User-Agent": "welltutored-smoke", "Accept-Encoding": ", ".join(ENCODINGS)},
         event_hooks={"request": [_refuse_credentials]},
     ) as client:
         yield Requester(client, timeout_ms, total_timeout_ms)
@@ -180,6 +184,13 @@ async def _refuse_credentials(request: httpx.Request) -> None:
     """Runs for each redirect too. A browser refuses these, so httpx mustn't sign in."""
     if request.url.userinfo:
         raise ValueError("the URL includes credentials")
+
+
+def _require_readable(response: httpx.Response, path: str) -> None:
+    """httpx passes on a body it can't decode as it is, where a browser shows an error."""
+    for name in response.headers.get_list("content-encoding", split_commas=True):
+        if name.lower() not in (*ENCODINGS, "identity", ""):
+            raise SmokeCheckError(f'{path}: request failed: unsupported content encoding "{name}".')
 
 
 # ---- Checks on a response ----

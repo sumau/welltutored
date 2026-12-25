@@ -1,4 +1,6 @@
+import gzip
 import time
+import zlib
 from collections.abc import Callable
 
 import pytest
@@ -305,6 +307,45 @@ def test_a_dropped_connection_fails(start_public_site: StartPublicSite) -> None:
 
     assert result.exit_code == 1
     assert "/api/healthz: request failed: " in result.output
+
+
+def encoded(encoding: str, body: bytes) -> Respond:
+    return lambda exchange: exchange.send(
+        body, "application/json", headers={"Content-Encoding": encoding}
+    )
+
+
+@pytest.mark.parametrize("encoding", ["br", "zstd", "gzip, br", "unknown"])
+def test_rejects_an_encoding_it_cannot_read(
+    start_public_site: StartPublicSite, encoding: str
+) -> None:
+    """Even when the body turns out to be plain JSON, which a browser wouldn't show."""
+    body = b'{"status": "ok"}'
+    respond = encoded(encoding, gzip.compress(body) if "gzip" in encoding else body)
+
+    result = check(start_public_site({"/api/healthz": respond}).url)
+
+    assert result.exit_code == 1
+    assert "/api/healthz: request failed: unsupported content encoding" in result.output
+
+
+@pytest.mark.parametrize(
+    ("encoding", "encode"),
+    [
+        ("gzip", gzip.compress),
+        ("GZIP", gzip.compress),
+        ("deflate", zlib.compress),
+        ("identity", bytes),
+    ],
+)
+def test_reads_a_compressed_response(
+    start_public_site: StartPublicSite, encoding: str, encode: Callable[[bytes], bytes]
+) -> None:
+    respond = encoded(encoding, encode(b'{"status": "ok"}'))
+
+    result = check(start_public_site({"/api/healthz": respond}).url)
+
+    assert result.exit_code == 0, result.output
 
 
 def test_rejects_a_redirect_to_another_origin(
