@@ -1,9 +1,9 @@
 import subprocess
 import sys
 
-from openapi import CONTRACT
+from scripts.openapi import CONTRACT
 
-PRINT_CONTRACT = "from openapi import contract; print(contract(), end='')"
+PRINT_CONTRACT = "from scripts.openapi import contract; print(contract(), end='')"
 
 
 def test_the_committed_contract_matches_the_code() -> None:
@@ -17,6 +17,6 @@ def test_the_committed_contract_matches_the_code() -> None:
     ).stdout
 
     assert CONTRACT.read_text() == generated, (
-        "openapi.json is out of date. Run `uv run python openapi.py`, then regenerate "
+        "openapi.json is out of date. Run `uv run python -m scripts.openapi`, then regenerate "
         "the frontend's hooks (docs/api-contract.md)."
     )

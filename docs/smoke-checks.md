@@ -98,7 +98,7 @@ docker compose exec -e SMOKE_BASE_URL=http://localhost:5173 web pnpm smoke:publi
 
 The `web` service forwards every `/api` request to the API, so the one address
 checks both the pages and the API. It passes on the sample content that
-`backend/seed.py` adds.
+`backend/scripts/seed.py` adds.
 
 This checks your code on the development servers. Running it
 [against the local prod image](#run-against-the-local-prod-image) also catches

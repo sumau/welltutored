@@ -23,7 +23,7 @@ docker compose run --rm migrate     # creates the tables
 docker compose up -d web            # the frontend
 
 cd backend
-uv run python seed.py               # adds sample content
+uv run python -m scripts.seed       # adds sample content
 uv run fastapi dev app/main.py      # the API, until you press Ctrl+C
 ```
 

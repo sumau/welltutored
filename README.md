@@ -30,7 +30,7 @@ docker compose run --rm migrate     # create the tables
 docker compose up -d web
 
 cd backend
-uv run python seed.py               # add illustrative tutors, resources and Services
+uv run python -m scripts.seed       # add illustrative tutors, resources and Services
 uv run fastapi dev app/main.py
 ```
 
@@ -90,9 +90,8 @@ The project is built with:
 | `backend/app/models.py` | The database tables |
 | `backend/app/core` | Settings, database connection, Clerk, logging |
 | `backend/migrations` | Schema changes, one file each |
-| `backend/openapi.py` | Writes `backend/openapi.json` |
-| `backend/seed.py` | Sample content for a local database |
-| `backend/tests` | Backend tests, mirroring `backend/app` |
+| `backend/scripts` | Commands for developers: write `backend/openapi.json`, add sample content to a local database |
+| `backend/tests` | Backend tests, mirroring `backend/app` and `backend/scripts` |
 | `scripts` | Smoke checks and the Docs Check, a folder each, and the script that regenerates the frontend's API code |
 
 What each backend folder is for is in

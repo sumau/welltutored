@@ -193,8 +193,9 @@ Each part of `backend/app` has one job:
   build.
 
 Beside `app`, `migrations` holds the
-[schema changes](schema-changes.md) and `seed.py` the sample content for
-development. Neither is in the production image.
+[schema changes](schema-changes.md) and `scripts` the commands a developer runs:
+`seed.py` adds sample content, and `openapi.py` writes the
+[contract](api-contract.md). Neither folder is in the production image.
 
-Backend tests live in `backend/tests`, mirroring `app`. Frontend tests sit
+Backend tests live in `backend/tests`, mirroring `app` and `scripts`. Frontend tests sit
 next to the components they test.

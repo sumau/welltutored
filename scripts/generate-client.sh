@@ -5,5 +5,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-(cd backend && uv run python openapi.py)
+(cd backend && uv run python -m scripts.openapi)
 docker compose run --rm web pnpm --filter @welltutored/frontend run api-codegen

@@ -40,7 +40,7 @@ decides what is allowed. After changing a list in the backend, regenerate the
 frontend's hooks ([api-contract.md](api-contract.md#change-an-endpoint)).
 Typecheck, or a test for a subject's icon, then asks for what the frontend adds.
 
-The Tutors, Services and Resources in `backend/seed.py` are sample content
+The Tutors, Services and Resources in `backend/scripts/seed.py` are sample content
 for development, not the live site's.
 
 ## Where values come from
