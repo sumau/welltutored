@@ -1,0 +1,51 @@
+# The quick checks that run before each commit (docs/code-checks.md#before-each-commit).
+# Each hook runs what CI's verify job runs, with the versions in uv.lock and
+# frontend/package.json. They report and never fix.
+repos:
+  - repo: local
+    hooks:
+      # Runs on every commit, because any file can be one that a doc names. Deleting
+      # a file counts too, which hooks that match file names don't see.
+      - id: docs-check
+        name: Docs Check
+        language: system
+        entry: uv run python -m scripts.docs_check
+        always_run: true
+        pass_filenames: false
+
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run ruff check scripts backend
+        files: &python (\.py|pyproject\.toml|^uv\.lock)$
+        pass_filenames: false
+
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run ruff format --check scripts backend
+        files: *python
+        pass_filenames: false
+
+      - id: mypy-scripts
+        name: mypy (scripts)
+        language: system
+        entry: uv run mypy
+        files: *python
+        pass_filenames: false
+
+      # uv starts from the root, where it installs mypy
+      # (docs/code-checks.md#api-server). mypy starts from backend/, for its settings.
+      - id: mypy-backend
+        name: mypy (backend)
+        language: system
+        entry: uv run bash -c 'cd backend && mypy'
+        files: *python
+        pass_filenames: false
+
+      - id: biome
+        name: Biome
+        language: system
+        entry: scripts/check-biome.sh
+        files: ^frontend/
+        pass_filenames: false

@@ -21,7 +21,6 @@ version:
 docker compose up -d db web        # http://localhost:5173
 docker compose run --rm migrate    # apply migrations to the local database
 docker compose run --rm verify     # frontend checks
-uv run python -m scripts.docs_check            # the Docs Check
 cd backend && uv run fastapi dev app/main.py   # the API
 ```
 
