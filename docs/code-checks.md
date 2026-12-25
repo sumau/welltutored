@@ -7,7 +7,7 @@ site are in [smoke-checks.md](smoke-checks.md).
 CI's `verify` job runs four sets. To run everything it does, run all four:
 
 - `uv run python -m scripts.docs_check`, [the Docs Check](#the-docs-check).
-- `docker compose run --rm verify`, which runs `pnpm run verify`: the
+- `docker compose run --rm verify-frontend`, which runs `pnpm run verify`: the
   [frontend's](#web-application) format check, lint, tests, typecheck, build, API
   codegen check and CSS size budget.
 - The [Python scripts' checks](#repository-scripts), from the root.
@@ -241,7 +241,7 @@ output's formatting trips it too; regenerate in the upgrade's pull request.
 
 `backend/openapi.json` is itself generated, from the Python code. A test in
 [the API's suite](#api-server), `backend/tests/scripts/test_openapi.py`, checks that it is
-up to date, so `docker compose run --rm verify` doesn't.
+up to date, so `docker compose run --rm verify-frontend` doesn't.
 
 ## Bundle size
 

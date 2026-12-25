@@ -20,7 +20,7 @@ version:
 ```
 docker compose up -d db web        # http://localhost:5173
 docker compose run --rm migrate    # apply migrations to the local database
-docker compose run --rm verify     # frontend checks
+docker compose run --rm verify-frontend   # frontend checks
 cd backend && uv run fastapi dev app/main.py   # the API
 ```
 
