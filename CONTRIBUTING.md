@@ -54,7 +54,8 @@ before that first session.
 
 ## Make a change
 
-Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
+Everything runs in containers, except the API, which uses uv on the host; there
+is no host Node, pnpm or PostgreSQL. See
 [docs/local-docker.md](docs/local-docker.md).
 
 - Branch from an up-to-date `main`, one branch per pull request.
@@ -70,21 +71,21 @@ Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
   [docs/adr/](docs/adr/). When a decision changes, write a new ADR and mark
   the old one `superseded by ADR-NNNN`, rather than rewriting it. A rename or
   a broken link can still be fixed in place.
-- After changing `backend/openapi.yaml`, run
-  `pnpm --filter @welltutored/scripts run api-codegen` and commit its output,
-  as [docs/api-contract.md](docs/api-contract.md#change-an-endpoint) says.
+- After changing the API, regenerate the contract and the code made from it, and
+  commit both, as [docs/api-contract.md](docs/api-contract.md#change-an-endpoint) says.
   Never edit generated code by hand.
 
 ## Prepare a pull request
 
-- `docker compose run --rm verify` is green. It runs `pnpm run verify`, the same
-  checks as CI's `verify` job ([docs/code-checks.md](docs/code-checks.md)).
+- The checks in CI's `verify` job are green: `docker compose run --rm verify`,
+  and the API's own, from `backend/`
+  ([docs/code-checks.md](docs/code-checks.md)).
   For a change to Markdown files alone, `docker compose run --rm docs-check`
   is enough: it runs only the Docs Check, as CI does for that change.
   The smokes against the production image run in CI
   ([docs/pipeline.md](docs/pipeline.md)).
 - For a UI or build change, click through the running app as well
-  (`docker compose up api web`).
+  ([docs/local-docker.md](docs/local-docker.md#everyday-use)).
 - For a change to routing, public API responses, deployment configuration or
   the enquiry journey, also run the Public Site Smoke against the local stack
   ([docs/smoke-checks.md](docs/smoke-checks.md#run-against-the-local-dev-image)).
@@ -103,20 +104,21 @@ Everything runs in containers; there is no host Node, pnpm or PostgreSQL. See
 
 ## Schema changes
 
-CI doesn't apply the schema. It is a deliberate `push` run by hand
-([ADR-0002](docs/adr/0002-schema-by-deliberate-push.md)), and
-[docs/schema-changes.md](docs/schema-changes.md#push-the-schema) has the command.
+Each change to the tables is a migration file, reviewed in its pull request. CI
+doesn't apply it: that is done by hand
+([ADR-0005](docs/adr/0005-alembic-migrations-by-hand.md)), and
+[docs/schema-changes.md](docs/schema-changes.md#migrate-the-deployment) has the
+commands.
 
-- Push and merge in the order in
-  [docs/schema-changes.md](docs/schema-changes.md#push-or-merge-first).
-- A merged pull request doesn't mean its push happened. Confirm the push
+- Migrate and merge in the order in
+  [docs/schema-changes.md](docs/schema-changes.md#migrate-or-merge-first).
+- A merged pull request doesn't mean its migration was applied. Confirm it
   before ticking its box or starting the next schema change.
-- Rehearse a push that touches existing rows (a rename, a dropped column, a new
+- Read a migration for lost data before applying it. Alembic doesn't warn.
+- Rehearse a migration that touches existing rows (a rename, a dropped column, a new
   constraint) on the local database, then on a Neon branch of the
   [Deployment](GLOSSARY.md#delivery)
-  ([docs/schema-changes.md](docs/schema-changes.md#rehearse-a-push-on-a-neon-branch)).
-  Write what the push prompted, and what you answered, into
-  `docs/schema-changes.md`.
+  ([docs/schema-changes.md](docs/schema-changes.md#rehearse-a-migration-on-a-neon-branch)).
 
 ## Secrets in instructions
 

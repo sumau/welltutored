@@ -1,0 +1,3510 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Well Tutored",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "healthCheck",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tutors": {
+      "get": {
+        "tags": [
+          "tutors"
+        ],
+        "summary": "List Tutors",
+        "operationId": "listTutors",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PublicTutor"
+                  },
+                  "type": "array",
+                  "title": "Response Listtutors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tutors/{slug}": {
+      "get": {
+        "tags": [
+          "tutors"
+        ],
+        "summary": "Get Tutor",
+        "operationId": "getTutor",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTutorProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resources": {
+      "get": {
+        "tags": [
+          "resources"
+        ],
+        "summary": "List Resources",
+        "operationId": "listResources",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Subject"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Query"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 24,
+              "minimum": 1,
+              "default": 9,
+              "title": "Pagesize"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourcePage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/resources/{slug}": {
+      "get": {
+        "tags": [
+          "resources"
+        ],
+        "summary": "Get Resource",
+        "operationId": "getResource",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicResourceDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/services": {
+      "get": {
+        "tags": [
+          "services"
+        ],
+        "summary": "List Services",
+        "operationId": "listServices",
+        "parameters": [
+          {
+            "name": "when",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ServicesWhen"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListedService"
+                  },
+                  "title": "Response Listservices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ways-to-learn": {
+      "get": {
+        "tags": [
+          "services"
+        ],
+        "summary": "List Ways To Learn",
+        "operationId": "listWaysToLearn",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WayToLearnInfo"
+                  },
+                  "type": "array",
+                  "title": "Response Listwaystolearn"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/subjects": {
+      "get": {
+        "tags": [
+          "tutors"
+        ],
+        "summary": "List Subjects",
+        "operationId": "listSubjects",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Listsubjects"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enquiries": {
+      "post": {
+        "tags": [
+          "enquiries"
+        ],
+        "summary": "Send Enquiry",
+        "operationId": "createEnquiry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/me": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Get Workspace Session",
+        "description": "Open to a pending account, so it can see that it is waiting.",
+        "operationId": "getWorkspaceSession",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/enquiries": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "List Workspace Enquiries",
+        "operationId": "listWorkspaceEnquiries",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceEnquiry"
+                  },
+                  "type": "array",
+                  "title": "Response Listworkspaceenquiries"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/enquiries/{id}/retry": {
+      "post": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Retry Workspace Enquiry",
+        "operationId": "retryWorkspaceEnquiry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceEnquiry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/resources": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "List Workspace Resources",
+        "description": "The account's Tutor's, or everyone's for an Owner with no Tutor profile.",
+        "operationId": "listWorkspaceResources",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceResource"
+                  },
+                  "type": "array",
+                  "title": "Response Listworkspaceresources"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Create Workspace Resource",
+        "description": "A draft, which needs only a title.",
+        "operationId": "createWorkspaceResource",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceResourceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/resources/{id}": {
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Update Workspace Resource",
+        "description": "Fields left out stay as they are.",
+        "operationId": "updateWorkspaceResource",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceResourceUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Delete Workspace Resource",
+        "operationId": "deleteWorkspaceResource",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/services": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "List Workspace Services",
+        "operationId": "listWorkspaceServices",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceService"
+                  },
+                  "type": "array",
+                  "title": "Response Listworkspaceservices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Create Workspace Service",
+        "operationId": "createWorkspaceService",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceServiceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceService"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/services/{id}": {
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Update Workspace Service",
+        "description": "Fields left out stay as they are; null clears one.",
+        "operationId": "updateWorkspaceService",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceServiceUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceService"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Delete Workspace Service",
+        "operationId": "deleteWorkspaceService",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/profile": {
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Update Workspace Profile",
+        "description": "With no `status`, a profile with a draft stays a draft, and a live one changes live.",
+        "operationId": "updateWorkspaceProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTutor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/profile/draft": {
+      "delete": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Discard Workspace Profile Draft",
+        "description": "Back to the live profile.",
+        "operationId": "discardWorkspaceProfileDraft",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTutor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/tutors": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "List Workspace Tutors",
+        "description": "Live profiles, whatever their status. Unpublished edits aren't shown.",
+        "operationId": "listWorkspaceTutors",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceTutor"
+                  },
+                  "type": "array",
+                  "title": "Response Listworkspacetutors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Create Workspace Tutor",
+        "description": "A blank draft.",
+        "operationId": "createWorkspaceTutor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorStubInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTutor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/tutors/{id}": {
+      "post": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Archive Workspace Tutor",
+        "operationId": "archiveWorkspaceTutor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTutor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Restore Workspace Tutor",
+        "description": "As a draft, for the Tutor to publish again.",
+        "operationId": "restoreWorkspaceTutor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceTutor"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Delete Workspace Tutor",
+        "operationId": "deleteWorkspaceTutor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/accounts": {
+      "get": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "List Workspace Accounts",
+        "operationId": "listWorkspaceAccounts",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceAccountDetails"
+                  },
+                  "type": "array",
+                  "title": "Response Listworkspaceaccounts"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/accounts/{id}": {
+      "patch": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Update Workspace Account",
+        "description": "Approve, assign or revoke an account. Leaving `tutorId` out unassigns its Tutor.",
+        "operationId": "updateWorkspaceAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceAccountUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceAccountDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "workspace"
+        ],
+        "summary": "Delete Workspace Account",
+        "operationId": "deleteWorkspaceAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "description": "Any error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AtLeastOne": {
+        "type": "integer",
+        "maximum": 2147483647.0,
+        "minimum": 1.0
+      },
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "delivered",
+          "failed"
+        ],
+        "title": "DeliveryStatus"
+      },
+      "EnquiryInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          },
+          "tutorSlug": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Tutorslug"
+          },
+          "studentName": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Studentname"
+          },
+          "studentAge": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Studentage"
+          },
+          "subjectLevel": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Subjectlevel"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "tutorSlug",
+          "studentName",
+          "studentAge",
+          "subjectLevel",
+          "message"
+        ],
+        "title": "EnquiryInput"
+      },
+      "EnquiryReceipt": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "tutorName": {
+            "type": "string",
+            "title": "Tutorname"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Receivedat"
+          },
+          "deliveryStatus": {
+            "$ref": "#/components/schemas/DeliveryStatus"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tutorName",
+          "receivedAt",
+          "deliveryStatus",
+          "message"
+        ],
+        "title": "EnquiryReceipt"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "Error",
+        "description": "The body of every error, whatever its status."
+      },
+      "HealthStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthStatus"
+      },
+      "Intake": {
+        "type": "string",
+        "enum": [
+          "accepting",
+          "limited",
+          "full"
+        ],
+        "title": "Intake"
+      },
+      "ListedService": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "way": {
+            "$ref": "#/components/schemas/WayToLearn"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "pricePence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricepence"
+          },
+          "priceUnit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "maxStudents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxstudents"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endsat"
+          },
+          "meetings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetings"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "tutorName": {
+            "type": "string",
+            "title": "Tutorname"
+          },
+          "tutorSlug": {
+            "type": "string",
+            "title": "Tutorslug"
+          },
+          "tutorTint": {
+            "type": "string",
+            "title": "Tutortint"
+          },
+          "tutorIntake": {
+            "$ref": "#/components/schemas/Intake"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "way",
+          "title",
+          "note",
+          "description",
+          "subject",
+          "level",
+          "pricePence",
+          "priceUnit",
+          "minutes",
+          "intake",
+          "maxStudents",
+          "startsAt",
+          "endsAt",
+          "meetings",
+          "schedule",
+          "subjects",
+          "tutorName",
+          "tutorSlug",
+          "tutorTint",
+          "tutorIntake"
+        ],
+        "title": "ListedService",
+        "description": "A Service on What's on, with the Tutor who offers it."
+      },
+      "NotNegative": {
+        "type": "integer",
+        "maximum": 2147483647.0,
+        "minimum": 0.0
+      },
+      "PriceUnit": {
+        "type": "string",
+        "enum": [
+          "per-lesson",
+          "total"
+        ],
+        "title": "PriceUnit"
+      },
+      "PublicResource": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "tutorSlug": {
+            "type": "string",
+            "title": "Tutorslug"
+          },
+          "tutorName": {
+            "type": "string",
+            "title": "Tutorname"
+          },
+          "tutorTint": {
+            "type": "string",
+            "title": "Tutortint"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "readMinutes": {
+            "type": "integer",
+            "title": "Readminutes"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Publishedat"
+          },
+          "tint": {
+            "type": "string",
+            "title": "Tint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "tutorSlug",
+          "tutorName",
+          "tutorTint",
+          "subject",
+          "level",
+          "type",
+          "readMinutes",
+          "excerpt",
+          "publishedAt",
+          "tint"
+        ],
+        "title": "PublicResource",
+        "description": "A Resource in a list, without its text."
+      },
+      "PublicResourceDetail": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "tutorSlug": {
+            "type": "string",
+            "title": "Tutorslug"
+          },
+          "tutorName": {
+            "type": "string",
+            "title": "Tutorname"
+          },
+          "tutorTint": {
+            "type": "string",
+            "title": "Tutortint"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "readMinutes": {
+            "type": "integer",
+            "title": "Readminutes"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Publishedat"
+          },
+          "tint": {
+            "type": "string",
+            "title": "Tint"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PublicResourceSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/PublicResource"
+            },
+            "type": "array",
+            "title": "Related"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "tutorSlug",
+          "tutorName",
+          "tutorTint",
+          "subject",
+          "level",
+          "type",
+          "readMinutes",
+          "excerpt",
+          "publishedAt",
+          "tint",
+          "body",
+          "sections",
+          "related"
+        ],
+        "title": "PublicResourceDetail"
+      },
+      "PublicResourceSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "heading",
+          "body"
+        ],
+        "title": "PublicResourceSection"
+      },
+      "PublicService": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "way": {
+            "$ref": "#/components/schemas/WayToLearn"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "pricePence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricepence"
+          },
+          "priceUnit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "maxStudents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxstudents"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endsat"
+          },
+          "meetings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetings"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "way",
+          "title",
+          "note",
+          "description",
+          "subject",
+          "level",
+          "pricePence",
+          "priceUnit",
+          "minutes",
+          "intake",
+          "maxStudents",
+          "startsAt",
+          "endsAt",
+          "meetings",
+          "schedule"
+        ],
+        "title": "PublicService"
+      },
+      "PublicTeachingPoint": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "PublicTeachingPoint"
+      },
+      "PublicTutor": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "firstName": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "initials": {
+            "type": "string",
+            "title": "Initials"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "profileSummary": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Profilesummary"
+          },
+          "university": {
+            "type": "string",
+            "title": "University"
+          },
+          "qualification": {
+            "type": "string",
+            "title": "Qualification"
+          },
+          "experience": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Experience"
+          },
+          "education": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Education"
+          },
+          "teachingIntro": {
+            "type": "string",
+            "title": "Teachingintro"
+          },
+          "availability": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Availability"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "tint": {
+            "type": "string",
+            "title": "Tint"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/PublicResource"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "teachingPoints": {
+            "items": {
+              "$ref": "#/components/schemas/PublicTeachingPoint"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Teachingpoints"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "firstName",
+          "lastName",
+          "initials",
+          "subjects",
+          "profileSummary",
+          "university",
+          "qualification",
+          "experience",
+          "education",
+          "teachingIntro",
+          "availability",
+          "intake",
+          "tint",
+          "resources",
+          "teachingPoints"
+        ],
+        "title": "PublicTutor",
+        "description": "Everything a visitor may know about a Tutor. A column of the tutors table\nthat isn't named here or in TutorFields, such as profile_status, is never sent."
+      },
+      "PublicTutorProfile": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "firstName": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "initials": {
+            "type": "string",
+            "title": "Initials"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "profileSummary": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Profilesummary"
+          },
+          "university": {
+            "type": "string",
+            "title": "University"
+          },
+          "qualification": {
+            "type": "string",
+            "title": "Qualification"
+          },
+          "experience": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Experience"
+          },
+          "education": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Education"
+          },
+          "teachingIntro": {
+            "type": "string",
+            "title": "Teachingintro"
+          },
+          "availability": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Availability"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "tint": {
+            "type": "string",
+            "title": "Tint"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/PublicResource"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "teachingPoints": {
+            "items": {
+              "$ref": "#/components/schemas/PublicTeachingPoint"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Teachingpoints"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/PublicService"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "pastServices": {
+            "items": {
+              "$ref": "#/components/schemas/PublicService"
+            },
+            "type": "array",
+            "title": "Pastservices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "firstName",
+          "lastName",
+          "initials",
+          "subjects",
+          "profileSummary",
+          "university",
+          "qualification",
+          "experience",
+          "education",
+          "teachingIntro",
+          "availability",
+          "intake",
+          "tint",
+          "resources",
+          "teachingPoints",
+          "services",
+          "pastServices"
+        ],
+        "title": "PublicTutorProfile"
+      },
+      "ResourcePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicResource"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "pageSize": {
+            "type": "integer",
+            "title": "Pagesize"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "Hasmore"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "hasMore"
+        ],
+        "title": "ResourcePage"
+      },
+      "ResourceSection": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "heading",
+          "body"
+        ],
+        "title": "ResourceSection"
+      },
+      "ResourceStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published"
+        ],
+        "title": "ResourceStatus"
+      },
+      "ResourceTitle": {
+        "type": "string",
+        "minLength": 3
+      },
+      "ResourceType": {
+        "type": "string",
+        "enum": [
+          "Study note",
+          "Guide",
+          "Essay",
+          "Revision notes"
+        ],
+        "title": "ResourceType"
+      },
+      "ServiceDay": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "ServicesWhen": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "past"
+        ],
+        "title": "ServicesWhen"
+      },
+      "TeachingPoint": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "TeachingPoint"
+      },
+      "TutorAccent": {
+        "type": "string",
+        "enum": [
+          "#D98F7F",
+          "#D8B267",
+          "#B5A1CC",
+          "#83B7B0",
+          "#9DBB83",
+          "#8EA8CE",
+          "#C98B9B",
+          "#A88DBD",
+          "#7FA6A0",
+          "#8B9FC2",
+          "#D08C76",
+          "#C2A06E",
+          "#B48C9E",
+          "#8C8FB5",
+          "#73A9A1",
+          "#8FAE7E",
+          "#A997C7",
+          "#7899B5",
+          "#C18A9A",
+          "#9C9A72"
+        ]
+      },
+      "TutorLink": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "tint": {
+            "type": "string",
+            "title": "Tint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "slug",
+          "tint"
+        ],
+        "title": "TutorLink"
+      },
+      "TutorProfileStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "archived"
+        ],
+        "title": "TutorProfileStatus"
+      },
+      "TutorProfileUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "firstName": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "initials": {
+            "type": "string",
+            "maxLength": 4,
+            "title": "Initials"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Subjects"
+          },
+          "profileSummary": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Profilesummary"
+          },
+          "university": {
+            "type": "string",
+            "title": "University"
+          },
+          "qualification": {
+            "type": "string",
+            "title": "Qualification"
+          },
+          "experience": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Experience"
+          },
+          "education": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Education"
+          },
+          "teachingIntro": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Teachingintro"
+          },
+          "teachingPoints": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingPoint"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Teachingpoints"
+          },
+          "availability": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Availability"
+          },
+          "tint": {
+            "$ref": "#/components/schemas/TutorAccent"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "TutorProfileUpdate"
+      },
+      "TutorStubInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "TutorStubInput"
+      },
+      "WayToLearn": {
+        "type": "string",
+        "enum": [
+          "one-to-one",
+          "pair",
+          "group",
+          "walking-talking-mock",
+          "workshop",
+          "revision-course"
+        ],
+        "title": "WayToLearn",
+        "description": "In the site's order."
+      },
+      "WayToLearnInfo": {
+        "properties": {
+          "way": {
+            "$ref": "#/components/schemas/WayToLearn"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "plural": {
+            "type": "string",
+            "title": "Plural"
+          },
+          "short": {
+            "type": "string",
+            "title": "Short"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tutors": {
+            "items": {
+              "$ref": "#/components/schemas/TutorLink"
+            },
+            "type": "array",
+            "title": "Tutors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "way",
+          "label",
+          "plural",
+          "short",
+          "description",
+          "tutors"
+        ],
+        "title": "WayToLearnInfo"
+      },
+      "WorkspaceAccountDetails": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/WorkspaceRole"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "tutorId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tutorid"
+          },
+          "tutorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tutorname"
+          },
+          "tutorProfileStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutorProfileStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "email",
+          "displayName",
+          "tutorId",
+          "tutorName",
+          "tutorProfileStatus"
+        ],
+        "title": "WorkspaceAccountDetails",
+        "description": "An account, with the Tutor profile assigned to it."
+      },
+      "WorkspaceAccountUpdate": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/WorkspaceRole"
+          },
+          "tutorId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "WorkspaceAccountUpdate"
+      },
+      "WorkspaceEnquiry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "tutorId": {
+            "type": "integer",
+            "title": "Tutorid"
+          },
+          "tutorName": {
+            "type": "string",
+            "title": "Tutorname"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "studentName": {
+            "type": "string",
+            "title": "Studentname"
+          },
+          "studentAge": {
+            "type": "string",
+            "title": "Studentage"
+          },
+          "subjectLevel": {
+            "type": "string",
+            "title": "Subjectlevel"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "deliveryStatus": {
+            "$ref": "#/components/schemas/DeliveryStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tutorId",
+          "tutorName",
+          "name",
+          "email",
+          "studentName",
+          "studentAge",
+          "subjectLevel",
+          "message",
+          "deliveryStatus",
+          "createdAt"
+        ],
+        "title": "WorkspaceEnquiry"
+      },
+      "WorkspaceResource": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "tutorId": {
+            "type": "integer",
+            "title": "Tutorid"
+          },
+          "tutorName": {
+            "type": "string",
+            "title": "Tutorname"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "readMinutes": {
+            "type": "integer",
+            "title": "Readminutes"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Publishedat"
+          },
+          "tint": {
+            "type": "string",
+            "title": "Tint"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "tutorId",
+          "tutorName",
+          "title",
+          "subject",
+          "level",
+          "type",
+          "readMinutes",
+          "excerpt",
+          "body",
+          "sections",
+          "publishedAt",
+          "tint",
+          "status"
+        ],
+        "title": "WorkspaceResource",
+        "description": "A Resource as its editor shows it, drafts included."
+      },
+      "WorkspaceResourceInput": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/ResourceTitle"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "WorkspaceResourceInput"
+      },
+      "WorkspaceResourceUpdate": {
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/ResourceTitle"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResourceStatus"
+          }
+        },
+        "type": "object",
+        "title": "WorkspaceResourceUpdate"
+      },
+      "WorkspaceRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "tutor",
+          "pending"
+        ],
+        "title": "WorkspaceRole"
+      },
+      "WorkspaceService": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "way": {
+            "$ref": "#/components/schemas/WayToLearn"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "pricePence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricepence"
+          },
+          "priceUnit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "maxStudents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxstudents"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endsat"
+          },
+          "meetings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetings"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          },
+          "ended": {
+            "type": "boolean",
+            "title": "Ended"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "way",
+          "title",
+          "note",
+          "description",
+          "subject",
+          "level",
+          "pricePence",
+          "priceUnit",
+          "minutes",
+          "intake",
+          "maxStudents",
+          "startsAt",
+          "endsAt",
+          "meetings",
+          "schedule",
+          "ended"
+        ],
+        "title": "WorkspaceService"
+      },
+      "WorkspaceServiceInput": {
+        "properties": {
+          "way": {
+            "$ref": "#/components/schemas/WayToLearn"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 140
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "pricePence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceUnit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "maxStudents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "way"
+        ],
+        "title": "WorkspaceServiceInput",
+        "description": "Null clears a field, as blank text does."
+      },
+      "WorkspaceServiceUpdate": {
+        "properties": {
+          "way": {
+            "$ref": "#/components/schemas/WayToLearn"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 140
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "pricePence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotNegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceUnit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "maxStudents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AtLeastOne"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule"
+          }
+        },
+        "type": "object",
+        "title": "WorkspaceServiceUpdate"
+      },
+      "WorkspaceSession": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/WorkspaceRole"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "displayName": {
+            "type": "string",
+            "title": "Displayname"
+          },
+          "availableTutorAccents": {
+            "items": {
+              "$ref": "#/components/schemas/TutorAccent"
+            },
+            "type": "array",
+            "title": "Availabletutoraccents"
+          },
+          "tutor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceTutor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "email",
+          "displayName",
+          "availableTutorAccents",
+          "tutor"
+        ],
+        "title": "WorkspaceSession",
+        "description": "Who is signed in, and the profile they edit if they have one."
+      },
+      "WorkspaceTutor": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "firstName": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "initials": {
+            "type": "string",
+            "title": "Initials"
+          },
+          "subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subjects"
+          },
+          "profileSummary": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Profilesummary"
+          },
+          "university": {
+            "type": "string",
+            "title": "University"
+          },
+          "qualification": {
+            "type": "string",
+            "title": "Qualification"
+          },
+          "experience": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Experience"
+          },
+          "education": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Education"
+          },
+          "teachingIntro": {
+            "type": "string",
+            "title": "Teachingintro"
+          },
+          "availability": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Availability"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "tint": {
+            "$ref": "#/components/schemas/TutorAccent"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/PublicResource"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "teachingPoints": {
+            "items": {
+              "$ref": "#/components/schemas/TeachingPoint"
+            },
+            "type": "array",
+            "title": "Teachingpoints"
+          },
+          "profileStatus": {
+            "$ref": "#/components/schemas/TutorProfileStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "firstName",
+          "lastName",
+          "initials",
+          "subjects",
+          "profileSummary",
+          "university",
+          "qualification",
+          "experience",
+          "education",
+          "teachingIntro",
+          "availability",
+          "intake",
+          "tint",
+          "resources",
+          "teachingPoints",
+          "profileStatus"
+        ],
+        "title": "WorkspaceTutor",
+        "description": "A Tutor as the Workspace edits them."
+      }
+    }
+  }
+}

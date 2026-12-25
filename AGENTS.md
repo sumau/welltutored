@@ -12,19 +12,24 @@ file covers only what differs when working through a coding agent.
 
 ## Running things here
 
-Everything runs in containers — there is no host Node, pnpm, or PostgreSQL.
+The API runs on the host with uv. Everything else runs in containers: there is
+no host Node, pnpm, or PostgreSQL.
 [docs/local-docker.md](docs/local-docker.md) has the full workflow; the short
 version:
 
 ```
-docker compose up api web          # http://localhost:5173
-docker compose run --rm migrate    # apply schema changes
-docker compose run --rm verify     # the checks CI runs on a code change
+docker compose up -d db web        # http://localhost:5173
+docker compose run --rm migrate    # apply migrations to the local database
+docker compose run --rm verify     # frontend, scripts and docs checks
+cd backend && uv run fastapi dev app/main.py   # the API
 ```
 
+The API's own checks are in
+[docs/code-checks.md](docs/code-checks.md#api-server).
+
 So the `pnpm` commands in `README.md` are correct but need a prefix: `docker
-compose exec api <command>` against a running service, or `docker compose run
---rm --entrypoint bash api -lc '<command>'` for a one-off.
+compose exec web <command>` against a running service, or `docker compose run
+--rm web <command>` for a one-off.
 
 ## Never merge
 

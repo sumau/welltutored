@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0005
+---
+
 # Schema changes are applied by a deliberate `push`, not by a migration history
 
 There is no migrations directory and no migration runner. Schema changes are
@@ -36,7 +40,7 @@ change that has to move data, cannot.
 
 - A merge to `main` deploys code that may expect a schema the database does not
   have. Apply an added or changed schema **before** merging it. The order for a
-  removal is in [schema-changes.md](../schema-changes.md#push-or-merge-first).
+  removal is in [schema-changes.md](../schema-changes.md#migrate-or-merge-first).
 - Review the diff of `backend/src/models/` before pushing. Nothing downstream
   asks, and `push` against a populated database can drop a column.
 - Use the database provider's direct (non-pooled) connection string for schema

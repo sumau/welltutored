@@ -11,6 +11,7 @@ const ignoredDirectories = new Set([
   ".cache",
   ".git",
   ".local",
+  ".venv",
   "dist",
   "node_modules",
 ]);
@@ -396,7 +397,7 @@ export function validateDocumentedPaths(
     );
 }
 
-const SOURCE_EXTENSIONS = new Set(["cjs", "cts", "js", "jsx", "mjs", "mts", "ts", "tsx"]);
+const SOURCE_EXTENSIONS = new Set(["cjs", "cts", "js", "jsx", "mjs", "mts", "py", "ts", "tsx"]);
 
 // The code the Docs Check reads for its references to the docs. Generated code
 // is skipped, and so are tests: a test sets variables to exercise the code, and
@@ -405,6 +406,7 @@ function isSourceFile(relativePath: string): boolean {
   return (
     SOURCE_EXTENSIONS.has(extensionOf(relativePath) ?? "") &&
     !relativePath.split("/").includes("generated") &&
+    !relativePath.startsWith("backend/tests/") &&
     !/\.test\.[^/]+$/.test(relativePath)
   );
 }
@@ -470,7 +472,12 @@ export function extractCommentReferences(
   filePath: string,
   hashComments = hasHashComments(filePath),
 ): CommentReference[] {
-  return commentText(source, hashComments).flatMap(([lineNumber, text]) =>
+  // All of a Python file, because its docstrings point to the docs too.
+  const lines: Array<[number, string]> =
+    extensionOf(filePath) === "py"
+      ? source.split(/\r?\n/).map((line, index) => [index + 1, line])
+      : commentText(source, hashComments);
+  return lines.flatMap(([lineNumber, text]) =>
     [...text.matchAll(/(?<![\w./-])((?:docs\/[\w./-]*?)?[\w-]+\.md(?:#[\w-]+)?)(?![\w/-])/g)].map(
       (match) => ({ filePath, lineNumber, reference: match[1] }),
     ),
@@ -504,10 +511,10 @@ function lineNumberAt(content: string, index: number): number {
 /**
  * Pull the environment variables a source file reads by name from
  * `process.env`: a dotted or quoted key, or a destructured property. A computed
- * key names no variable here, and an assignment is not a read. An upper-case
- * dotted key read from a parameter named `environment` counts too, since
- * backend/src/core/config.ts reads its settings through one that defaults to
- * `process.env`. (Written in words, since this file is itself checked.)
+ * key names no variable here, and an assignment is not a read. (Written in
+ * words, since this file is itself checked.) In Python it reads the same from
+ * `os.environ`, and each field of the `Settings` class, which pydantic fills
+ * from the variable of the same name in upper case.
  */
 export function extractEnvironmentVariables(
   source: string,
@@ -517,14 +524,23 @@ export function extractEnvironmentVariables(
   const push = (index: number, name: string) =>
     reads.push({ filePath, lineNumber: lineNumberAt(source, index), name });
 
+  if (extensionOf(filePath) === "py") {
+    for (const match of source.matchAll(
+      /\bos\.environ(?:\.get\(|\[)\s*(["'])(\w+)\1(?!\s*\]\s*=[^=])/g,
+    )) {
+      push(match.index, match[2]);
+    }
+    const settings = source.match(/^class Settings\(BaseSettings\):\n(?:(?: {4}.*)?\n)*/m);
+    for (const match of settings?.[0].matchAll(/^ {4}([a-z]\w*):/gm) ?? []) {
+      push((settings?.index ?? 0) + match.index, match[1].toUpperCase());
+    }
+    return reads.sort((a, b) => a.lineNumber - b.lineNumber);
+  }
+
   for (const match of source.matchAll(
     /process\.env(?:\.([A-Za-z_$][\w$]*)|\[\s*(["'`])([^"'`]+)\2\s*\])(?![\w$]|\s*=[^=])/g,
   )) {
     push(match.index, match[1] ?? match[3]);
-  }
-
-  for (const match of source.matchAll(/\benvironment\.([A-Z_][A-Z0-9_]*)(?![\w$]|\s*=[^=])/g)) {
-    push(match.index, match[1]);
   }
 
   for (const match of source.matchAll(/\{([^{}]*)\}\s*=\s*process\.env\b/g)) {
