@@ -1,6 +1,7 @@
 """Sample Tutors, Resources and Services for a local database. Mirrors src/seed.ts.
 
-Run it once the tables exist: `uv run python -m app.seed`. It adds only what is
+It is outside app/ because production never needs it.
+Run it once the tables exist: `uv run python seed.py`. It adds only what is
 missing, so running it again neither duplicates anything nor undoes your changes.
 """
 
@@ -8,7 +9,6 @@ from datetime import date, timedelta
 
 from sqlmodel import Session, col, select
 
-from app.core.config import get_settings
 from app.core.db import get_engine
 from app.domain.resources import ResourceType
 from app.domain.services import Intake, PriceUnit, WayToLearn, uk_today
@@ -647,9 +647,6 @@ def add_sample_content(session: Session) -> None:
 
 
 def main() -> None:
-    # Only production has a Public Origin. Its visitors must never see made-up Tutors.
-    if get_settings().public_origin.strip():
-        raise SystemExit("PUBLIC_ORIGIN is set, so this may be production. Nothing was added.")
     with Session(get_engine()) as session:
         add_sample_content(session)
     print("The sample content is in the database.")
