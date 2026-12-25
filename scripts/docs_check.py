@@ -177,11 +177,14 @@ def find_python_modules(text: str, file: str) -> list[Reference]:
     """Every module that a doc or a workflow runs with `python -m scripts.…`.
 
     It searches the whole text, because a command can wrap onto the next line, and matches
-    from the `-m`, so any options and any way of naming Python count.
+    from the `-m`, so any options and any way of naming Python count. A name that goes on
+    to a placeholder, such as `scripts.smoke.<name>` or `scripts.smoke.*`, names no module.
     """
+    placeholder = r"\.(?:<\w|\*(?!\*)|[{$…])"
+    command = rf"(?<![\w-])-m[\s\\]+[\"']?(scripts\.[\w.-]*\w)(?![\w.-]*{placeholder})"
     return [
         Reference(file, line_number_at(text, match.start()), match[1])
-        for match in re.finditer(r"(?<![\w-])-m[\s\\]+(scripts\.[\w.-]*\w)", text)
+        for match in re.finditer(command, text)
     ]
 
 
@@ -566,7 +569,9 @@ def is_workflow(file: str) -> bool:
 
 def read_package(root: Path, file: str) -> Package:
     manifest = json.loads(read(root / file))
-    return Package(file, manifest.get("name"), manifest.get("scripts", {}))
+    scripts = manifest.get("scripts") or {}
+    # pnpm treats a script with an empty command as missing.
+    return Package(file, manifest.get("name"), [name for name in scripts if scripts[name]])
 
 
 @dataclass

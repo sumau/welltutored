@@ -101,6 +101,17 @@ def test_reports_a_missing_package_and_a_missing_script() -> None:
     ]
 
 
+@pytest.mark.parametrize("scripts", ['{"build": ""}', "{}", "null"])
+def test_a_script_without_a_command_is_missing(repository: Path, scripts: str) -> None:
+    (repository / "package.json").write_text(f'{{"name": "example", "scripts": {scripts}}}')
+    (repository / "docs/pipeline.md").write_text("# Pipeline\n\nRun `pnpm run build`.\n")
+
+    assert check_docs(repository).errors == [
+        'docs/pipeline.md:3: "pnpm run build" references script "build" in "example", '
+        "but that script was not found."
+    ]
+
+
 @pytest.mark.parametrize(
     ("command", "problem"),
     [
@@ -205,6 +216,34 @@ steps:
         (5, "scripts.smoke.domain"),
         (7, "scripts.folded"),
     ]
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        'python -m "scripts.gone"',
+        "python -m 'scripts.gone'",
+        "**python -m scripts.gone.**",
+        "python -m scripts.gone, then `scripts.smoke.*`",
+    ],
+)
+def test_finds_a_module_in_quotes_or_before_punctuation(command: str) -> None:
+    assert found(find_python_modules(command, "docs/example.md")) == [(1, "scripts.gone")]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "scripts.<name>",
+        "scripts.smoke.<name>",
+        "scripts.smoke.*",
+        "scripts.smoke.…",
+        "scripts.smoke.{domain,public_site}",
+        "scripts.smoke.${{ matrix.smoke }}",
+    ],
+)
+def test_ignores_a_placeholder_for_a_module(name: str) -> None:
+    assert find_python_modules(f"`python -m {name}`", "docs/example.md") == []
 
 
 def test_accepts_a_module_in_the_root_scripts_or_the_backends(repository: Path) -> None:
