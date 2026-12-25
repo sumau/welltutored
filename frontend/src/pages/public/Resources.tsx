@@ -93,13 +93,13 @@ export default function Resources() {
         aria-label="Filter tutor resources"
       >
         <div className="max-w-[1150px] mx-auto flex flex-col md:flex-row justify-between gap-[22px] items-start md:items-center">
-          <div
-            className="flex gap-[7px] flex-wrap"
-            role="group"
+          <fieldset
+            className="flex gap-[7px] flex-wrap min-w-0"
             aria-label="Filter by resource type"
           >
             {FILTERS.map((item) => (
               <button
+                type="button"
                 key={item}
                 className={`border px-[12px] py-[9px] text-[11px] transition-colors font-medium ${
                   filter === item
@@ -113,7 +113,7 @@ export default function Resources() {
                 {item}
               </button>
             ))}
-          </div>
+          </fieldset>
           <label className="flex items-center gap-[9px] border-b border-foreground pb-2 w-full md:w-[190px]">
             <Search size={15} className="text-foreground" />
             <input

@@ -60,7 +60,7 @@ export default function WorkspaceResourceEditor() {
   const [, setLocation] = useLocation();
   const params = useParams();
   const isNew = !params.id || params.id === "new";
-  const resourceId = !isNew ? parseInt(params.id!, 10) : null;
+  const resourceId = params.id && !isNew ? parseInt(params.id, 10) : null;
 
   const { data: resources, isLoading: isLoadingResources } = useListWorkspaceResources({
     query: { enabled: !isNew, queryKey: getListWorkspaceResourcesQueryKey() },
@@ -172,7 +172,7 @@ export default function WorkspaceResourceEditor() {
       );
     } else if (resourceId) {
       updateResource.mutate(
-        { id: resourceId, data: finalData as any },
+        { id: resourceId, data: finalData },
         {
           onSuccess: () => {
             const message =

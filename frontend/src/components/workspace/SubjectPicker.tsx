@@ -44,7 +44,7 @@ export function SubjectPicker({
         );
         return (
           <Select
-            key={position}
+            key={label}
             value={chosen ?? ""}
             onValueChange={(choice) =>
               onChange(chooseSubject(value, position, choice === NONE ? null : choice))

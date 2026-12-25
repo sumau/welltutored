@@ -264,11 +264,11 @@ export default function WorkspaceServiceEditor() {
   const values = form.watch();
   const way = ways?.find((info) => info.way === values.way);
   const saving = createService.isPending || updateService.isPending;
-  const heading = isNew
-    ? original
+  const heading = service
+    ? serviceTitle(service, ways)
+    : original
       ? `Copy of ${serviceTitle(original, ways)}`
-      : "New Service"
-    : serviceTitle(service!, ways);
+      : "New Service";
 
   return (
     <div className="max-w-4xl mx-auto w-full p-6 md:p-12 pb-24">

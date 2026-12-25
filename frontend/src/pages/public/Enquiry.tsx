@@ -128,6 +128,7 @@ export default function Enquiry() {
         <div className="max-w-[1150px] mx-auto">
           {/* Both titles in one cell, the other hidden, so a choice on the
               form never changes its height. */}
+          {/* biome-ignore lint/a11y/useHeadingContent: one of the two titles is always visible. */}
           <h1
             id="enquiry-title"
             className="display-title m-0 mb-[40px] md:mb-[56px] grid"

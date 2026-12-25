@@ -22,6 +22,7 @@ export function ScrollToTop() {
     };
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `location` is what re-runs this on each new page.
   useEffect(() => {
     if (pushedPath.current === window.location.pathname && !window.location.hash) {
       window.scrollTo(0, 0);

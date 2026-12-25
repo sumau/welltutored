@@ -118,6 +118,7 @@ function ResourceDetailContent() {
 
             <div className="flex gap-[9px] items-center flex-wrap my-[25px]">
               <button
+                type="button"
                 onClick={handleShare}
                 className="border border-border px-[13px] py-[11px] inline-flex items-center gap-[8px] text-[12px] font-medium hover:border-foreground hover:bg-foreground hover:text-background transition-colors"
               >
@@ -126,6 +127,7 @@ function ResourceDetailContent() {
             </div>
             <div className="flex items-center gap-[9px] pt-[18px] border-t border-border text-[11px] flex-wrap">
               <button
+                type="button"
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-[6px] hover:text-primary transition-colors"
               >
@@ -149,6 +151,7 @@ function ResourceDetailContent() {
                 <div className="flex flex-col gap-2.5">
                   {resource.sections.map((section, idx) => (
                     <button
+                      type="button"
                       key={section.id}
                       onClick={() => jumpTo(section.id)}
                       className="text-left text-muted-foreground text-[13px] hover:text-primary transition-colors font-medium"
@@ -163,7 +166,7 @@ function ResourceDetailContent() {
             <p className="mb-[25px] leading-[1.8] text-foreground">{resource.body}</p>
 
             {resource.sections.map((section) => (
-              <div
+              <section
                 key={section.id}
                 id={`section-${section.id}`}
                 className="mt-[48px] scroll-mt-24"
@@ -177,7 +180,7 @@ function ResourceDetailContent() {
                   {section.heading}
                 </h2>
                 <p className="mb-[25px] leading-[1.8] text-foreground">{section.body}</p>
-              </div>
+              </section>
             ))}
 
             <div className="flex gap-[12px] flex-wrap mt-[60px] pt-[30px] border-t border-border">

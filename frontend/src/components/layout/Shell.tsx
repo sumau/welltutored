@@ -114,6 +114,7 @@ export function Shell({ children, isSignedIn }: { children: ReactNode; isSignedI
 
         {/* Mobile Menu Toggle */}
         <button
+          type="button"
           className="md:hidden p-3 -mr-3 text-foreground rounded-full"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -221,6 +222,7 @@ export function Shell({ children, isSignedIn }: { children: ReactNode; isSignedI
 
           <div className="md:col-span-4 flex flex-col gap-3 items-start text-background/90">
             <button
+              type="button"
               onClick={() => setPolicy("safeguarding")}
               className="underline-offset-4 hover:underline flex items-center gap-2"
               data-testid="footer-safeguarding"
@@ -228,6 +230,7 @@ export function Shell({ children, isSignedIn }: { children: ReactNode; isSignedI
               Safeguarding
             </button>
             <button
+              type="button"
               onClick={() => setPolicy("privacy")}
               className="underline-offset-4 hover:underline flex items-center gap-2"
               data-testid="footer-privacy"
@@ -252,14 +255,17 @@ export function Shell({ children, isSignedIn }: { children: ReactNode; isSignedI
 
       {/* Policies Modals */}
       {policy && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: a click outside is a mouse shortcut; Escape and the Close buttons are the keyboard's way.
+        // biome-ignore lint/a11y/useKeyWithClickEvents: as above.
         <div
           className="fixed inset-0 bg-foreground/60 z-50 flex justify-center items-center p-4 md:p-6 overflow-y-auto"
-          onClick={() => setPolicy(null)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPolicy(null);
+          }}
           data-testid={`modal-${policy}`}
         >
           <div
             className="bg-card w-full max-w-[530px] rounded-[20px] p-8 md:p-[45px] relative"
-            onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="policy-title"
@@ -267,6 +273,7 @@ export function Shell({ children, isSignedIn }: { children: ReactNode; isSignedI
             ref={dialogRef}
           >
             <button
+              type="button"
               className="absolute right-4 top-4 p-2 rounded-full text-muted-foreground hover:text-primary-border transition-colors"
               onClick={() => setPolicy(null)}
               aria-label="Close"
@@ -312,6 +319,7 @@ export function Shell({ children, isSignedIn }: { children: ReactNode; isSignedI
             </div>
 
             <button
+              type="button"
               className="mt-8 rounded-full bg-primary text-primary-foreground text-[14px] font-semibold px-6 py-3 hover:bg-primary-border transition-colors flex items-center gap-2"
               onClick={() => setPolicy(null)}
             >

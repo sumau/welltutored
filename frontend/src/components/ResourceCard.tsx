@@ -20,7 +20,7 @@ export function ResourceCard({ resource, index }: ResourceCardProps) {
         <span
           className="w-[40px] h-[40px] rounded-full flex items-center justify-center text-foreground pb-0.5"
           style={{ backgroundColor: resource.tint }}
-          aria-label={resource.type}
+          aria-hidden="true"
         >
           <ResourceTypeIcon type={resource.type} size={18} />
         </span>

@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Well Tutored</title>
   <!-- The header's logo disc: two hand-drawn ticks making a "w", in white on
        School Indigo (the same drawing as src/components/layout/LogoMark.tsx,
        with a heavier line so it survives at 16px). The last flick tapers out

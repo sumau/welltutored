@@ -30,11 +30,11 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
           className="invisible flex flex-wrap justify-center gap-[56px] md:contents"
           aria-hidden="true"
         >
-          {Array.from({ length: 2 }, (_, index) => (
-            <div className="flex w-full sm:max-w-[440px] md:max-w-none md:w-auto" key={index}>
+          {HOME_CARD_REST.slice(0, 2).map((rest, index) => (
+            <div className="flex w-full sm:max-w-[440px] md:max-w-none md:w-auto" key={rest}>
               <TutorCard
                 tutor={placeholderTutor}
-                rest={HOME_CARD_REST[index]}
+                rest={rest}
                 className="w-full"
                 showIcons
                 testId={`tutor-card-skeleton-${index + 1}`}
