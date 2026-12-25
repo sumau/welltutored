@@ -17,7 +17,8 @@ the doc for each task.
 
 ## Quick start
 
-Everything runs in containers. Docker with Compose v2 is the only prerequisite.
+The database and the frontend run in containers, and the API on the host. You need
+Docker with Compose v2, and [uv](https://docs.astral.sh/uv/).
 
 To set up and start the stack, run:
 
@@ -25,22 +26,20 @@ To set up and start the stack, run:
 cp .env.example .env
 docker compose run --rm deps        # install dependencies
 docker compose up -d db
-docker compose run --rm migrate     # push the database schema
-docker compose up api web
+docker compose run --rm migrate     # create the tables
+docker compose up -d web
+
+cd backend
+uv run python seed.py               # add illustrative tutors, resources and Services
+uv run fastapi dev app/main.py
 ```
 
-Open <http://localhost:5173>. In development, the API seeds illustrative tutors,
-resources and Services when it starts. The placeholder Clerk key in `.env` is
+Open <http://localhost:5173>. The placeholder Clerk key in `.env` is
 enough to browse the public site. To sign in to `/workspace`, replace it with
 real Clerk development keys.
 
-To run the same checks as CI's `verify` job, run:
-
-```
-docker compose run --rm verify
-```
-
-CI also runs smokes against the production image; see
+The checks to run before a pull request are in
+[docs/code-checks.md](docs/code-checks.md). CI also runs smokes against the production image; see
 [docs/pipeline.md](docs/pipeline.md).
 
 ## Find the right doc
@@ -68,15 +67,13 @@ opening a pull request. Each task has one doc to start from:
 
 The project is built with:
 
-- pnpm workspaces, Node.js 24, TypeScript 7.0
-- Frontend: React 19, Vite 8, Wouter (routing), React Query
+- Frontend: TypeScript 7.0, React 19, Vite 8, Wouter (routing), React Query
 - UI: Tailwind CSS 4, Radix UI primitives in `frontend/src/components/ui`
 - Authentication: Clerk, in both the frontend and the API
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval, from a hand-written OpenAPI spec ([docs/api-contract.md](docs/api-contract.md))
-- Build: esbuild (ESM bundle)
+- API: Python 3.14, FastAPI
+- DB: PostgreSQL + SQLModel, with Alembic for migrations
+- API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
+- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend and `scripts`
 
 ## Layout
 
@@ -85,30 +82,37 @@ The project is built with:
 | `frontend` | React + Vite frontend: public directory, tutor and resource pages, enquiry flow, auth screens, and private workspace |
 | `frontend/src/index.css` | Editorial visual system and theme tokens |
 | `frontend/src/client` | Generated React Query hooks and the fetch they use |
-| `backend` | Express 5 API, which also serves the frontend build |
-| `backend/openapi.yaml` | API contract, source for the generated hooks and Zod schemas |
-| `backend/src/api` | Routes, request checks, response shapes and generated Zod schemas |
-| `backend/src/crud` | Every database query |
-| `backend/src/domain` | Rules with no database or HTTP in them |
-| `backend/src/models` | Drizzle/PostgreSQL schema |
-| `backend/src/core` | Settings, database pool, logging, health check |
-| `backend/tests` | Backend tests, mirroring `backend/src` |
-| `scripts` | Smoke checks, the Docs Check, the API code generator and its check, and integration-database tooling, a folder each |
+| `backend` | FastAPI backend, which also serves the frontend build |
+| `backend/openapi.json` | API contract, generated from the Python code; source for the generated hooks |
+| `backend/app/api` | Routes, request checks and response shapes |
+| `backend/app/crud` | Every database query |
+| `backend/app/domain` | Rules with no database or HTTP in them |
+| `backend/app/models.py` | The database tables |
+| `backend/app/core` | Settings, database connection, Clerk, logging |
+| `backend/migrations` | Schema changes, one file each |
+| `backend/seed.py` | Sample content for a local database |
+| `backend/tests` | Backend tests, mirroring `backend/app` |
+| `scripts` | Smoke checks and the Docs Check, a folder each, and the script that regenerates the frontend's API code |
 
 What each backend folder is for is in
 [docs/architecture.md](docs/architecture.md#backend-layout).
 
 ## Commands
 
-These commands run inside the containers. Prefix them with `docker compose exec api`
-against a running service, or see
-[docs/local-docker.md](docs/local-docker.md) for one-off runs.
+On the host, from `backend/`:
 
-- `PORT=8080 pnpm --filter @welltutored/backend run dev` — run the API server
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — docs check + typecheck + build all packages
-- `pnpm --filter @welltutored/scripts run api-codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec ([docs/api-contract.md](docs/api-contract.md))
-- `pnpm --filter @welltutored/backend run push` — apply schema changes, deliberately and by hand ([ADR-0002](docs/adr/0002-schema-by-deliberate-push.md))
+- `uv run fastapi dev app/main.py` — run the API server
+- `uv run pytest` — run its tests
+
+On the host, from the root:
+
+- `scripts/generate-client.sh` — regenerate the API contract and the frontend's hooks ([docs/api-contract.md](docs/api-contract.md))
+- `docker compose run --rm migrate` — apply migrations to the local database ([docs/schema-changes.md](docs/schema-changes.md) has the live one)
+
+Inside the containers, prefixed with `docker compose exec web`:
+
+- `pnpm run typecheck` — typecheck the frontend and the scripts
+- `pnpm run build` — docs check + typecheck + build the frontend
 
 The test commands are in [docs/code-checks.md](docs/code-checks.md), and the
 smoke checks in [docs/smoke-checks.md](docs/smoke-checks.md).

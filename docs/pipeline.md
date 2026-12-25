@@ -66,7 +66,7 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 | Check | Runs against | When | Covers |
 |---|---|---|---|
-| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | Tests (including `test:smoke`), API codegen, typecheck, build, docs, CSS budget |
+| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | Tests (including `test:smoke`), API codegen, typecheck, build, docs, CSS budget, and the [API's checks](code-checks.md#api-server) |
 | [CI Smoke](#the-ci-smoke) (`ci-smoke` job) | A throwaway build of the production image, with a seeded throwaway database and the Clerk development instance | Every PR that isn't a draft and changes more than Markdown | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Workspace](smoke-checks.md#the-workspace-smoke) Smokes. A PR from a fork skips the Workspace Smoke |
 | [Health Check](#blue-green-deploys) (`/api/healthz`) | The new Fly machine | During a [Deploy](#the-deploy-job), before it takes traffic | Process up, database answers `SELECT 1` within 3s |
 | [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Domain](smoke-checks.md#the-domain-smoke) Smokes |
@@ -74,20 +74,20 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 ## Deterministic CI validation
 
-`pnpm run verify` is the deterministic quality gate: the test suites,
-`pnpm run build` (which runs the [Docs Check](code-checks.md#the-docs-check)
-and the typecheck) and the CSS budget, stopping at the first failure. It does
-not depend on a running dev stack or a deployed URL. The steps and their order
-are `verify` in the root `package.json`, and
-[code-checks.md](code-checks.md) explains each.
+The `verify` job is the deterministic quality gate. It has two parts, neither of
+which depends on a running dev stack or a deployed URL:
 
-It runs the integration tests against a dedicated `TEST_DATABASE_URL`, never
-`DATABASE_URL`, and stops before them when none is supplied;
-[code-checks.md](code-checks.md#api-server) has the rules.
+- `pnpm run verify`: the frontend's and the scripts' tests, `pnpm run build`
+  (which runs the [Docs Check](code-checks.md#the-docs-check) and the typecheck)
+  and the CSS budget, stopping at the first failure. The steps and their order
+  are `verify` in the root `package.json`.
+- The [API's checks](code-checks.md#api-server): lint, typecheck and tests.
+
+[code-checks.md](code-checks.md) explains each.
 
 ## GitHub Actions
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs this same gate,
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs this gate,
 and the [CI Smoke](#the-ci-smoke), on every pull request, and only there.
 [.github/workflows/deploy.yml](../.github/workflows/deploy.yml) runs on every
 merge to `main` that changes more than Markdown files: the
@@ -109,13 +109,10 @@ the installed pnpm packages, and the production image's layers, built with the
 same build argument as the `ci-smoke` job. Without it they would expire after
 7 days and every pull request would build cold.
 
-The `verify` job supplies a `postgres:16` service container and points
-`TEST_DATABASE_URL` at a `welltutored_test` database that it creates first.
-`DATABASE_URL` is set as well, to a different database on the same server, so
-the refusal to share a connection between application and integration-test data
-is exercised rather than vacuously satisfied by an absent value.
+The `verify` job supplies a `postgres:16` service container, on which the API's
+tests create and drop [a database of their own](code-checks.md#api-server).
 
-Two environment constraints are load-bearing. The job runs on `ubuntu-latest`
+Two environment constraints are load-bearing. The `verify` job runs on `ubuntu-latest`
 because it is linux-x64 with glibc, and `pnpm-workspace.yaml` prunes every other
 platform's native binaries from the lockfile. And pnpm is installed from the
 `packageManager` field rather than a version named in the workflow, so the
@@ -158,7 +155,8 @@ can't: it builds the repository, not `docker/Dockerfile`. Without it, a broken
 Dockerfile or a startup failure would first show up in `flyctl deploy` after
 the merge.
 
-It seeds a throwaway `postgres:16` database, builds `docker/Dockerfile` with the
+It creates the tables in a throwaway `postgres:16` database with Alembic, adds
+the sample content with `backend/seed.py`, builds `docker/Dockerfile` with the
 development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image, and runs
 the [Public Site Smoke](smoke-checks.md#the-public-site-smoke),
 `pnpm smoke:public-site`, against it. Two browser checks follow, with the
@@ -186,12 +184,11 @@ hand, see
 
 ## Credentials
 
-`pnpm run verify` needs no Clerk credentials. The suite passes with
-`CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, and `VITE_CLERK_PUBLISHABLE_KEY`
-all absent, so the `verify` job isn't given Clerk secrets, and the interactive
+The `verify` job needs no Clerk credentials. It passes with `CLERK_SECRET_KEY`
+and `VITE_CLERK_PUBLISHABLE_KEY` both absent, so it isn't given Clerk secrets, and the interactive
 `clerk auth login` flow has no place in it: that command authenticates a person
 through a browser, which CI doesn't have. The gate's only external dependency
-is the dedicated test database.
+is the test database.
 
 Two checks depend on a live Clerk instance. The Domain Smoke requests the
 production instance's `/v1/environment`, which goes to Clerk directly and needs
@@ -206,7 +203,7 @@ user is created in that instance's dashboard, under Users.
 
 | Secret | Used for |
 | --- | --- |
-| `CLERK_TEST_PUBLISHABLE_KEY` | The image's `VITE_CLERK_PUBLISHABLE_KEY` build argument, and its `CLERK_PUBLISHABLE_KEY` |
+| `CLERK_TEST_PUBLISHABLE_KEY` | The image's `VITE_CLERK_PUBLISHABLE_KEY` build argument |
 | `CLERK_TEST_SECRET_KEY` | The image's `CLERK_SECRET_KEY` |
 | `CLERK_TEST_EMAIL` | The `+clerk_test` user the Workspace Smoke signs in as. A secret only because the repository is public. |
 
@@ -245,8 +242,8 @@ verification and wrong for a deploy: a cancelled one leaves the
 [Deployment](../GLOSSARY.md#delivery) wherever `flyctl` had got to. Deploys
 queue instead.
 
-It does **not** apply the schema. That is
-[ADR-0002](adr/0002-schema-by-deliberate-push.md), and it is the point.
+It does **not** apply migrations. That is
+[ADR-0005](adr/0005-alembic-migrations-by-hand.md), and it is the point.
 
 ## Post-deploy validation
 
@@ -338,9 +335,12 @@ To go back to the previous image, work from a checkout of `main`, since
 
 3. Revert the change on `main`, or the next merge ships it again.
 
-**Rolling back past a schema push is only safe if the push was additive.** The
-schema is pushed before merge
-([schema-changes.md](schema-changes.md#push-or-merge-first)), so the previous
+**Rolling back past a migration is only safe if the migration was additive.** An
+additive one is applied before the merge
+([schema-changes.md](schema-changes.md#migrate-or-merge-first)), so the previous
 image runs against the new schema. A new nullable column or table is fine. A
-renamed or dropped column breaks the old code too, and the rollback then means pushing the old schema back by hand
-([schema-changes.md](schema-changes.md)).
+renamed or dropped column breaks the old code too, and the rollback then means
+undoing the migration first, with `alembic downgrade -1` in place of
+`alembic upgrade head`
+([schema-changes.md](schema-changes.md#migrate-the-deployment)). That puts back
+the columns, but not the data they held.

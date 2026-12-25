@@ -11,13 +11,13 @@ The application has two user-facing surfaces: the public website and the
 private [Workspace](../GLOSSARY.md#the-private-area). Routes are defined in
 `frontend/src/app/route-map.ts`.
 
-One container serves both the React frontend and the Express API from the same
+One container serves both the React frontend and the FastAPI backend from the same
 origin, so the browser treats them as one site
 ([ADR-0001](adr/0001-single-origin-deployment.md)). In production it runs on
 Fly.io ([pipeline.md](pipeline.md)). Only the API talks to the PostgreSQL
-database, through Drizzle. Both the frontend and the backend use
-[code generated from the OpenAPI spec](api-contract.md), which keeps the two
-sides in step.
+database, through SQLModel. The frontend's API calls are
+[generated from the backend's code](api-contract.md), which keeps the two sides
+in step.
 
 Nothing alerts on errors. The API writes its errors to its log, which Fly
 collects and `flyctl logs` shows. Errors in the browser go nowhere: a failed
@@ -52,13 +52,13 @@ flowchart LR
 
   subgraph container["Container: one origin<br/>(Fly.io in production)"]
     static["Frontend build<br/>(static files)"]
-    api["Express API under /api<br/>clerkMiddleware, Zod validation"]
+    api["FastAPI under /api<br/>Clerk session check, Pydantic validation"]
   end
 
   public -- "/api/*: public reads,<br/>enquiries" --> api
   workspace -- "/api/*: session cookie" --> api
   browser -- "every other path:<br/>page loads" --> static
-  api -- "Drizzle" --> db
+  api -- "SQLModel" --> db
   api -. "errors and warnings" .-> logs
 
   class visitor,tutor person
@@ -83,8 +83,8 @@ Workspace.
 
 Public pages use the shared `Shell` for navigation, footer, policy dialogs, and
 the public visual language. Public API handlers live in
-`backend/src/api/routes/content.ts` and
-`backend/src/api/routes/enquiries.ts`.
+`tutors.py`, `resources.py`, `services.py`, `subjects.py` and `enquiries.py`, in
+`backend/app/api/routes`.
 
 ## Authentication
 
@@ -103,21 +103,23 @@ public bundle.
 Browser API requests use Clerk's same-origin session cookies; bearer-token
 wiring is reserved for mobile clients.
 
-The server reads the session on every `/api` request, public or private:
-`clerkMiddleware` in `backend/src/app.ts` reads it, and each handler decides
-whether it needs one. A Workspace request is turned away at the first of these
-checks it fails:
+The server looks for a session only on Workspace requests. A public route never
+asks, so it works whatever cookies the browser sends. A Workspace request is
+turned away at the first of these checks it fails:
 
-- `requireTrustedMutationOrigin`, in `app.ts` on `/api/workspace`, returns a
-  403 before any handler runs for a change (anything but `GET`, `HEAD` or
-  `OPTIONS`) sent from another site.
-- `requireWorkspaceAccount` in `backend/src/api/deps.ts`, which every
-  Workspace handler calls, returns a 401 with no session and a 403 for an
-  account without a verified email address.
-- The handler then calls one role check: `requireApproved` returns a 403 for
-  an account still awaiting approval, and `requireOwner` a 403 for anyone but
-  the Owner. `/api/workspace/me` calls neither, so an account awaiting
-  approval can still load the Workspace and see that it is waiting.
+- `require_trusted_origin` in `backend/app/api/request_origin.py`, which
+  `routes/workspace.py` puts on every Workspace route, returns a 403 for a
+  change (anything but `GET`, `HEAD` or `OPTIONS`) sent from another site.
+- `get_current_account` in `backend/app/api/deps.py` returns a 401 with no
+  session and a 403 for an account without a verified email address.
+- `get_approved_account` returns a 403 for an account still awaiting approval,
+  and `get_owner_account` a 403 for anyone but the Owner. `/api/workspace/me`
+  asks for neither, so an account awaiting approval can still load the
+  Workspace and see that it is waiting.
+
+A route asks for the account it needs in its arguments, as `CurrentAccount`,
+`ApprovedAccount` or `OwnerAccount`, and FastAPI runs the matching checks before
+the route.
 
 ## Private Workspace
 
@@ -136,63 +138,63 @@ stored in the `workspace_accounts` table.
 ## Backend layout
 
 The backend follows the shape of the
-[full-stack FastAPI template](https://github.com/fastapi/full-stack-fastapi-template),
-in TypeScript. A request passes through the folders in `backend/src` in one
-direction.
+[full-stack FastAPI template](https://github.com/fastapi/full-stack-fastapi-template).
+A request passes through the folders in `backend/app` in one direction.
 
-### Inside the API: one request through `backend/src`
+### Inside the API: one request through `backend/app`
 
 ```mermaid
 flowchart LR
-  request(["Request to /api"]) --> app["app.ts<br/>middleware"]
-  app --> routes["api/routes<br/>parse, status codes"]
-  routes --> deps["api/deps.ts<br/>account and role"]
+  request(["Request to /api"]) --> app["main.py<br/>middleware"]
+  app --> deps["api/deps.py<br/>account and role"]
+  deps --> routes["api/routes<br/>status codes"]
   routes --> crud["crud<br/>queries"]
   routes --> domain["domain<br/>rules"]
-  routes --> presenters["api/presenters<br/>response shapes"]
+  routes --> presenters["api/presenters.py<br/>response shapes"]
   deps --> crud
-  crud --> models["models<br/>tables"]
-  crud --> db["core/db.ts"]
+  crud --> models["models.py<br/>tables"]
+  crud --> pg[("PostgreSQL")]
   presenters --> domain
-  db --> pg[("PostgreSQL")]
 
   classDef external fill:#e5e7eb,stroke:#6b7280,stroke-width:2px,color:#1f2937
   class pg external
 ```
 
-A typical Workspace request goes from `app.ts` to its handler in
-`api/routes`, which checks the account with `api/deps.ts` and then queries
-through `crud` and `core/db.ts`.
+A typical Workspace request goes through the middleware in `main.py`, then the
+checks its route asks for in `api/deps.py`. FastAPI also checks its body against
+a class in `api/schemas.py`. Only then does the route in `api/routes` run, and
+query through `crud`.
 
-Each part of `backend/src` has one job:
+Each part of `backend/app` has one job:
 
-- `main.ts` — starts the process: seeds illustrative content in development,
-  then listens.
-- `app.ts` — builds the Express app: the Public Origin redirect, CORS, Clerk
-  on `/api`, the trusted-origin check on `/api/workspace`, the routes, then the
-  frontend build and the error handler.
-- `api/routes` — one router per area, which `api/routes/index.ts` mounts and
-  `api/routes/workspace.ts` splits further. Handlers stay thin: authenticate,
-  validate the request against `api/schemas`, call `crud` and `domain`, and
-  present the response.
-- `api/deps.ts` — the signed-in Workspace Account and role checks.
-- `api/middleware` — request origin, Public Origin redirect and the API error
-  handler.
-- `api/presenters` — database rows to response bodies.
-- `api/public-cache.ts` — the `Cache-Control` header for public tutor,
+- `main.py` — creates the app: the middleware in order, the shape of errors, the
+  routes, then the frontend build.
+- `api/routes` — one router per area, which `main.py` mounts under `/api` and
+  `api/routes/workspace.py` splits further. Routes stay thin: call `crud` and
+  `domain`, choose the status code, and present the response.
+- `api/deps.py` — what routes ask for in their arguments: the database session,
+  the signed-in Workspace Account and the role checks.
+- `api/schemas.py` — what each request and response holds, which the
+  [API contract](api-contract.md) is generated from.
+- `api/presenters.py` — database rows to response bodies.
+- `api/middleware.py`, `api/public_origin.py` and `api/request_origin.py` — the
+  rules for every request: the Public Origin redirect, refusing other sites, the
+  body size limit, and JSON for unexpected errors.
+- `api/public_cache.py` — the `Cache-Control` header for public tutor,
   Service and ways-to-learn responses.
 - `crud` — every database query, one module per area (tutors, resources,
-  Services, enquiries, workspace accounts), including Workspace Account provisioning
-  from Clerk and tutor assignment.
+  Services, enquiries, workspace accounts), including Workspace Account
+  provisioning from Clerk and tutor assignment.
 - `domain` — rules with no database or HTTP in them, such as
-  publishability of resources and tutor profiles, names, slugs and accents.
-- `models` — the Drizzle schema, one file per table.
-- `core` — settings (`config.ts` names every environment variable the API reads),
-  the database pool, logging, the health check and serving the frontend build.
-- `seed.ts` — the illustrative content for development.
+  publishability of resources and tutor profiles, slugs and accents.
+- `models.py` — the tables, as SQLModel classes.
+- `core` — settings (`config.py` names every environment variable the API
+  reads), the database connection, Clerk, logging and serving the frontend
+  build.
 
-Backend tests live in `backend/tests`, mirroring `src`. Frontend tests sit
+Beside `app`, `migrations` holds the
+[schema changes](schema-changes.md) and `seed.py` the sample content for
+development. Neither is in the production image.
+
+Backend tests live in `backend/tests`, mirroring `app`. Frontend tests sit
 next to the components they test.
-
-The Zod schemas in `api/schemas` are generated from `backend/openapi.yaml`,
-as [api-contract.md](api-contract.md) explains.

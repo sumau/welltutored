@@ -1,6 +1,7 @@
-# Local development stack. The Deployment serves the frontend and the API from
-# one origin; here the Vite dev server proxies /api to the API service instead
-# (see frontend/vite.config.ts).
+# Local development stack: the database and the frontend. The API runs beside it,
+# on the host with uv (docs/local-docker.md). The Deployment serves the frontend
+# and the API from one origin; here the Vite dev server proxies /api to the API
+# instead (see frontend/vite.config.ts).
 name: welltutored
 
 x-node: &node
@@ -17,10 +18,6 @@ x-node: &node
   # repo (gitignored) where it persists between runs and stays fast.
   environment:
     PNPM_STORE_DIR: /app/.pnpm-store
-  # `flyctl proxy` (or any other tunnel to a deployment database) listens on the
-  # host, so the migrate service needs a route to it. Inert for local work.
-  extra_hosts:
-    - "host.docker.internal:host-gateway"
   # Optional: Clerk keys for the private /workspace area. The public site runs
   # without them, so the file is not required.
   env_file:
@@ -28,8 +25,8 @@ x-node: &node
       required: false
 
 services:
-  # One-shot install. api and web wait for this so they never race on the
-  # shared node_modules tree in the bind mount.
+  # One-shot install. The services that need packages wait for this, so they never
+  # race on the shared node_modules tree in the bind mount.
   deps:
     <<: *node
     command: pnpm install --frozen-lockfile
@@ -50,82 +47,52 @@ services:
       timeout: 3s
       retries: 30
 
-  api:
-    <<: *node
-    environment:
-      PNPM_STORE_DIR: /app/.pnpm-store
-      PORT: "8080"
-      DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
-      # Browser requests reach the API through the Vite proxy, so the origin
-      # the API sees is the web service's. Stated explicitly here because
-      # TRUSTED_ORIGINS replaces the built-in defaults rather than adding to
-      # them (backend/src/api/middleware/request-origin.ts).
-      TRUSTED_ORIGINS: http://localhost:5173
-    ports:
-      - "127.0.0.1:8080:8080"
-    depends_on:
-      deps:
-        condition: service_completed_successfully
-      db:
-        condition: service_healthy
-    command: pnpm --filter @welltutored/backend run dev
-
   web:
     <<: *node
     environment:
       PNPM_STORE_DIR: /app/.pnpm-store
       PORT: "5173"
-      API_PROXY_TARGET: http://api:8080
-    ports:
-      - "127.0.0.1:5173:5173"
+    # The host's own network, so that Vite reaches the API at 127.0.0.1:8000
+    # without the API having to listen for other computers.
+    network_mode: host
     depends_on:
       deps:
         condition: service_completed_successfully
     command: pnpm --filter @welltutored/frontend run dev
 
-  # Schema push. Kept out of the default startup because drizzle-kit can
-  # prompt; run it with `docker compose run --rm migrate` so it gets a TTY.
+  # Applies the migrations to the development database. The host's copy of uv
+  # would do as well, and is what a hosted database takes (docs/schema-changes.md).
+  # Keep the uv version in step with docker/Dockerfile.
   migrate:
-    <<: *node
+    image: ghcr.io/astral-sh/uv:0.11.6-python3.14-trixie-slim
     profiles: ["tools"]
+    working_dir: /app
+    # Read-only, so nothing here leaves root-owned files in the checkout.
+    volumes:
+      - ./backend:/app:ro
+      - uv-cache:/root/.cache/uv
     environment:
-      PNPM_STORE_DIR: /app/.pnpm-store
       DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
+      # Not the host's .venv, which the mount brings with it.
+      UV_PROJECT_ENVIRONMENT: /tmp/venv
+      UV_LINK_MODE: copy
     depends_on:
-      deps:
-        condition: service_completed_successfully
       db:
         condition: service_healthy
-    command: pnpm --filter @welltutored/backend run push
+    command: uv run --locked --no-dev alembic upgrade head
 
-  # Runs `pnpm run verify`, the checks of CI's verify job. It needs a dedicated TEST_DATABASE_URL and stops at
-  # prepare:integration-database without one; this points it at a second
-  # database on the db service.
-  #
-  # The test database must differ from the application one:
-  # backend/src/core/config.ts refuses a TEST_DATABASE_URL equal to
-  # DATABASE_URL, so integration tests can never mutate application data. Both
-  # are set here so that check is exercised rather than trivially satisfied by
-  # an absent DATABASE_URL.
+  # Runs `pnpm run verify`: the frontend's checks, the scripts' and the docs', as
+  # CI's verify job does. The API's checks run on the host (docs/code-checks.md).
   verify:
     <<: *node
     profiles: ["tools"]
-    environment:
-      PNPM_STORE_DIR: /app/.pnpm-store
-      DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
-      TEST_DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored_test
-      PGPASSWORD: postgres
     depends_on:
       deps:
         condition: service_completed_successfully
-      db:
-        condition: service_healthy
-    # drizzle-kit applies a schema but cannot create the database that holds
-    # it, so create it first. Repeat runs find it present and carry on.
-    command: bash -lc 'createdb -h db -U postgres welltutored_test 2>/dev/null || true; pnpm run verify'
+    command: pnpm run verify
 
   # Runs only `pnpm run docs:check`: what CI's verify job runs on a change to
-  # Markdown files alone. It needs no database.
+  # Markdown files alone.
   docs-check:
     <<: *node
     profiles: ["tools"]
@@ -135,14 +102,13 @@ services:
     command: pnpm run docs:check
 
   # The deployment image, for checking it locally before pushing it anywhere.
-  # Unlike the services above it has no bind mount and no pnpm: it runs the
-  # built bundle exactly as a container host would. See docs/pipeline.md.
+  # Unlike the local stack it serves the frontend and the API together, from its
+  # own copy of the code, exactly as a container host would. See docs/pipeline.md.
   #
   #   docker compose up --build prod   # http://localhost:8081
   #
-  # The public site needs seeded content to look like anything, and seeding only
-  # runs when NODE_ENV=development, so point this at the development database
-  # after `docker compose up api` has populated it.
+  # The public site looks empty without content, so it uses the development
+  # database, sample content included.
   prod:
     profiles: ["tools"]
     build:
@@ -159,9 +125,8 @@ services:
       # without it every credentialed request is rejected — the enquiry POST
       # included.
       TRUSTED_ORIGINS: http://localhost:8081
-    env_file:
-      - path: .env
-        required: false
+      # Without a key the server doesn't start. Compose reads .env for this too.
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-sk_test_00000000000000000000000000000000}
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
@@ -170,3 +135,4 @@ services:
 
 volumes:
   pgdata:
+  uv-cache:

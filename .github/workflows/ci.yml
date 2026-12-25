@@ -1,5 +1,6 @@
 # Runs on every pull request: deterministic repository verification, as
-# defined by `pnpm run verify`, and the CI Smoke against the production image.
+# defined by `pnpm run verify` and the Python checks after it, and the CI Smoke
+# against the production image.
 # Both are required checks, so keep their names. A change to Markdown files
 # alone runs only the Docs Check, and no CI Smoke. A merge to main runs
 # deploy.yml instead, not these again.
@@ -7,9 +8,9 @@
 # this file only supplies the environment they need.
 #
 # No Clerk credentials for `verify`: the
-# suite is expected to pass with CLERK_SECRET_KEY,
-# CLERK_PUBLISHABLE_KEY, and VITE_CLERK_PUBLISHABLE_KEY all absent, so giving
-# CI secrets would weaken that guarantee rather than test it.
+# suite is expected to pass with CLERK_SECRET_KEY and
+# VITE_CLERK_PUBLISHABLE_KEY both absent, so giving CI secrets would weaken that
+# guarantee rather than test it.
 name: CI
 
 on:
@@ -57,14 +58,6 @@ jobs:
 
     env:
       CODE: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
-      # Both connections are set, and set differently, so the refusal in
-      # backend/src/core/config.ts (databaseUrl()) to run integration tests
-      # against the application database is exercised rather than trivially
-      # satisfied by an absent DATABASE_URL.
-      # Nothing writes to welltutored; it exists to be the URL the guard
-      # compares against.
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/welltutored
-      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/welltutored_test
 
     steps:
       - uses: actions/checkout@v7
@@ -83,20 +76,27 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # verify runs the integration tests against TEST_DATABASE_URL. The
-      # database it names has to exist first: prepare:integration-database
-      # applies a schema through drizzle-kit, which cannot create the database
-      # that holds it.
-      - name: Create the integration-test database
-        if: env.CODE == 'true'
-        env:
-          PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -c 'CREATE DATABASE welltutored_test'
-
       # The steps and their order are `verify` in the root package.json.
       - name: Verify
         if: env.CODE == 'true'
         run: pnpm run verify
+
+      # setup-uv publishes no major-version tag to follow.
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: env.CODE == 'true'
+        with:
+          working-directory: backend
+
+      # The tests create their own database on the postgres service above.
+      - name: Verify the Python backend
+        if: env.CODE == 'true'
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run ruff check
+          uv run ruff format --check
+          uv run mypy
+          uv run pytest
 
       # Markdown alone: the Docs Check is the only part of `verify` that reads
       # it.
@@ -179,22 +179,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Apply the schema
-        run: pnpm --filter @welltutored/backend run push
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: backend
 
-      # The API seeds sample content when it starts with NODE_ENV=development
-      # on an empty database (docs/first-deploy.md). Start it once, wait until it
-      # listens, and stop it: the database then has Tutors to smoke.
-      - name: Seed sample content
+      # The migrations and the sample content aren't in the image, so both run from
+      # the checkout. seed.py reads the app's settings, which need a Clerk key, but
+      # it never calls Clerk.
+      - name: Create the tables and add the sample content
+        working-directory: backend
+        env:
+          CLERK_SECRET_KEY: sk_test_00000000000000000000000000000000
         run: |
-          pnpm --filter @welltutored/backend run build
-          NODE_ENV=development PORT=8090 \
-            node backend/dist/main.mjs > seed.log 2>&1 &
-          pid=$!
-          timeout 120 bash -c \
-            "until grep -q 'Server listening' seed.log; do kill -0 $pid || exit 1; sleep 1; done" \
-            || { cat seed.log; exit 1; }
-          kill "$pid"
+          uv sync --locked
+          uv run alembic upgrade head
+          uv run python seed.py
 
       # The Workspace Smoke uses the Clerk development instance's keys, here and
       # nowhere else: `verify` stays free of Clerk secrets. A production key
@@ -228,18 +227,16 @@ jobs:
       # localhost and serves on http://localhost:8080. TRUSTED_ORIGINS is that
       # origin, or the enquiry POST is rejected. Without the secret,
       # CLERK_SECRET_KEY falls back to the .env.example placeholder: without
-      # any key, every /api request returns 500 (docs/local-docker.md, "Clerk").
+      # any key, the server doesn't start.
       - name: Start the image
         env:
           CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY || 'sk_test_00000000000000000000000000000000' }}
-          CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
         run: |
           docker run -d --name welltutored --network host \
             -e PORT=8080 \
             -e DATABASE_URL="$DATABASE_URL" \
             -e TRUSTED_ORIGINS=http://localhost:8080 \
             -e CLERK_SECRET_KEY \
-            -e CLERK_PUBLISHABLE_KEY \
             welltutored:ci
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors \
             http://localhost:8080/api/healthz

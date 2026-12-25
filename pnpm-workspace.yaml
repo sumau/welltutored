@@ -28,7 +28,6 @@
 minimumReleaseAge: 1440
 
 packages:
-  - backend
   - frontend
   - scripts
 
@@ -43,7 +42,6 @@ catalog:
   '@vitejs/plugin-react': ^6.1.1
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
-  drizzle-orm: ^0.45.3
   lucide-react: ^1.48.0
   react: ^19.3.0
   react-dom: ^19.3.0
@@ -165,6 +163,4 @@ overrides:
   "typescript>@typescript/typescript-sunos-x64": "-"
   "typescript>@typescript/typescript-win32-arm64": "-"
   "typescript>@typescript/typescript-win32-x64": "-"
-  # drizzle-kit uses esbuild internally on an older version that's vulnerable, this overrides it
-  "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
   esbuild: "0.28.2"
