@@ -19,7 +19,7 @@ from playwright.sync_api import BrowserContext, Page, Response
 from psycopg.conninfo import conninfo_to_dict
 
 from scripts.smoke import browser
-from scripts.smoke.shared import SmokeCheckError, origin, resolve_base_url, resolve_timeout_ms
+from scripts.smoke.settings import SmokeCheckError, origin, resolve_base_url, resolve_timeout_ms
 
 EMAIL_SETTING = "SMOKE_SIGN_IN_EMAIL"
 DATABASE_URL_SETTING = "SMOKE_DATABASE_URL"

@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from scripts.smoke.enquiry_browser import Interception, is_accepted_enquiry, is_enquiry
-from scripts.smoke.shared import SmokeCheckError
+from scripts.smoke.settings import SmokeCheckError
 from scripts.smoke.workspace_browser import report_failure
 from scripts.tests.local_site import SmokeResult, run_smoke
 
