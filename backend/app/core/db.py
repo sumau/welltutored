@@ -7,6 +7,10 @@ from sqlmodel import create_engine
 
 from app.core.config import get_settings
 
+# The largest number an `integer` column holds. A larger one in a query is an
+# error in Postgres, so a request that sends one is refused first.
+MAX_INTEGER = 2**31 - 1
+
 
 def make_engine(database_url: str) -> Engine:
     # "postgresql+psycopg" is how SQLAlchemy is told to use the psycopg 3 driver.

@@ -113,6 +113,8 @@ CHECK_FIELDS = "Please check the service fields."
         ({"maxStudents": 0}, CHECK_FIELDS),
         ({"minutes": "60"}, CHECK_FIELDS),
         ({"minutes": True}, CHECK_FIELDS),
+        ({"minutes": 2_147_483_648}, CHECK_FIELDS),
+        ({"pricePence": 2_147_483_648}, CHECK_FIELDS),
         ({"intake": None}, CHECK_FIELDS),
         ({"startsAt": "2027-07-14T18:00"}, CHECK_FIELDS),
         ({"startsAt": "2027-02-30"}, "Please check the dates."),
@@ -137,6 +139,13 @@ def test_a_service_that_does_not_make_sense_is_refused(
 def test_a_free_service_with_the_longest_note_is_fine(client: TestClient) -> None:
     fields = {"way": "workshop", "note": "x" * 140, "pricePence": 0, "priceUnit": "total"}
     assert client.post(URL, json=fields).status_code == 201
+
+
+@pytest.mark.usefixtures("as_ada")
+def test_an_id_too_big_for_the_database_is_400(client: TestClient) -> None:
+    assert client.delete(f"{URL}/2147483647").status_code == 404
+    response = client.delete(f"{URL}/2147483648")
+    assert (response.status_code, response.json()) == (400, {"error": "Invalid service."})
 
 
 @pytest.mark.usefixtures("as_ada")

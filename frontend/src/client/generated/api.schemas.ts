@@ -6,6 +6,7 @@
  */
 /**
  * @minimum 1
+ * @maximum 2147483647
  */
 export type AtLeastOne = number;
 
@@ -126,6 +127,7 @@ export interface ListedService {
 
 /**
  * @minimum 0
+ * @maximum 2147483647
  */
 export type NotNegative = number;
 
@@ -425,7 +427,7 @@ export interface WorkspaceAccountDetails {
 
 export interface WorkspaceAccountUpdate {
   role: WorkspaceRole;
-  tutorId?: number | null;
+  tutorId?: AtLeastOne | null;
 }
 
 export interface WorkspaceEnquiry {
@@ -587,7 +589,10 @@ export interface WorkspaceSession {
 export type ListResourcesParams = {
   subject?: string;
   query?: string;
-  /** @minimum 1 */
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
   page?: number;
   /**
    * @minimum 1

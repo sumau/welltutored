@@ -108,7 +108,7 @@ def test_paging(client: TestClient) -> None:
     assert (last["page"], last["hasMore"]) == (3, False)
 
 
-@pytest.mark.parametrize("query", ["page=0", "page=x", "pageSize=25"])
+@pytest.mark.parametrize("query", ["page=0", "page=x", "page=99999999999999999999", "pageSize=25"])
 def test_a_page_that_makes_no_sense_is_400(client: TestClient, query: str) -> None:
     response = client.get(f"{URL}?{query}")
     assert response.status_code == 400

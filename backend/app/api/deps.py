@@ -23,7 +23,7 @@ from fastapi import Depends, HTTPException, Path, Request
 from sqlmodel import Session
 
 from app.core.clerk import ClerkUser, fetch_clerk_user, signed_in_user_id
-from app.core.db import get_engine
+from app.core.db import MAX_INTEGER, get_engine
 from app.crud.workspace_accounts import find_or_create_account
 from app.models import Tutor, WorkspaceAccount, WorkspaceRole
 
@@ -37,7 +37,7 @@ def get_session() -> Generator[Session]:
 SessionDep = Annotated[Session, Depends(get_session)]
 
 # The `{id}` in an address.
-PathId = Annotated[int, Path(ge=1)]
+PathId = Annotated[int, Path(ge=1, le=MAX_INTEGER)]
 
 
 def get_clerk_user_id(request: Request) -> str:
