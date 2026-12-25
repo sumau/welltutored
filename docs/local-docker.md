@@ -77,6 +77,8 @@ The FastAPI backend ([ADR-0004](adr/0004-fastapi-backend.md)) isn't used by the
 site yet. It runs on the host with [uv](https://docs.astral.sh/uv/), against the
 `db` service. From `backend/`, `uv run fastapi dev app/main.py` serves it with
 its generated docs at <http://localhost:8000/api/docs>, and reloads on a change.
+It doesn't add the sample content when it starts: `uv run python -m app.seed`
+does, adding only the rows that are missing.
 Its checks are in [code-checks.md](code-checks.md#python-api).
 
 ### Where the database lives
