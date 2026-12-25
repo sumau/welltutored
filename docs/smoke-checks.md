@@ -229,5 +229,5 @@ Every Smoke reads `SMOKE_TIMEOUT_MS`, which limits each request or browser
 wait. The Public Site Smoke and the Hostname Smoke also read
 `SMOKE_TOTAL_TIMEOUT_MS`, which limits the whole check; the browser Smokes
 don't. Both are in milliseconds. Raise them for a target that is slow on
-purpose. The defaults and accepted ranges are in `scripts/smoke/shared.py`. A
+purpose. The defaults and accepted ranges are in `scripts/smoke/settings.py`. A
 value outside them is rejected before any request.

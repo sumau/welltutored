@@ -14,8 +14,8 @@ import httpx
 from playwright.sync_api import BrowserContext, Page, Route
 
 from scripts.smoke import browser
-from scripts.smoke.shared import (
-    JsonRecord,
+from scripts.smoke.http import JsonRecord
+from scripts.smoke.settings import (
     SmokeCheckError,
     origin,
     resolve_base_url,

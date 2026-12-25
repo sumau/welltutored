@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 import pytest
 
-from scripts.smoke.shared import (
+from scripts.smoke.settings import (
     TIMEOUT_MAX_MS,
     TIMEOUT_MIN_MS,
     TOTAL_TIMEOUT_MAX_MS,

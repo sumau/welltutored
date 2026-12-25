@@ -12,21 +12,23 @@ import sys
 
 import httpx
 
-from scripts.smoke.shared import (
+from scripts.smoke.http import (
     Requester,
-    SmokeCheckError,
     expect_status,
-    is_bare_origin,
     open_requester,
-    origin,
-    parse_http_url,
     parse_json,
     report_passed,
     require_record,
+    run,
+)
+from scripts.smoke.settings import (
+    SmokeCheckError,
+    is_bare_origin,
+    origin,
+    parse_http_url,
     resolve_base_url,
     resolve_timeout_ms,
     resolve_total_timeout_ms,
-    run,
 )
 
 # A page path with a query, so a redirect that drops either is caught.

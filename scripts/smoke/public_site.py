@@ -11,10 +11,9 @@ from datetime import datetime
 
 import httpx
 
-from scripts.smoke.shared import (
+from scripts.smoke.http import (
     JsonRecord,
     Requester,
-    SmokeCheckError,
     body_text,
     content_type,
     expect_status,
@@ -26,10 +25,13 @@ from scripts.smoke.shared import (
     require_integer,
     require_non_empty_string,
     require_record,
+    run,
+)
+from scripts.smoke.settings import (
+    SmokeCheckError,
     resolve_base_url,
     resolve_timeout_ms,
     resolve_total_timeout_ms,
-    run,
     tutor_path,
 )
 
