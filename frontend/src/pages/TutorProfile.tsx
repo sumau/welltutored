@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { CARD_REST } from "@/components/TutorCard";
-import { EmptyPage } from "@/pages/not-found";
+import { EmptyPage } from "@/pages/NotFound";
 import { BackLink, ClosingBand, pillButton } from "@/components/PublicPage";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { ServiceCard, serviceCardGrid } from "@/components/ServiceCard";

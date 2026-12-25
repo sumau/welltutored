@@ -63,6 +63,10 @@ is no host Node, pnpm or PostgreSQL. See
   request when its base merges, so it can land on a branch instead of `main`.
   Wait for the previous one to merge, then branch from `main` again.
 - Use the terms in [GLOSSARY.md](GLOSSARY.md), and avoid the synonyms it lists.
+- In `frontend/src`, a file that holds a page or component is named after it, in
+  PascalCase (`TutorCard.tsx`). Other TypeScript files, and all folders, are
+  kebab-case (`route-map.ts`). `components/ui` keeps shadcn's own kebab-case
+  names.
 - A change keeps the docs true. If it makes a statement in the docs false,
   update the statement in the same pull request.
 - Docs state the current rules and what they are for. History goes in issues

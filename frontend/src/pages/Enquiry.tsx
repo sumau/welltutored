@@ -6,7 +6,7 @@ import { EnquiryForm } from "@/components/EnquiryForm";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { TutorCard } from "@/components/TutorCard";
-import { EmptyPage } from "@/pages/not-found";
+import { EmptyPage } from "@/pages/NotFound";
 import { SafeguardingNote } from "@/components/SafeguardingNote";
 import { enquiryReassurance } from "@/lib/enquiry-steps";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";

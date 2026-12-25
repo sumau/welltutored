@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Switch } from "wouter";
 import { Shell } from "@/components/layout/Shell";
 import { LoadingState } from "@/components/LoadingState";
-import NotFound from "@/pages/not-found";
+import NotFound from "@/pages/NotFound";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { RouteMeta } from "./RouteMeta";
 import { routePaths } from "./route-map";

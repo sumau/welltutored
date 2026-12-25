@@ -81,10 +81,10 @@ opposed to one that only reads, such as `useListResources`.
 The Workspace forms also check what was typed before sending it, with
 [Zod](https://zod.dev/) schemas written by hand:
 
-- `frontend/src/pages/workspace/resource-editor.tsx`: a tutor writes or edits
+- `frontend/src/pages/workspace/ResourceEditor.tsx`: a tutor writes or edits
   a resource.
-- `frontend/src/pages/workspace/profile.tsx`: a tutor edits their profile.
-- `frontend/src/pages/workspace/service-editor.tsx`: a tutor adds or edits a
+- `frontend/src/pages/workspace/Profile.tsx`: a tutor edits their profile.
+- `frontend/src/pages/workspace/ServiceEditor.tsx`: a tutor adds or edits a
   Service.
 - `frontend/src/components/workspace/TutorFormDialog.tsx`: the Owner creates a
   draft tutor profile.

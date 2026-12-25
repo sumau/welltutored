@@ -85,7 +85,7 @@ async function renderPage(): Promise<RenderedPage> {
   const dom = installDom();
   const [{ createRoot }, { default: WorkspaceProfile }] = await Promise.all([
     import("react-dom/client"),
-    import("./profile"),
+    import("./Profile"),
   ]);
   const container = document.createElement("div");
   document.body.appendChild(container);
