@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
-from scripts.docs_check import ROOT
+from scripts.docs_check.utils import ROOT
 
 
 class Exchange(BaseHTTPRequestHandler):
