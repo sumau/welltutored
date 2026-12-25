@@ -164,8 +164,8 @@ with the development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image,
 and runs the [Public Site Smoke](smoke-checks.md#the-public-site-smoke) against
 it. Two browser checks follow, with the runner's Google Chrome:
 
-- The [Enquiry Smoke](smoke-checks.md#the-enquiry-smoke) (`pnpm smoke:enquiry`)
-  moves through the form by tab order. It blocks.
+- The [Enquiry Smoke](smoke-checks.md#the-enquiry-smoke) moves through the form
+  by tab order. It blocks.
 - The [Workspace Smoke](smoke-checks.md#the-workspace-smoke) signs in as a
   `+clerk_test` user, which it promotes to owner in the job's database with the
   guarded update from [first-deploy.md](first-deploy.md#promote-the-first-owner). It blocks.

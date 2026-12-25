@@ -1,4 +1,4 @@
-# Local development image for the frontend and scripts/. The API runs on the host.
+# Local development image for the frontend. The API runs on the host.
 #
 # glibc (bookworm), not Alpine: pnpm-workspace.yaml excludes every *-musl
 # native binary (lightningcss, @tailwindcss/oxide, rolldown), so a musl base

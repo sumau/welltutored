@@ -179,16 +179,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
       - uses: astral-sh/setup-uv@v10.4.2
 
       # From the root, like `verify`: the two jobs share one uv cache.
@@ -263,7 +253,7 @@ jobs:
       - name: Enquiry Smoke
         env:
           SMOKE_BASE_URL: http://localhost:8080
-        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" pnpm run smoke:enquiry
+        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" uv run python -m scripts.smoke.enquiry_browser
 
       # The Workspace Smoke. It signs in as a +clerk_test user (a secret, since
       # this repository is public), promotes it to owner in this job's
@@ -287,7 +277,7 @@ jobs:
           SMOKE_FAILURE_TRACE: ${{ runner.temp }}/workspace-smoke/trace.zip
         run: |
           mkdir -p "$RUNNER_TEMP/workspace-smoke"
-          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" pnpm run smoke:workspace
+          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" uv run python -m scripts.smoke.workspace_browser
 
       - name: Upload the Workspace Smoke failure
         if: failure() && steps.workspace-smoke.outcome == 'failure'

@@ -8,16 +8,16 @@ to read a failure. Where each runs in CI, and which of them block, is in
 [code-checks.md](code-checks.md#repository-scripts).
 
 Run the commands on this page on the host, from the root, with
-[uv](https://docs.astral.sh/uv/). The two browser checks, `smoke:enquiry` and
-`smoke:workspace`, are still `pnpm` scripts, and run only in CI: they need a
-Chromium, which none of the images carry, and the runner has Google Chrome.
+[uv](https://docs.astral.sh/uv/). The two browser checks run only in CI: they
+need a Chromium, which none of the images carry, and the runner has Google
+Chrome.
 
 | Script | Check | What it checks | CI Smoke | Prod Smoke | [Local dev image](local-docker.md#the-local-dev-image-and-the-local-prod-image) | [Local prod image](local-docker.md#the-local-dev-image-and-the-local-prod-image) | Needs |
 | --- | --- | --- | :-: | :-: | :-: | :-: | --- |
 | `scripts.smoke.public_site` | [The Public Site Smoke](#the-public-site-smoke) | Health, catalogue, a published Tutor, public pages, invalid-enquiry recovery | ✅ | ✅ | ✅ | ✅ | HTTP only; a published Tutor; `SMOKE_BASE_URL` |
 | `scripts.smoke.domain` | [The Domain Smoke](#the-domain-smoke) | Redirects to the Public Origin, the Clerk production instance | — | ✅ | — | — | HTTP only; live DNS and certificates; `SMOKE_BASE_URL`, `SMOKE_CLERK_FRONTEND_API`, `SMOKE_REDIRECT_FROM` |
-| `smoke:enquiry` | [The Enquiry Smoke](#the-enquiry-smoke) | The enquiry form, by keyboard alone, with the final request intercepted | ✅ | ✅ | — | — | Chromium; a published Tutor that accepts enquiries; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH` |
-| `smoke:workspace` | [The Workspace Smoke](#the-workspace-smoke) | Sign-in, profile edit, a Resource published that stays hidden | ✅ ¹ | — | — | — | Chromium; a direct database connection; an image built with Clerk development keys; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH`, `SMOKE_SIGN_IN_EMAIL`, `SMOKE_DATABASE_URL` |
+| `scripts.smoke.enquiry_browser` | [The Enquiry Smoke](#the-enquiry-smoke) | The enquiry form, by keyboard alone, with the final request intercepted | ✅ | ✅ | — | — | Chromium; a published Tutor that accepts enquiries; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH` |
+| `scripts.smoke.workspace_browser` | [The Workspace Smoke](#the-workspace-smoke) | Sign-in, profile edit, a Resource published that stays hidden | ✅ ¹ | — | — | — | Chromium; a direct database connection; an image built with Clerk development keys; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH`, `SMOKE_SIGN_IN_EMAIL`, `SMOKE_DATABASE_URL` |
 
 ¹ Not on a pull request from a fork, which gets no Clerk secrets.
 
@@ -181,14 +181,15 @@ broken hostname or a broken sign-in. What to do is in
 The [Enquiry Smoke](../GLOSSARY.md#delivery) goes through the enquiry form in a
 real browser by keyboard alone. It intercepts the request that would send the
 form and answers it itself, so the check never creates a real
-[Enquiry](../GLOSSARY.md#the-public-site).
+[Enquiry](../GLOSSARY.md#the-public-site). Before it fills in the form it sends
+an empty test request, and stops if anything but itself answers that one.
 
 It runs only in CI, in the runner's Google Chrome, twice: in the `ci-smoke` job
 before merge, against the image ([pipeline.md](pipeline.md#the-ci-smoke)), and
 in the `prod-smoke` job after a Deploy, against the Deployment
-([pipeline.md](pipeline.md#post-deploy-validation)). `playwright-core` bundles
-no browser and none of this project's images carry one, so the script takes
-the browser's path from `SMOKE_CHROMIUM_PATH`.
+([pipeline.md](pipeline.md#post-deploy-validation)). The project installs no
+browser for Playwright, so the script takes the browser's path from
+`SMOKE_CHROMIUM_PATH`.
 
 A pass prints `Enquiry keyboard smoke check passed` and a `✓` line for each
 behavior checked. A failure prints `Enquiry keyboard smoke check failed:` with
@@ -227,6 +228,5 @@ Every Smoke reads `SMOKE_TIMEOUT_MS`, which limits each request or browser
 wait. The Public Site Smoke and the Domain Smoke also read
 `SMOKE_TOTAL_TIMEOUT_MS`, which limits the whole check; the browser Smokes
 don't. Both are in milliseconds. Raise them for a target that is slow on
-purpose. The defaults and accepted ranges are in `scripts/smoke/shared.py`, and
-for the browser Smokes in `scripts/smoke/shared.ts`. A value outside them is
-rejected before any request.
+purpose. The defaults and accepted ranges are in `scripts/smoke/shared.py`. A
+value outside them is rejected before any request.

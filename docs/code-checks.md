@@ -104,10 +104,11 @@ checks: from the root pytest and mypy cover only `scripts/`, and from `backend/`
 only the backend, because each folder's `pyproject.toml` has its own settings
 for them.
 
-The tests of the smoke checks run each one against small servers on your computer,
-healthy and broken, without a running site. pytest doesn't run the
-[smoke checks](smoke-checks.md) themselves. The two browser smokes are still in
-TypeScript and have no tests; `pnpm run typecheck` covers them.
+The tests of the HTTP smokes run each one against small servers on your computer,
+healthy and broken, without a running site. The two browser smokes need Chrome,
+so their tests cover only what needs none: the settings they refuse, and which
+requests the Enquiry Smoke keeps from the site. pytest doesn't run the
+[smoke checks](smoke-checks.md) themselves.
 
 ## The Docs Check
 

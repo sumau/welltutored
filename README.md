@@ -74,7 +74,7 @@ The project is built with:
 - API: Python 3.14, FastAPI
 - DB: PostgreSQL + SQLModel, with Alembic for migrations
 - API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
-- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend and the browser smoke checks
+- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend
 
 ## Layout
 
@@ -114,7 +114,7 @@ On the host, from the root:
 
 Inside the containers, prefixed with `docker compose exec web`:
 
-- `pnpm run typecheck` — typecheck the frontend and the browser smoke checks
+- `pnpm run typecheck` — typecheck the frontend
 - `pnpm run build` — typecheck + build the frontend
 
 The test commands are in [docs/code-checks.md](docs/code-checks.md), and the

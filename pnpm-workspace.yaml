@@ -29,7 +29,6 @@ minimumReleaseAge: 1440
 
 packages:
   - frontend
-  - scripts
 
 catalog:
   '@tailwindcss/vite': ^4.3.3

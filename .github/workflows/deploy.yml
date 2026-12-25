@@ -66,19 +66,9 @@ jobs:
         with:
           enable-cache: false
 
-      # Node is for the Enquiry Smoke. The other two run with uv, which installs
-      # only the `smoke` group of the root pyproject.toml, not the backend.
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # A Deploy succeeding does not mean the Deployment is usable.
+      # A Deploy succeeding does not mean the Deployment is usable. Each smoke
+      # installs only the `smoke` group of the root pyproject.toml, not the
+      # backend.
       - name: Public Site Smoke
         env:
           SMOKE_BASE_URL: https://welltutored.co.uk
@@ -89,7 +79,9 @@ jobs:
       - name: Enquiry Smoke
         env:
           SMOKE_BASE_URL: https://welltutored.co.uk
-        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" pnpm run smoke:enquiry
+        run: |
+          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" \
+            uv run --locked --only-group smoke python -m scripts.smoke.enquiry_browser
 
       # SMOKE_REDIRECT_FROM is every other hostname the Deployment answers on;
       # each must redirect permanently to the Public Origin, so a lapsed
