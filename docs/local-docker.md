@@ -23,6 +23,7 @@ docker compose run --rm migrate     # creates the tables
 docker compose up -d web            # the frontend
 
 uv sync                             # installs the Python packages and tools
+uv run prek install                 # checks each commit (code-checks.md)
 cd backend
 uv run python -m scripts.seed       # adds sample content
 uv run fastapi dev app/main.py      # the API, until you press Ctrl+C

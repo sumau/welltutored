@@ -18,6 +18,43 @@ The `pnpm` commands on this page run inside the containers: prefix them with
 ([local-docker.md](local-docker.md)). None of the sets needs Clerk keys
 ([pipeline.md](pipeline.md#credentials)).
 
+## Before each commit
+
+A pre-commit hook runs the quick checks, so a slip shows up before the commit
+exists rather than in CI. Install it once per clone, from the root, after
+`uv sync`:
+
+```sh
+uv run prek install
+```
+
+[prek](https://github.com/j178/prek) reads the hooks from
+`.pre-commit-config.yaml`:
+
+| Hook | Runs when a commit changes |
+| --- | --- |
+| [Docs Check](#the-docs-check) | Anything |
+| ruff check, ruff format, and mypy for `scripts/` and `backend/` | Python files or their settings |
+| [Biome](#web-application)'s format check and lint | Files in `frontend/` |
+
+The hooks check what is staged, and only report: fix the file, `git add` it and
+commit again. To run them all on every file, run:
+
+```sh
+uv run prek run --all-files
+```
+
+The rest of `verify` is slower, or needs the database, so it isn't in the hook.
+CI is still the check that counts: `git commit --no-verify` skips the hook, and
+it runs only in clones where someone installed it.
+
+The Biome hook runs the copy that `docker compose run --rm deps` installs, so run
+`deps` again after its version changes.
+
+Git worktrees share the hook, so install it once for all of them. Each has its own
+packages: the hook installs the Python ones by itself, but run `deps` in a new
+worktree before committing a frontend change there.
+
 ## Test suites
 
 A test file's name decides whether it runs:
