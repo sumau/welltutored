@@ -27,8 +27,22 @@ const session = {
 } as unknown as WorkspaceSession;
 
 const ways: WayToLearnInfo[] = [
-  { way: "one-to-one", label: "One-to-one", plural: "One-to-one lessons", short: "Just you and her.", description: "", tutors: [] },
-  { way: "workshop", label: "Workshop", plural: "Workshops", short: "One session on one topic.", description: "", tutors: [] },
+  {
+    way: "one-to-one",
+    label: "One-to-one",
+    plural: "One-to-one lessons",
+    short: "Just you and her.",
+    description: "",
+    tutors: [],
+  },
+  {
+    way: "workshop",
+    label: "Workshop",
+    plural: "Workshops",
+    short: "One session on one topic.",
+    description: "",
+    tutors: [],
+  },
 ];
 
 const workshop: WorkspaceService = makeService({
@@ -50,10 +64,15 @@ const workshop: WorkspaceService = makeService({
 type Rendered = { container: HTMLDivElement; root: Root; queryClient: QueryClient; dom: JSDOM };
 
 function installDom(url: string) {
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url, pretendToBeVisual: true });
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+    url,
+    pretendToBeVisual: true,
+  });
   for (const name of Object.getOwnPropertyNames(dom.window)) {
     if (/^[A-Z]/.test(name) && !(name in globalThis)) {
-      Object.assign(globalThis, { [name]: (dom.window as unknown as Record<string, unknown>)[name] });
+      Object.assign(globalThis, {
+        [name]: (dom.window as unknown as Record<string, unknown>)[name],
+      });
     }
   }
   Object.assign(globalThis, {
@@ -70,11 +89,17 @@ function installDom(url: string) {
     cancelAnimationFrame: dom.window.cancelAnimationFrame,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
-  Object.defineProperty(globalThis, "navigator", { configurable: true, value: dom.window.navigator });
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: dom.window.navigator,
+  });
   return dom;
 }
 
-async function renderEditor(url: string, services: WorkspaceService[] = [workshop]): Promise<Rendered> {
+async function renderEditor(
+  url: string,
+  services: WorkspaceService[] = [workshop],
+): Promise<Rendered> {
   const dom = installDom(url);
   const [{ createRoot }, { default: WorkspaceServiceEditor }] = await Promise.all([
     import("react-dom/client"),
@@ -117,7 +142,10 @@ function captureRequests(services: WorkspaceService[] = [workshop]) {
   globalThis.fetch = async (input, init) => {
     const method = init?.method ?? "GET";
     if (method === "GET") {
-      return new Response(JSON.stringify(services), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify(services), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     const body = init?.body ? JSON.parse(String(init.body)) : {};
     requests.push({ method, url: String(input), body });
@@ -126,7 +154,12 @@ function captureRequests(services: WorkspaceService[] = [workshop]) {
       headers: { "Content-Type": "application/json" },
     });
   };
-  return { requests, restore: () => { globalThis.fetch = original; } };
+  return {
+    requests,
+    restore: () => {
+      globalThis.fetch = original;
+    },
+  };
 }
 
 function input(container: HTMLElement, name: string) {
@@ -137,7 +170,9 @@ function input(container: HTMLElement, name: string) {
 
 async function submit(container: HTMLElement) {
   await act(async () => {
-    container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    container
+      .querySelector("form")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
 }
 
@@ -176,7 +211,10 @@ test("Duplicate opens a copy with the dates cleared, still on set dates, and won
     await submit(rendered.container);
 
     assert.equal(requests.length, 0);
-    assert.match(rendered.container.textContent ?? "", /Add a start, or untick "Runs on set dates"/);
+    assert.match(
+      rendered.container.textContent ?? "",
+      /Add a start, or untick "Runs on set dates"/,
+    );
   } finally {
     restore();
     await cleanup(rendered);
@@ -224,7 +262,10 @@ test("a Service about one subject keeps it, even one that isn't hers", async () 
   const { requests, restore } = captureRequests();
   const rendered = await renderEditor("http://localhost/workspace/services/4");
   try {
-    assert.equal(rendered.container.querySelector('[data-testid="service-subject"]')?.textContent, "English");
+    assert.equal(
+      rendered.container.querySelector('[data-testid="service-subject"]')?.textContent,
+      "English",
+    );
     assert.doesNotMatch(rendered.container.textContent ?? "", /under each of your subjects/);
     await submit(rendered.container);
     assert.equal(requests[0].body.subject, "English");

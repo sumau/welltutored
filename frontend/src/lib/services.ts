@@ -27,9 +27,7 @@ export function serviceTitle(
   ways: readonly Pick<WayToLearnInfo, "way" | "plural">[] | undefined,
 ) {
   return (
-    service.title?.trim() ||
-    ways?.find((info) => info.way === service.way)?.plural ||
-    service.way
+    service.title?.trim() || ways?.find((info) => info.way === service.way)?.plural || service.way
   );
 }
 
@@ -154,8 +152,7 @@ export function duplicateServiceForm(service: WorkspaceService): ServiceFormValu
 }
 
 const blankToNull = (value: string) => value.trim() || null;
-const wholeOrNull = (value: string) =>
-  value.trim() === "" ? null : Number(value);
+const wholeOrNull = (value: string) => (value.trim() === "" ? null : Number(value));
 
 /**
  * The full body for a create or an update. Every field is sent, so clearing
@@ -246,8 +243,29 @@ export function formatShape(service: Pick<Service, "minutes" | "meetings">) {
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS_LONG = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 /** The parts of a `YYYY-MM-DD` calendar day. */
 export function calendarDay(date: string) {
@@ -267,7 +285,9 @@ export function calendarDay(date: string) {
 /** "Tue 4 Mar", or "Tue 4" under a month heading. */
 export function formatDay(date: string, withMonth = true) {
   const clock = calendarDay(date);
-  return withMonth ? `${clock.weekday} ${clock.day} ${clock.month}` : `${clock.weekday} ${clock.day}`;
+  return withMonth
+    ? `${clock.weekday} ${clock.day} ${clock.month}`
+    : `${clock.weekday} ${clock.day}`;
 }
 
 /** "March 2027", for What's on's month headings. */
@@ -340,10 +360,16 @@ export function wayLabel(way: WayToLearn, ways: WayNames) {
  * her subjects when the Service has none of its own. Its title (or Way to
  * learn's name) stands in if every part is blank, so it's never empty.
  */
-export function serviceEnquirySubject(service: PublicFields, tutorSubjects: string[], ways: WayNames) {
+export function serviceEnquirySubject(
+  service: PublicFields,
+  tutorSubjects: string[],
+  ways: WayNames,
+) {
   return (
-    levelAndSubject({ level: service.level, subject: service.subject?.trim() || subjectsLine(tutorSubjects) }) ||
-    serviceTitle(service, ways)
+    levelAndSubject({
+      level: service.level,
+      subject: service.subject?.trim() || subjectsLine(tutorSubjects),
+    }) || serviceTitle(service, ways)
   );
 }
 
@@ -374,12 +400,17 @@ export function serviceEnquiryMessage(service: PublicFields, firstName: string, 
  */
 export function serviceOptionLabel(service: PublicFields, ways: WayNames) {
   const what = service.title?.trim() || levelAndSubject(service);
-  const when = service.startsAt ? `${service.endsAt ? "From " : ""}${formatDay(service.startsAt)}` : "";
+  const when = service.startsAt
+    ? `${service.endsAt ? "From " : ""}${formatDay(service.startsAt)}`
+    : "";
   return [wayLabel(service.way, ways), what, when].filter(Boolean).join(" · ");
 }
 
 /** Paragraphs of a long description, split on blank lines. Unused while the
  * long description is hidden; kept for when it comes back. */
 export function descriptionParagraphs(text: string) {
-  return text.trim().split(/\n\s*\n/).filter(Boolean);
+  return text
+    .trim()
+    .split(/\n\s*\n/)
+    .filter(Boolean);
 }

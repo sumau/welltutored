@@ -12,7 +12,11 @@ export function PublicSelect({ className = "", ...props }: React.ComponentProps<
   return (
     <span className="relative flex w-full items-center">
       <select className={`${publicField} appearance-none w-full pr-12 ${className}`} {...props} />
-      <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />
+      <ChevronDown
+        size={18}
+        className="pointer-events-none absolute right-4 text-foreground"
+        aria-hidden="true"
+      />
     </span>
   );
 }

@@ -32,10 +32,14 @@ export function SubjectFilter({
       >
         <option value="">All subjects</option>
         {offered.map((name) => (
-          <option key={name} value={name}>{name}</option>
+          <option key={name} value={name}>
+            {name}
+          </option>
         ))}
       </PublicSelect>
-      <span className="sr-only" role="status">{subject ? status : ""}</span>
+      <span className="sr-only" role="status">
+        {subject ? status : ""}
+      </span>
     </div>
   );
 }

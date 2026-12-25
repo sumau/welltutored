@@ -22,8 +22,18 @@ export function SubjectsWithIcons({
         return (
           <span className="flex items-center gap-[6px]" key={subject}>
             {/* Pulled left by the icon's own padding, to line up with the text below. */}
-            {Icon && <Icon className="shrink-0 -ml-[1.5px]" size={iconSize} strokeWidth={strokeWidth} aria-hidden="true" />}
-            <span>{subject}{index < subjects.length - 1 && <span className="sr-only">, </span>}</span>
+            {Icon && (
+              <Icon
+                className="shrink-0 -ml-[1.5px]"
+                size={iconSize}
+                strokeWidth={strokeWidth}
+                aria-hidden="true"
+              />
+            )}
+            <span>
+              {subject}
+              {index < subjects.length - 1 && <span className="sr-only">, </span>}
+            </span>
           </span>
         );
       })}

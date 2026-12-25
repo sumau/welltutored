@@ -9,7 +9,13 @@ import type { Service, Tutor, TutorProfile } from "@/client";
 import { makeService, makeTutor } from "@/lib/sample-records";
 
 const alice: Tutor = makeTutor({});
-const bea: Tutor = makeTutor({ id: 2, slug: "bea-jones", name: "Bea Jones", firstName: "Bea", lastName: "Jones" });
+const bea: Tutor = makeTutor({
+  id: 2,
+  slug: "bea-jones",
+  name: "Bea Jones",
+  firstName: "Bea",
+  lastName: "Jones",
+});
 
 const oneToOne: Service = makeService({
   id: 7,
@@ -19,22 +25,58 @@ const oneToOne: Service = makeService({
   priceUnit: "per-lesson",
   minutes: 60,
 });
-const workshop: Service = { ...oneToOne, id: 8, way: "workshop", title: "Essay writing", startsAt: "2099-03-07", schedule: "10:00–12:00", description: "We plan an essay together.\n\nThen you write one." };
+const workshop: Service = {
+  ...oneToOne,
+  id: 8,
+  way: "workshop",
+  title: "Essay writing",
+  startsAt: "2099-03-07",
+  schedule: "10:00–12:00",
+  description: "We plan an essay together.\n\nThen you write one.",
+};
 const fullPair: Service = { ...oneToOne, id: 9, way: "pair", intake: "full" };
-const aliceProfile: TutorProfile = { ...alice, services: [oneToOne, workshop, fullPair], pastServices: [] };
+const aliceProfile: TutorProfile = {
+  ...alice,
+  services: [oneToOne, workshop, fullPair],
+  pastServices: [],
+};
 const ways = [
-  { way: "one-to-one" as const, label: "One-to-one", plural: "One-to-one lessons", short: "", description: "", tutors: [] },
-  { way: "workshop" as const, label: "Workshop", plural: "Workshops", short: "", description: "", tutors: [] },
-  { way: "pair" as const, label: "Pair", plural: "Pair lessons", short: "", description: "", tutors: [] },
+  {
+    way: "one-to-one" as const,
+    label: "One-to-one",
+    plural: "One-to-one lessons",
+    short: "",
+    description: "",
+    tutors: [],
+  },
+  {
+    way: "workshop" as const,
+    label: "Workshop",
+    plural: "Workshops",
+    short: "",
+    description: "",
+    tutors: [],
+  },
+  {
+    way: "pair" as const,
+    label: "Pair",
+    plural: "Pair lessons",
+    short: "",
+    description: "",
+    tutors: [],
+  },
 ];
 
 function respond(url: string) {
   const path = new URL(url, "http://localhost").pathname;
   const body =
-    path === "/api/tutors/alice-smith" ? aliceProfile
-    : path === "/api/tutors/bea-jones" ? { ...bea, services: [], pastServices: [] }
-    : path === "/api/ways-to-learn" ? ways
-    : [alice, bea];
+    path === "/api/tutors/alice-smith"
+      ? aliceProfile
+      : path === "/api/tutors/bea-jones"
+        ? { ...bea, services: [], pastServices: [] }
+        : path === "/api/ways-to-learn"
+          ? ways
+          : [alice, bea];
   return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
 }
 
@@ -120,7 +162,13 @@ async function settle() {
   }
 }
 
-async function cleanupEnquiry({ container, root, queryClient, dom, originalFetch }: RenderedEnquiry) {
+async function cleanupEnquiry({
+  container,
+  root,
+  queryClient,
+  dom,
+  originalFetch,
+}: RenderedEnquiry) {
   await act(async () => {
     root.unmount();
   });
@@ -140,8 +188,9 @@ async function chooseTutor(container: HTMLDivElement, slug: string) {
 }
 
 function visibleTitle(container: HTMLDivElement) {
-  return Array.from(container.querySelectorAll("[data-testid=enquiry-title] span"))
-    .find((span) => !span.classList.contains("invisible"))?.textContent;
+  return Array.from(container.querySelectorAll("[data-testid=enquiry-title] span")).find(
+    (span) => !span.classList.contains("invisible"),
+  )?.textContent;
 }
 
 async function chooseWay(container: HTMLDivElement, id: number | "not-sure") {
@@ -156,9 +205,13 @@ test("choosing a tutor rewrites the link in place and names her under the title,
   try {
     const historyLength = history.length;
 
-    assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")?.value, "alice-smith");
+    assert.equal(
+      rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")?.value,
+      "alice-smith",
+    );
     assert.match(rendered.container.textContent ?? "", /Alice reads every enquiry/);
-    const tutorLink = () => rendered.container.querySelector<HTMLAnchorElement>("[data-testid=enquiry-tutor-link]");
+    const tutorLink = () =>
+      rendered.container.querySelector<HTMLAnchorElement>("[data-testid=enquiry-tutor-link]");
     assert.equal(tutorLink()?.textContent, "Alice");
     assert.equal(tutorLink()?.getAttribute("href"), "/tutors/alice-smith");
 
@@ -197,7 +250,9 @@ test("the safeguarding note under the title opens the Safeguarding dialog", asyn
 
   try {
     await act(async () => {
-      rendered.container.querySelector<HTMLButtonElement>("[data-testid=safeguarding-link]")!.click();
+      rendered.container
+        .querySelector<HTMLButtonElement>("[data-testid=safeguarding-link]")!
+        .click();
     });
     assert.deepEqual(opened, ["safeguarding"]);
   } finally {
@@ -209,9 +264,14 @@ test("the safeguarding note under the title opens the Safeguarding dialog", asyn
 test("her open Services are listed; full ones are left out", async () => {
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith");
   try {
-    const labels = Array.from(rendered.container.querySelectorAll("[data-testid=enquiry-how-to-learn] label"))
-      .map((label) => label.textContent);
-    assert.deepEqual(labels, ["One-to-one · GCSE English", "Workshop · Essay writing · Sat 7 Mar", "Not sure yet"]);
+    const labels = Array.from(
+      rendered.container.querySelectorAll("[data-testid=enquiry-how-to-learn] label"),
+    ).map((label) => label.textContent);
+    assert.deepEqual(labels, [
+      "One-to-one · GCSE English",
+      "Workshop · Essay writing · Sat 7 Mar",
+      "Not sure yet",
+    ]);
   } finally {
     await cleanupEnquiry(rendered);
   }
@@ -250,14 +310,20 @@ test("choosing on the form keeps what's typed, follows in the link and title, an
     const historyLength = history.length;
     const name = container.querySelector<HTMLInputElement>("#enquiry-parent-name")!;
     await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(name, "Eleanor James");
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+        name,
+        "Eleanor James",
+      );
       name.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
     await chooseWay(container, 8);
     assert.equal(location.search, "?tutor=alice-smith&service=8");
     assert.equal(visibleTitle(container), "Book a place");
-    assert.equal(container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value, "Eleanor James");
+    assert.equal(
+      container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value,
+      "Eleanor James",
+    );
     const summary = container.querySelector("[data-testid=service-card-8]")!.parentElement!;
     assert.equal(summary.classList.contains("hidden"), true);
     assert.equal(summary.classList.contains("lg:flex"), true);
@@ -276,7 +342,10 @@ test("a link to a Service that isn't open falls back to Not sure yet", async () 
   const rendered = await renderEnquiry("http://localhost/enquire?tutor=alice-smith&service=9");
   try {
     assert.equal(location.search, "?tutor=alice-smith");
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-way-not-sure")?.checked, true);
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-way-not-sure")?.checked,
+      true,
+    );
     assert.equal(visibleTitle(rendered.container), "Make an enquiry");
   } finally {
     await cleanupEnquiry(rendered);

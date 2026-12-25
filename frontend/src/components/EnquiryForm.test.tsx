@@ -86,7 +86,9 @@ async function renderForm(options: RenderFormOptions = {}): Promise<RenderedForm
           tutors={[tutor]}
           initialTutorSlug={options.initialTutorSlug ?? tutor.slug}
           initialServiceId={options.initialServiceId}
-          tutorServices={options.options ? { tutorSlug: tutor.slug, options: options.options } : undefined}
+          tutorServices={
+            options.options ? { tutorSlug: tutor.slug, options: options.options } : undefined
+          }
           onDirtyChange={options.onDirtyChange}
           onChoiceChange={options.onChoiceChange}
         />
@@ -111,43 +113,55 @@ function submitForm(form: HTMLFormElement) {
 }
 
 function submitWithKeyboard(form: HTMLFormElement, button: HTMLButtonElement) {
-  button.dispatchEvent(new KeyboardEvent("keydown", {
-    key: "Enter",
-    code: "Enter",
-    bubbles: true,
-  }));
+  button.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      code: "Enter",
+      bubbles: true,
+    }),
+  );
   form.requestSubmit(button);
 }
 
 function activateButtonWithKeyboard(button: HTMLButtonElement, key: "Enter" | " ") {
-  button.dispatchEvent(new KeyboardEvent("keydown", {
-    key,
-    code: key === "Enter" ? "Enter" : "Space",
-    bubbles: true,
-  }));
+  button.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key,
+      code: key === "Enter" ? "Enter" : "Space",
+      bubbles: true,
+    }),
+  );
   button.click();
 }
 
 function tabToNext(current: HTMLElement, next: HTMLElement) {
-  current.dispatchEvent(new KeyboardEvent("keydown", {
-    key: "Tab",
-    code: "Tab",
-    bubbles: true,
-  }));
+  current.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Tab",
+      code: "Tab",
+      bubbles: true,
+    }),
+  );
   next.focus();
 }
 
-function setFieldValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
-  const prototype = element instanceof HTMLSelectElement
-    ? HTMLSelectElement.prototype
-    : element instanceof HTMLTextAreaElement
-      ? HTMLTextAreaElement.prototype
-      : HTMLInputElement.prototype;
+function setFieldValue(
+  element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+  value: string,
+) {
+  const prototype =
+    element instanceof HTMLSelectElement
+      ? HTMLSelectElement.prototype
+      : element instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
   const valueSetter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
   valueSetter?.call(element, value);
-  element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? "change" : "input", {
-    bubbles: true,
-  }));
+  element.dispatchEvent(
+    new Event(element instanceof HTMLSelectElement ? "change" : "input", {
+      bubbles: true,
+    }),
+  );
 }
 
 function fillCompleteForm(container: HTMLDivElement, overrides: Record<string, string> = {}) {
@@ -172,7 +186,9 @@ test("empty submission focuses the first invalid field and exposes its error", a
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
   const tutor = rendered.container.querySelector<HTMLSelectElement>("#enquiry-tutor")!;
 
-  const submitButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
+  const submitButton = rendered.container.querySelector<HTMLButtonElement>(
+    "[data-testid=button-submit-enquiry]",
+  )!;
   assert.equal(submitButton.disabled, false);
 
   await act(async () => {
@@ -214,7 +230,10 @@ test("invalid email and short message errors are announced and tied to their fie
   assert.equal(message.getAttribute("aria-invalid"), "true");
   assert.equal(message.getAttribute("aria-describedby"), "enquiry-message-error");
   assert.equal(messageError.getAttribute("role"), "alert");
-  assert.equal(messageError.textContent, "Use at least 10 characters so the tutor has useful context.");
+  assert.equal(
+    messageError.textContent,
+    "Use at least 10 characters so the tutor has useful context.",
+  );
 
   await cleanupForm(rendered);
 });
@@ -223,9 +242,9 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
   const rendered = await renderForm({ initialTutorSlug: "" });
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
   const controls = Array.from(
-    form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>(
-      "input, select, textarea, button[type=submit]",
-    ),
+    form.querySelectorAll<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement
+    >("input, select, textarea, button[type=submit]"),
   );
   const expectedIds = [
     "enquiry-tutor",
@@ -237,7 +256,10 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     "button-submit-enquiry",
   ];
 
-  assert.deepEqual(controls.map((control) => control.id || control.dataset.testid), expectedIds);
+  assert.deepEqual(
+    controls.map((control) => control.id || control.dataset.testid),
+    expectedIds,
+  );
 
   const values = [
     "alice-smith",
@@ -272,7 +294,10 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
         } else {
           tabToNext(controls[index - 1], control);
         }
-        setFieldValue(control as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, values[index]);
+        setFieldValue(
+          control as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+          values[index],
+        );
       });
       assert.equal(document.activeElement, control);
     }
@@ -286,7 +311,8 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     assert.equal(email.getAttribute("aria-invalid"), "true");
     assert.equal(email.getAttribute("aria-describedby"), "enquiry-parent-email-error");
 
-    const studentName = rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")!;
+    const studentName =
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")!;
     await act(async () => {
       setFieldValue(email, "eleanor@example.com");
       tabToNext(email, studentName);
@@ -294,9 +320,9 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
     assert.equal(document.activeElement, studentName);
 
     const controlsAfterRecovery = Array.from(
-      form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>(
-        "input, select, textarea, button[type=submit]",
-      ),
+      form.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement
+      >("input, select, textarea, button[type=submit]"),
     );
     for (let index = 4; index < controlsAfterRecovery.length - 1; index += 1) {
       const control = controlsAfterRecovery[index];
@@ -306,7 +332,9 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
       assert.equal(document.activeElement, control);
     }
 
-    const submitButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
+    const submitButton = rendered.container.querySelector<HTMLButtonElement>(
+      "[data-testid=button-submit-enquiry]",
+    )!;
     assert.equal(submitButton.disabled, false);
     await act(async () => {
       tabToNext(controlsAfterRecovery[5], submitButton);
@@ -314,17 +342,26 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
-     const receipt = rendered.container.querySelector<HTMLDivElement>("[data-testid=enquiry-success]")!;
+    const receipt = rendered.container.querySelector<HTMLDivElement>(
+      "[data-testid=enquiry-success]",
+    )!;
     assert.equal(document.activeElement, receipt);
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
     assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
-    assert.match(receipt.textContent ?? "", /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./);
-    const backToProfile = receipt.querySelector<HTMLAnchorElement>("[data-testid=enquiry-back-to-profile]");
+    assert.match(
+      receipt.textContent ?? "",
+      /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./,
+    );
+    const backToProfile = receipt.querySelector<HTMLAnchorElement>(
+      "[data-testid=enquiry-back-to-profile]",
+    );
     assert.equal(backToProfile?.getAttribute("href"), "/tutors/alice-smith");
     assert.match(backToProfile?.textContent ?? "", /Back to Alice's profile/);
 
-    const resetButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=enquiry-reset]")!;
+    const resetButton = rendered.container.querySelector<HTMLButtonElement>(
+      "[data-testid=enquiry-reset]",
+    )!;
     await act(async () => {
       tabToNext(receipt, resetButton);
     });
@@ -344,7 +381,9 @@ test("keyboard users can complete an enquiry, recover validation focus, and reac
 test("repeated Enter presses send one enquiry while the request is pending", async () => {
   const rendered = await renderForm();
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
-  const submitButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
+  const submitButton = rendered.container.querySelector<HTMLButtonElement>(
+    "[data-testid=button-submit-enquiry]",
+  )!;
   const originalFetch = globalThis.fetch;
   let requestCount = 0;
   let resolveFetch: ((response: Response) => void) | undefined;
@@ -372,19 +411,21 @@ test("repeated Enter presses send one enquiry while the request is pending", asy
     assert.equal(submitButton.textContent?.includes("Sending..."), true);
 
     await act(async () => {
-      resolveFetch?.(new Response(
-        JSON.stringify({
-          id: 42,
-          tutorName: "Alice Smith",
-          receivedAt: "2026-09-19T12:00:00.000Z",
-          deliveryStatus: "delivered",
-          message: "Enquiry sent to Alice Smith.",
-        }),
-        {
-          status: 201,
-          headers: { "content-type": "application/json" },
-        },
-      ));
+      resolveFetch?.(
+        new Response(
+          JSON.stringify({
+            id: 42,
+            tutorName: "Alice Smith",
+            receivedAt: "2026-09-19T12:00:00.000Z",
+            deliveryStatus: "delivered",
+            message: "Enquiry sent to Alice Smith.",
+          }),
+          {
+            status: 201,
+            headers: { "content-type": "application/json" },
+          },
+        ),
+      );
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
@@ -399,7 +440,9 @@ test("repeated Enter presses send one enquiry while the request is pending", asy
 test("a failed submission keeps an announced form error and a successful retry focuses the receipt", async () => {
   const rendered = await renderForm();
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
-  const submitButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
+  const submitButton = rendered.container.querySelector<HTMLButtonElement>(
+    "[data-testid=button-submit-enquiry]",
+  )!;
   const originalFetch = globalThis.fetch;
   let requestCount = 0;
 
@@ -407,13 +450,10 @@ test("a failed submission keeps an announced form error and a successful retry f
     requestCount += 1;
 
     if (requestCount === 1) {
-      return new Response(
-        JSON.stringify({ message: "The enquiry could not be recorded." }),
-        {
-          status: 500,
-          headers: { "content-type": "application/json" },
-        },
-      );
+      return new Response(JSON.stringify({ message: "The enquiry could not be recorded." }), {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      });
     }
 
     return new Response(
@@ -451,11 +491,26 @@ test("a failed submission keeps an announced form error and a successful retry f
     assert.equal(form.contains(submitError), true);
     assert.equal(rendered.container.querySelector("[data-testid=enquiry-success]"), null);
     assert.equal(document.activeElement, submitButton);
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value, "Eleanor James");
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-email")?.value, "eleanor@example.com");
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")?.value, "Maya");
-    assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-student-age")?.value, "13-15");
-    assert.equal(rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value, "Maya would benefit from essay planning support.");
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value,
+      "Eleanor James",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-email")?.value,
+      "eleanor@example.com",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")?.value,
+      "Maya",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLSelectElement>("#enquiry-student-age")?.value,
+      "13-15",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value,
+      "Maya would benefit from essay planning support.",
+    );
 
     await act(async () => {
       submitWithKeyboard(form, submitButton);
@@ -468,7 +523,10 @@ test("a failed submission keeps an announced form error and a successful retry f
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
     assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
-    assert.match(receipt.textContent ?? "", /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./);
+    assert.match(
+      receipt.textContent ?? "",
+      /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./,
+    );
   } finally {
     globalThis.fetch = originalFetch;
     await cleanupForm(rendered);
@@ -478,7 +536,9 @@ test("a failed submission keeps an announced form error and a successful retry f
 test("a dropped connection keeps the enquiry details and supports a keyboard retry", async () => {
   const rendered = await renderForm();
   const form = rendered.container.querySelector<HTMLFormElement>("[data-testid=enquiry-form]")!;
-  const submitButton = rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
+  const submitButton = rendered.container.querySelector<HTMLButtonElement>(
+    "[data-testid=button-submit-enquiry]",
+  )!;
   const originalFetch = globalThis.fetch;
   let requestCount = 0;
 
@@ -519,11 +579,26 @@ test("a dropped connection keeps the enquiry details and supports a keyboard ret
       "We could not record your enquiry. Please check the details and try again.",
     );
     assert.equal(document.activeElement, submitButton);
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value, "Eleanor James");
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-email")?.value, "eleanor@example.com");
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")?.value, "Maya");
-    assert.equal(rendered.container.querySelector<HTMLSelectElement>("#enquiry-student-age")?.value, "13-15");
-    assert.equal(rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value, "Maya would benefit from essay planning support.");
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-name")?.value,
+      "Eleanor James",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-parent-email")?.value,
+      "eleanor@example.com",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-student-name")?.value,
+      "Maya",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLSelectElement>("#enquiry-student-age")?.value,
+      "13-15",
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value,
+      "Maya would benefit from essay planning support.",
+    );
 
     await act(async () => {
       submitWithKeyboard(form, submitButton);
@@ -567,7 +642,8 @@ test("a receipt shows the same message when delivery failed, since the enquiry i
     });
 
     assert.equal(
-      rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")?.disabled,
+      rendered.container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")
+        ?.disabled,
       false,
     );
 
@@ -581,7 +657,10 @@ test("a receipt shows the same message when delivery failed, since the enquiry i
     assert.equal(receipt.getAttribute("role"), "status");
     assert.equal(receipt.getAttribute("aria-live"), "polite");
     assert.equal(receipt.querySelector("h2")?.textContent?.trim(), "Enquiry sent to Alice");
-    assert.match(receipt.textContent ?? "", /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./);
+    assert.match(
+      receipt.textContent ?? "",
+      /She'll reply by email to eleanor@example\.com\. You don't need to do anything else\./,
+    );
   } finally {
     globalThis.fetch = originalFetch;
     await cleanupForm(rendered);
@@ -655,7 +734,13 @@ async function submitAndCapture(rendered: RenderedForm) {
   globalThis.fetch = async (_input, init) => {
     body = JSON.parse(String(init?.body));
     return new Response(
-      JSON.stringify({ id: 42, tutorName: "Alice Smith", receivedAt: "2026-09-19T12:00:00.000Z", deliveryStatus: "delivered", message: "Sent." }),
+      JSON.stringify({
+        id: 42,
+        tutorName: "Alice Smith",
+        receivedAt: "2026-09-19T12:00:00.000Z",
+        deliveryStatus: "delivered",
+        message: "Sent.",
+      }),
       { status: 201, headers: { "content-type": "application/json" } },
     );
   };
@@ -681,10 +766,21 @@ test("How would you like to learn lists her open Services, then Not sure yet, ch
       radios.map((radio) => radio.closest("label")?.textContent),
       ["One-to-one · GCSE English", "Workshop · GCSE English · Sat 7 Mar", "Not sure yet"],
     );
-    assert.deepEqual(radios.map((radio) => radio.checked), [false, false, true]);
+    assert.deepEqual(
+      radios.map((radio) => radio.checked),
+      [false, false, true],
+    );
     // Under the tutor, before the parent's name.
-    const ids = Array.from(container.querySelectorAll("input, select, textarea")).map((control) => control.id);
-    assert.deepEqual(ids.slice(0, 5), ["enquiry-tutor", "enquiry-way-7", "enquiry-way-8", "enquiry-way-not-sure", "enquiry-parent-name"]);
+    const ids = Array.from(container.querySelectorAll("input, select, textarea")).map(
+      (control) => control.id,
+    );
+    assert.deepEqual(ids.slice(0, 5), [
+      "enquiry-tutor",
+      "enquiry-way-7",
+      "enquiry-way-8",
+      "enquiry-way-not-sure",
+      "enquiry-parent-name",
+    ]);
   } finally {
     await cleanupForm(rendered);
   }
@@ -716,7 +812,9 @@ test("choosing a Service sets the message and the button, both naming her, and i
   try {
     const { container } = rendered;
     const message = container.querySelector<HTMLTextAreaElement>("#enquiry-message")!;
-    const button = container.querySelector<HTMLButtonElement>("[data-testid=button-submit-enquiry]")!;
+    const button = container.querySelector<HTMLButtonElement>(
+      "[data-testid=button-submit-enquiry]",
+    )!;
 
     await act(async () => {
       container.querySelector<HTMLInputElement>("#enquiry-way-8")!.click();
@@ -747,8 +845,14 @@ test("choosing a Service sets the message and the button, both naming her, and i
 test("a Service in the link starts chosen, with its message", async () => {
   const rendered = await renderForm({ options: [oneToOne, workshop], initialServiceId: 7 });
   try {
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-way-7")?.checked, true);
-    assert.equal(rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value, oneToOne.message);
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-way-7")?.checked,
+      true,
+    );
+    assert.equal(
+      rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value,
+      oneToOne.message,
+    );
   } finally {
     await cleanupForm(rendered);
   }
@@ -772,8 +876,14 @@ test("changing the tutor goes back to Not sure yet", async () => {
       setFieldValue(select, tutor.slug);
     });
     assert.deepEqual(choices.at(-1), ["alice-smith", 0]);
-    assert.equal(rendered.container.querySelector<HTMLInputElement>("#enquiry-way-not-sure")?.checked, true);
-    assert.match(rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value ?? "", /how you work/);
+    assert.equal(
+      rendered.container.querySelector<HTMLInputElement>("#enquiry-way-not-sure")?.checked,
+      true,
+    );
+    assert.match(
+      rendered.container.querySelector<HTMLTextAreaElement>("#enquiry-message")?.value ?? "",
+      /how you work/,
+    );
   } finally {
     await cleanupForm(rendered);
   }
@@ -800,7 +910,10 @@ test("the subject and level sent are the Service's, or her subject for Not sure 
     const body = await submitAndCapture(booked);
     assert.equal(body.subjectLevel, "GCSE English");
     const receipt = booked.container.querySelector("[data-testid=enquiry-success]")!;
-    assert.match(receipt.textContent ?? "", /She'll confirm your place by email to eleanor@example\.com/);
+    assert.match(
+      receipt.textContent ?? "",
+      /She'll confirm your place by email to eleanor@example\.com/,
+    );
   } finally {
     await cleanupForm(booked);
   }

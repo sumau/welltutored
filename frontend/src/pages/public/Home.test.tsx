@@ -49,8 +49,13 @@ async function renderHome(
   const dom = installDom(url);
   // jsdom doesn't lay out pages, so it has no scrollIntoView: record the calls.
   const scrolls: RenderedHome["scrolls"] = [];
-  dom.window.HTMLElement.prototype.scrollIntoView = function (options?: boolean | ScrollIntoViewOptions) {
-    scrolls.push({ id: this.id, behavior: typeof options === "object" ? options.behavior : undefined });
+  dom.window.HTMLElement.prototype.scrollIntoView = function (
+    options?: boolean | ScrollIntoViewOptions,
+  ) {
+    scrolls.push({
+      id: this.id,
+      behavior: typeof options === "object" ? options.behavior : undefined,
+    });
   };
   const originalFetch = globalThis.fetch;
   globalThis.fetch = fetchImplementation;
@@ -95,13 +100,20 @@ test("renders the homepage structure and a localized tutor loading state immedia
   });
   const rendered = await renderHome(async () => request);
 
-  assert.equal(rendered.container.querySelector("[data-testid=hero-title]")?.textContent, "Tutors that girls can look up to.");
+  assert.equal(
+    rendered.container.querySelector("[data-testid=hero-title]")?.textContent,
+    "Tutors that girls can look up to.",
+  );
   assert.ok(rendered.container.querySelector("[data-testid=button-home-enquire]"));
   assert.ok(rendered.container.querySelector("[data-testid=tutor-loading-state]"));
   assert.equal(rendered.container.querySelector("[data-testid=loading-state]"), null);
-  const skeletonGrid = rendered.container.querySelector("[data-testid=tutor-card-skeleton-2]")?.closest("[aria-hidden]");
+  const skeletonGrid = rendered.container
+    .querySelector("[data-testid=tutor-card-skeleton-2]")
+    ?.closest("[aria-hidden]");
   assert.equal(skeletonGrid?.getAttribute("aria-hidden"), "true");
-  assert.ok(skeletonGrid?.contains(rendered.container.querySelector("[data-testid=tutor-card-skeleton-1]")));
+  assert.ok(
+    skeletonGrid?.contains(rendered.container.querySelector("[data-testid=tutor-card-skeleton-1]")),
+  );
 
   await act(async () => {
     resolveRequest(new Response("[]", { headers: { "content-type": "application/json" } }));
@@ -111,10 +123,11 @@ test("renders the homepage structure and a localized tutor loading state immedia
 });
 
 test("renders tutor cards after the tutor request succeeds without replacing the homepage", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([tutor]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([tutor]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   await act(async () => {
@@ -130,17 +143,20 @@ test("renders tutor cards after the tutor request succeeds without replacing the
 });
 
 test("a tutor's card has an icon beside each subject, hidden from screen readers", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([{ ...tutor, subjects: ["Physics", "Science"] }]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([{ ...tutor, subjects: ["Physics", "Science"] }]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 25));
   });
 
-  const subjects = rendered.container.querySelector("[data-testid=tutor-card-alice-smith] [data-testid=subject-icons]");
+  const subjects = rendered.container.querySelector(
+    "[data-testid=tutor-card-alice-smith] [data-testid=subject-icons]",
+  );
   assert.equal(subjects?.textContent, "Physics, Science");
   assert.equal(subjects?.querySelectorAll("svg[aria-hidden=true]").length, 2);
 
@@ -148,11 +164,18 @@ test("a tutor's card has an icon beside each subject, hidden from screen readers
 });
 
 test("lists full tutors after the ones taking students", async () => {
-  const fullTutor = { ...tutor, id: 2, slug: "nora-lewis", name: "Nora Lewis", intake: "full" as const };
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([fullTutor, tutor]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const fullTutor = {
+    ...tutor,
+    id: 2,
+    slug: "nora-lewis",
+    name: "Nora Lewis",
+    intake: "full" as const,
+  };
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([fullTutor, tutor]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   await act(async () => {
@@ -168,12 +191,25 @@ test("lists full tutors after the ones taking students", async () => {
   await cleanupHome(rendered);
 });
 
-const mathsTutor = { ...tutor, id: 2, slug: "nora-lewis", name: "Nora Lewis", subjects: ["Maths", "Physics"] };
+const mathsTutor = {
+  ...tutor,
+  id: 2,
+  slug: "nora-lewis",
+  name: "Nora Lewis",
+  subjects: ["Maths", "Physics"],
+};
 const twoTutors = async () =>
-  new Response(JSON.stringify([tutor, mathsTutor]), { headers: { "content-type": "application/json" } });
-const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); });
+  new Response(JSON.stringify([tutor, mathsTutor]), {
+    headers: { "content-type": "application/json" },
+  });
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  });
 const cardIds = ({ container }: RenderedHome) =>
-  Array.from(container.querySelectorAll("[data-testid^=tutor-card-]"), (card) => card.getAttribute("data-testid"));
+  Array.from(container.querySelectorAll("[data-testid^=tutor-card-]"), (card) =>
+    card.getAttribute("data-testid"),
+  );
 const subjectSelect = ({ container }: RenderedHome) =>
   container.querySelector<HTMLSelectElement>("[data-testid=subject-filter]");
 
@@ -182,7 +218,10 @@ test("choosing a subject keeps only its tutors, and puts it in the address", asy
   await settle();
 
   const select = subjectSelect(rendered)!;
-  assert.deepEqual(Array.from(select.options, (option) => option.text), ["All subjects", "English", "Maths", "Physics"]);
+  assert.deepEqual(
+    Array.from(select.options, (option) => option.text),
+    ["All subjects", "English", "Maths", "Physics"],
+  );
 
   const choose = (value: string) =>
     act(async () => {
@@ -215,8 +254,9 @@ test("opening an address with a subject filters by it, or shows everyone if no t
 });
 
 test("there is no subject filter with only one subject to choose", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([tutor]), { headers: { "content-type": "application/json" } }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([tutor]), { headers: { "content-type": "application/json" } }),
   );
   await settle();
   assert.equal(subjectSelect(rendered), null);
@@ -224,10 +264,11 @@ test("there is no subject filter with only one subject to choose", async () => {
 });
 
 test("says so when no tutors are listed", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   await act(async () => {
@@ -241,10 +282,11 @@ test("says so when no tutors are listed", async () => {
 });
 
 test("Home has no safeguarding note", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([tutor]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([tutor]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   assert.equal(rendered.container.querySelector("[data-testid=safeguarding-note]"), null);
@@ -253,10 +295,11 @@ test("Home has no safeguarding note", async () => {
 });
 
 test("the hero links down to how an enquiry works", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([tutor]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([tutor]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   const link = rendered.container.querySelector("[data-testid=link-hero-enquiry-steps]");
@@ -287,10 +330,11 @@ test("opening /#tutors jumps to the tutors once they load", async () => {
 });
 
 test("opening Home without an anchor keeps the scroll", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify([tutor]), {
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify([tutor]), {
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   await act(async () => {
@@ -303,11 +347,12 @@ test("opening Home without an anchor keeps the scroll", async () => {
 });
 
 test("keeps the homepage visible and offers retry when tutors fail to load", async () => {
-  const rendered = await renderHome(async () =>
-    new Response(JSON.stringify({ message: "Tutor service unavailable" }), {
-      status: 503,
-      headers: { "content-type": "application/json" },
-    }),
+  const rendered = await renderHome(
+    async () =>
+      new Response(JSON.stringify({ message: "Tutor service unavailable" }), {
+        status: 503,
+        headers: { "content-type": "application/json" },
+      }),
   );
 
   await act(async () => {
@@ -318,7 +363,10 @@ test("keeps the homepage visible and offers retry when tutors fail to load", asy
   assert.ok(rendered.container.querySelector("[data-testid=button-home-enquire]"));
   assert.ok(rendered.container.querySelector("[data-testid=error-state]"));
   assert.equal(rendered.container.querySelector("[data-testid=tutor-grid]"), null);
-  assert.equal(rendered.container.querySelector("[data-testid=button-retry]")?.textContent?.trim(), "Try again");
+  assert.equal(
+    rendered.container.querySelector("[data-testid=button-retry]")?.textContent?.trim(),
+    "Try again",
+  );
 
   await cleanupHome(rendered);
 });

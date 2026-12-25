@@ -60,7 +60,9 @@ function installDom() {
   // jsdom provides that Node does not already define.
   for (const name of Object.getOwnPropertyNames(dom.window)) {
     if (/^[A-Z]/.test(name) && !(name in globalThis)) {
-      Object.assign(globalThis, { [name]: (dom.window as unknown as Record<string, unknown>)[name] });
+      Object.assign(globalThis, {
+        [name]: (dom.window as unknown as Record<string, unknown>)[name],
+      });
     }
   }
   Object.assign(globalThis, {

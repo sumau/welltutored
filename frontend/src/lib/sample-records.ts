@@ -19,7 +19,9 @@ export function makeTutor<Kind extends Tutor = Tutor>(changes: Changes<Tutor, Ki
     experience: "",
     education: "",
     teachingIntro: "Clear explanations and practical guidance.",
-    teachingPoints: [{ title: "Clarity", body: "Lessons are structured around the student's goals." }],
+    teachingPoints: [
+      { title: "Clarity", body: "Lessons are structured around the student's goals." },
+    ],
     availability: "Weekday evenings after 4pm",
     intake: "accepting",
     tint: "#123456",

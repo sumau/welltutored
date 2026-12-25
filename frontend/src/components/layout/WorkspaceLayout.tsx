@@ -36,16 +36,16 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
           href="/"
           className="flex items-center gap-2.5 font-bold text-[17px] tracking-tight hover:text-primary-border transition-colors"
         >
-          <div aria-hidden="true" className="w-[32px] h-[32px] rounded-full bg-primary text-primary-foreground">
+          <div
+            aria-hidden="true"
+            className="w-[32px] h-[32px] rounded-full bg-primary text-primary-foreground"
+          >
             <LogoMark />
           </div>
           well tutored
         </Link>
         <div className="flex items-center gap-4 text-[14px] font-medium text-muted-foreground">
-          <Link
-            href="/"
-            className="hidden sm:inline hover:text-foreground transition-colors"
-          >
+          <Link href="/" className="hidden sm:inline hover:text-foreground transition-colors">
             Back to Site
           </Link>
           <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-border" />
@@ -62,9 +62,10 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       <div className="border-b border-border bg-card px-6 overflow-x-auto">
         <div className="-ml-3.5 flex items-center gap-1 py-2 min-w-max">
           {navigation.map(({ href, label, icon: Icon }) => {
-            const active = href === "/workspace"
-              ? location === "/workspace"
-              : location.startsWith(href.replace("/new", ""));
+            const active =
+              href === "/workspace"
+                ? location === "/workspace"
+                : location.startsWith(href.replace("/new", ""));
             return (
               <Link
                 key={href}

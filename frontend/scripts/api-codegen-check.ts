@@ -110,7 +110,9 @@ async function main(): Promise<void> {
     }
     for (const [folder, tree] of committed) {
       for (const { path, status } of diffTrees(tree, readTree(folder))) {
-        differences.push(`  ${status.padEnd(8)} ${relative(repositoryRoot, resolve(folder, path))}`);
+        differences.push(
+          `  ${status.padEnd(8)} ${relative(repositoryRoot, resolve(folder, path))}`,
+        );
       }
     }
   } finally {

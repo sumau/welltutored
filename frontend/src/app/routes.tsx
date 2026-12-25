@@ -6,11 +6,7 @@ import { WorkspaceLayout } from "@/components/layout/WorkspaceLayout";
 import { WorkspaceAuthBoundary } from "@/components/layout/WorkspaceAuthBoundary";
 import { LoadingState } from "@/components/LoadingState";
 import NotFound from "@/pages/NotFound";
-import {
-  legacyWorkspaceResourcePath,
-  routePaths,
-  workspaceSignedOutRedirect,
-} from "./route-map";
+import { legacyWorkspaceResourcePath, routePaths, workspaceSignedOutRedirect } from "./route-map";
 import { RouteMeta } from "./RouteMeta";
 
 const SignInPage = lazy(() => import("@/pages/auth/SignIn"));
@@ -29,9 +25,7 @@ function RouteLoading({ message }: { message: string }) {
 
 function LegacyWorkspaceResourceRedirect() {
   const params = useParams<{ id?: string }>();
-  return (
-    <Redirect to={legacyWorkspaceResourcePath(params.id)} />
-  );
+  return <Redirect to={legacyWorkspaceResourcePath(params.id)} />;
 }
 
 function WorkspaceRoutes() {
@@ -49,10 +43,19 @@ function WorkspaceRoutes() {
                 <Route path={routePaths.workspace.profile} component={WorkspaceProfile} />
                 <Route path={routePaths.workspace.serviceNew} component={WorkspaceServiceEditor} />
                 <Route path={routePaths.workspace.service} component={WorkspaceServiceEditor} />
-                <Route path={routePaths.workspace.resourceNew} component={WorkspaceResourceEditor} />
+                <Route
+                  path={routePaths.workspace.resourceNew}
+                  component={WorkspaceResourceEditor}
+                />
                 <Route path={routePaths.workspace.resource} component={WorkspaceResourceEditor} />
-                <Route path={routePaths.workspace.legacyResourceNew} component={LegacyWorkspaceResourceRedirect} />
-                <Route path={routePaths.workspace.legacyResource} component={LegacyWorkspaceResourceRedirect} />
+                <Route
+                  path={routePaths.workspace.legacyResourceNew}
+                  component={LegacyWorkspaceResourceRedirect}
+                />
+                <Route
+                  path={routePaths.workspace.legacyResource}
+                  component={LegacyWorkspaceResourceRedirect}
+                />
                 <Route component={NotFound} />
               </Switch>
             </Suspense>

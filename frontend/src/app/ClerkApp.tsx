@@ -14,10 +14,7 @@ function ClerkQueryClientCacheInvalidator() {
   useEffect(() => {
     return addListener(({ user }) => {
       const userId = user?.id ?? null;
-      if (
-        previousUserId.current !== undefined &&
-        previousUserId.current !== userId
-      ) {
+      if (previousUserId.current !== undefined && previousUserId.current !== userId) {
         client.clear();
       }
       previousUserId.current = userId;
@@ -63,7 +60,8 @@ export function ClerkApp({ children }: { children: ReactNode }) {
         },
         elements: {
           rootBox: "!w-full flex justify-center",
-          cardBox: "bg-card !w-[440px] !max-w-full overflow-hidden border border-border !shadow-none",
+          cardBox:
+            "bg-card !w-[440px] !max-w-full overflow-hidden border border-border !shadow-none",
           card: "!shadow-none !border-0 !bg-transparent !rounded-none",
           footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
           headerTitle: "text-foreground",
@@ -80,7 +78,8 @@ export function ClerkApp({ children }: { children: ReactNode }) {
           socialButtonsBlockButton: "!rounded-full !border !border-input !shadow-none",
           formButtonPrimary: "!rounded-full",
           // Clerk draws a faint border as a shadow. These match the enquiry form.
-          formFieldInput: "!border !border-input !shadow-none focus:!border-foreground aria-invalid:!border-destructive",
+          formFieldInput:
+            "!border !border-input !shadow-none focus:!border-foreground aria-invalid:!border-destructive",
           dividerLine: "bg-border",
         },
       }}

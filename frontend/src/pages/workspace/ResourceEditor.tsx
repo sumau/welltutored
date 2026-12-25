@@ -1,16 +1,37 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { useListWorkspaceResources, useCreateWorkspaceResource, useUpdateWorkspaceResource, getListWorkspaceResourcesQueryKey, ResourceType, WorkspaceResourceStatus } from "@/client";
+import {
+  useListWorkspaceResources,
+  useCreateWorkspaceResource,
+  useUpdateWorkspaceResource,
+  getListWorkspaceResourcesQueryKey,
+  ResourceType,
+  WorkspaceResourceStatus,
+} from "@/client";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PublicResourcesNotice } from "@/components/workspace/PublicResourcesNotice";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertCircle, Loader2, Plus, Trash2, Check } from "lucide-react";
@@ -42,10 +63,10 @@ export default function WorkspaceResourceEditor() {
   const resourceId = !isNew ? parseInt(params.id!, 10) : null;
 
   const { data: resources, isLoading: isLoadingResources } = useListWorkspaceResources({
-    query: { enabled: !isNew, queryKey: getListWorkspaceResourcesQueryKey() }
+    query: { enabled: !isNew, queryKey: getListWorkspaceResourcesQueryKey() },
   });
-  
-  const resource = resources?.find(item => item.id === resourceId);
+
+  const resource = resources?.find((item) => item.id === resourceId);
 
   const createResource = useCreateWorkspaceResource();
   const updateResource = useUpdateWorkspaceResource();
@@ -61,17 +82,17 @@ export default function WorkspaceResourceEditor() {
       title: "",
       subject: "",
       level: "",
-       type: "Study note",
+      type: "Study note",
       excerpt: "",
       body: "",
       sections: [],
-      status: WorkspaceResourceStatus.draft
-    }
+      status: WorkspaceResourceStatus.draft,
+    },
   });
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
-    name: "sections"
+    name: "sections",
   });
 
   const isInitialized = useRef(false);
@@ -113,7 +134,7 @@ export default function WorkspaceResourceEditor() {
         excerpt: resource.excerpt,
         body: resource.body,
         sections: resource.sections,
-        status: resource.status
+        status: resource.status,
       });
     }
   }, [isNew, resource, form]);
@@ -128,21 +149,26 @@ export default function WorkspaceResourceEditor() {
         {
           onSuccess: (newResource) => {
             if (statusOverride === "published") {
-              updateResource.mutate({ id: newResource.id, data: { status: "published" } }, {
-                onSuccess: () => {
-                  toast.success("Resource created and published.");
-                  queryClient.invalidateQueries({ queryKey: getListWorkspaceResourcesQueryKey() });
-                  setLocation(`/workspace/resources/${newResource.id}`);
-                }
-              });
+              updateResource.mutate(
+                { id: newResource.id, data: { status: "published" } },
+                {
+                  onSuccess: () => {
+                    toast.success("Resource created and published.");
+                    queryClient.invalidateQueries({
+                      queryKey: getListWorkspaceResourcesQueryKey(),
+                    });
+                    setLocation(`/workspace/resources/${newResource.id}`);
+                  },
+                },
+              );
             } else {
               toast.success("Draft saved successfully.");
               queryClient.invalidateQueries({ queryKey: getListWorkspaceResourcesQueryKey() });
               setLocation(`/workspace/resources/${newResource.id}`);
             }
           },
-          onError: () => toast.error("Failed to create resource.")
-        }
+          onError: () => toast.error("Failed to create resource."),
+        },
       );
     } else if (resourceId) {
       updateResource.mutate(
@@ -165,8 +191,8 @@ export default function WorkspaceResourceEditor() {
                 : "Couldn’t update resource. Try again.";
             toast.error(message);
             showSaveFeedback("error", message);
-          }
-        }
+          },
+        },
       );
     }
   };
@@ -195,8 +221,7 @@ export default function WorkspaceResourceEditor() {
       values.body.trim().length < 20 ? "an introduction of at least 20 characters" : null,
     ].filter((field): field is string => field !== null);
     const incompleteSectionIndex = values.sections.findIndex(
-      (section) =>
-        section.heading.trim().length < 2 || section.body.trim().length < 10,
+      (section) => section.heading.trim().length < 2 || section.body.trim().length < 10,
     );
     if (incompleteSectionIndex >= 0) {
       missingFields.push(`complete content for section ${incompleteSectionIndex + 1}`);
@@ -273,21 +298,20 @@ export default function WorkspaceResourceEditor() {
     <div className="max-w-4xl mx-auto w-full p-6 md:p-12 pb-24">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl text-foreground">
-            {isNew ? "New Draft" : "Edit Resource"}
-          </h1>
+          <h1 className="text-3xl text-foreground">{isNew ? "New Draft" : "Edit Resource"}</h1>
           <PublicResourcesNotice />
           {!isNew && currentStatus && (
             <p className="text-sm text-muted-foreground mt-2">
-              Status: <span className="font-medium text-foreground">{currentStatus === 'published' ? 'Published' : 'Draft'}</span>
+              Status:{" "}
+              <span className="font-medium text-foreground">
+                {currentStatus === "published" ? "Published" : "Draft"}
+              </span>
             </p>
           )}
           {saveFeedback && (
             <p
               className={`mt-3 flex items-center gap-2 text-sm ${
-                saveFeedback === "saved"
-                  ? "text-emerald-700"
-                  : "text-destructive"
+                saveFeedback === "saved" ? "text-emerald-700" : "text-destructive"
               }`}
               role="status"
             >
@@ -309,20 +333,20 @@ export default function WorkspaceResourceEditor() {
           )}
         </div>
         <div className="flex gap-3">
-          <Button 
+          <Button
             type="button"
-            variant="outline" 
+            variant="outline"
             onClick={saveDraft}
             disabled={createResource.isPending || updateResource.isPending}
           >
             Save Draft
           </Button>
-          <Button 
+          <Button
             type="button"
             onClick={publishResource}
             disabled={createResource.isPending || updateResource.isPending}
           >
-            {currentStatus === 'published' ? 'Update Published' : 'Publish'}
+            {currentStatus === "published" ? "Update Published" : "Publish"}
           </Button>
         </div>
       </div>
@@ -378,7 +402,7 @@ export default function WorkspaceResourceEditor() {
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                   <FormLabel>Format</FormLabel>
+                    <FormLabel>Format</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -387,7 +411,9 @@ export default function WorkspaceResourceEditor() {
                       </FormControl>
                       <SelectContent>
                         {Object.values(ResourceType).map((type) => (
-                          <SelectItem key={type} value={type}>{type}</SelectItem>
+                          <SelectItem key={type} value={type}>
+                            {type}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -396,14 +422,14 @@ export default function WorkspaceResourceEditor() {
                 )}
               />
             </div>
-            
+
             <FormField
               control={form.control}
               name="excerpt"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Excerpt</FormLabel>
-                   <FormDescription>A short summary for resource cards.</FormDescription>
+                  <FormDescription>A short summary for resource cards.</FormDescription>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -416,7 +442,7 @@ export default function WorkspaceResourceEditor() {
           {/* Main Content Section */}
           <div className="space-y-6">
             <h2 className="text-xl border-b border-border pb-2">Content</h2>
-            
+
             <FormField
               control={form.control}
               name="body"
@@ -424,7 +450,11 @@ export default function WorkspaceResourceEditor() {
                 <FormItem>
                   <FormLabel>Introduction</FormLabel>
                   <FormControl>
-                    <Textarea {...field} className="min-h-[200px]" placeholder="Write the introduction here..." />
+                    <Textarea
+                      {...field}
+                      className="min-h-[200px]"
+                      placeholder="Write the introduction here..."
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -435,10 +465,10 @@ export default function WorkspaceResourceEditor() {
               <div className="flex items-center justify-between">
                 <h3 className="text-lg">Sections</h3>
               </div>
-              
+
               {fields.map((field, index) => (
                 <Card key={field.id} className="relative p-6">
-                  <Button 
+                  <Button
                     type="button"
                     variant="ghostDestructive"
                     size="icon"
@@ -448,7 +478,7 @@ export default function WorkspaceResourceEditor() {
                   >
                     <Trash2 />
                   </Button>
-                  
+
                   <div className="space-y-4 pr-12">
                     <FormField
                       control={form.control}
@@ -470,7 +500,11 @@ export default function WorkspaceResourceEditor() {
                         <FormItem>
                           <FormLabel>Section Body</FormLabel>
                           <FormControl>
-                            <Textarea {...inputField} className="min-h-[150px]" placeholder="Content..." />
+                            <Textarea
+                              {...inputField}
+                              className="min-h-[150px]"
+                              placeholder="Content..."
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

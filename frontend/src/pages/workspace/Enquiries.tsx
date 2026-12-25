@@ -45,7 +45,8 @@ export default function WorkspaceEnquiries() {
         <p className="text-sm font-semibold text-muted-foreground mb-2">Staff inbox</p>
         <h1 className="text-3xl text-foreground mb-2">Enquiries</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Review named-tutor enquiries. Tutor accounts see their assigned profile; owners see the full agency inbox.
+          Review named-tutor enquiries. Tutor accounts see their assigned profile; owners see the
+          full agency inbox.
         </p>
       </div>
 
@@ -53,8 +54,13 @@ export default function WorkspaceEnquiries() {
         <div className="space-y-4">
           {[1, 2, 3].map((item) => (
             <Card key={item}>
-              <CardHeader><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-72" /></CardHeader>
-              <CardContent><Skeleton className="h-16 w-full" /></CardContent>
+              <CardHeader>
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-4 w-72" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-16 w-full" />
+              </CardContent>
             </Card>
           ))}
         </div>
@@ -64,7 +70,11 @@ export default function WorkspaceEnquiries() {
             <CardTitle>Inbox unavailable</CardTitle>
             <CardDescription>We could not load your enquiries.</CardDescription>
           </CardHeader>
-          <CardContent><Button variant="outline" onClick={() => void refetch()}>Try again</Button></CardContent>
+          <CardContent>
+            <Button variant="outline" onClick={() => void refetch()}>
+              Try again
+            </Button>
+          </CardContent>
         </Card>
       ) : enquiries?.length ? (
         <div className="space-y-4">
@@ -75,7 +85,8 @@ export default function WorkspaceEnquiries() {
                   <div>
                     <CardTitle className="text-xl">{enquiry.name}</CardTitle>
                     <CardDescription className="mt-1">
-                      {enquiry.email} · For {enquiry.tutorName} · {format(new Date(enquiry.createdAt), "d MMM yyyy, HH:mm")}
+                      {enquiry.email} · For {enquiry.tutorName} ·{" "}
+                      {format(new Date(enquiry.createdAt), "d MMM yyyy, HH:mm")}
                     </CardDescription>
                   </div>
                   <Badge variant={enquiry.deliveryStatus === "delivered" ? "default" : "secondary"}>
@@ -86,7 +97,9 @@ export default function WorkspaceEnquiries() {
               <CardContent className="grid gap-4 md:grid-cols-[180px_1fr_auto] border-t border-border pt-5">
                 <div className="text-sm">
                   <p className="text-xs font-semibold text-muted-foreground mb-1">Student</p>
-                  <p>{enquiry.studentName}, {enquiry.studentAge}</p>
+                  <p>
+                    {enquiry.studentName}, {enquiry.studentAge}
+                  </p>
                   <p className="text-muted-foreground">{enquiry.subjectLevel}</p>
                 </div>
                 <p className="text-sm leading-6 whitespace-pre-wrap">{enquiry.message}</p>
@@ -109,7 +122,9 @@ export default function WorkspaceEnquiries() {
         <Card className="border-dashed bg-transparent p-12 text-center flex flex-col items-center">
           <Inbox className="text-muted-foreground w-8 h-8 mb-4" />
           <h2 className="text-xl mb-2">No enquiries yet</h2>
-          <p className="text-sm text-muted-foreground">New named-tutor enquiries will appear here.</p>
+          <p className="text-sm text-muted-foreground">
+            New named-tutor enquiries will appear here.
+          </p>
         </Card>
       )}
     </div>

@@ -49,12 +49,7 @@ export default function Resources() {
 
   if (loading) return <LoadingState message="Loading resources..." />;
   if (loadError) {
-    return (
-      <ErrorState
-        message="Could not load the resources."
-        onRetry={retry}
-      />
-    );
+    return <ErrorState message="Could not load the resources." onRetry={retry} />;
   }
 
   return (
@@ -76,9 +71,8 @@ export default function Resources() {
             <em>in their own words.</em>
           </h1>
           <p className="max-w-[590px] m-0 text-muted-foreground text-[15px] leading-[1.65]">
-            Practical resources and small ideas from the women behind Well
-            Tutored. Written for female secondary and A-level students, and
-            the people supporting them.
+            Practical resources and small ideas from the women behind Well Tutored. Written for
+            female secondary and A-level students, and the people supporting them.
           </p>
         </div>
         <aside className="bg-secondary p-[26px] rotate-2 shadow-sm border border-border/50 hidden md:block">
@@ -151,11 +145,7 @@ export default function Resources() {
                 }`}
               >
                 {visible.map((resource, index) => (
-                  <ResourceCard
-                    key={resource.id}
-                    resource={resource}
-                    index={index}
-                  />
+                  <ResourceCard key={resource.id} resource={resource} index={index} />
                 ))}
               </div>
               {(page > 1 || data?.hasMore) && (

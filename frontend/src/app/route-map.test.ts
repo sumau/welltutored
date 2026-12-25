@@ -70,12 +70,14 @@ test("keeps page metadata aligned with public and workspace routes", () => {
     {
       path: "/resources",
       title: "Well Tutored | Hand-picked female tutors for girls",
-      description: "Learn from hand-picked women who know their subjects, in the way that suits you.",
+      description:
+        "Learn from hand-picked women who know their subjects, in the way that suits you.",
     },
     {
       path: "/resources/essay-planning",
       title: "Well Tutored | Hand-picked female tutors for girls",
-      description: "Learn from hand-picked women who know their subjects, in the way that suits you.",
+      description:
+        "Learn from hand-picked women who know their subjects, in the way that suits you.",
     },
     {
       path: "/tutors/alice-smith",
@@ -171,8 +173,5 @@ test("resolves signed-in workspace pages and legacy resource redirects", () => {
     page: "LegacyWorkspaceResourceRedirect",
   });
   assert.equal(legacyWorkspaceResourcePath(), "/workspace/resources/new");
-  assert.equal(
-    legacyWorkspaceResourcePath("42"),
-    "/workspace/resources/42",
-  );
+  assert.equal(legacyWorkspaceResourcePath("42"), "/workspace/resources/42");
 });

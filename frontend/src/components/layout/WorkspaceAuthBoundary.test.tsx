@@ -14,9 +14,7 @@ const session = (role: WorkspaceSession["role"]): WorkspaceSession => ({
   availableTutorAccents: [],
 });
 
-function renderBoundary(
-  overrides: Partial<Parameters<typeof WorkspaceAuthBoundaryView>[0]> = {},
-) {
+function renderBoundary(overrides: Partial<Parameters<typeof WorkspaceAuthBoundaryView>[0]> = {}) {
   const props: Parameters<typeof WorkspaceAuthBoundaryView>[0] = {
     children: "Workspace content",
     isLoaded: true,
@@ -30,9 +28,7 @@ function renderBoundary(
     ...overrides,
   };
 
-  return renderToStaticMarkup(
-    <WorkspaceAuthBoundaryView {...props} />,
-  );
+  return renderToStaticMarkup(<WorkspaceAuthBoundaryView {...props} />);
 }
 
 test("renders a safe loading shell until Clerk and the workspace session are ready", () => {

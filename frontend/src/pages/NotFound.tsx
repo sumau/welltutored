@@ -12,7 +12,10 @@ export function EmptyPage({
   testId?: string;
 }) {
   return (
-    <main className="flex-1 px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[80px] md:pb-[120px]" data-testid={testId}>
+    <main
+      className="flex-1 px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[80px] md:pb-[120px]"
+      data-testid={testId}
+    >
       <div className="max-w-[1150px] mx-auto">
         <h1 className="display-title m-0">{title}</h1>
         <p className="page-lead mt-[20px] mb-[32px]">{message}</p>

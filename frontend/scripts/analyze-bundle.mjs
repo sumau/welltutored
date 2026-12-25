@@ -45,7 +45,5 @@ console.log("\nLargest shared module contributors:");
 for (const module of [...sharedModules.values()]
   .sort((a, b) => b.renderedLength - a.renderedLength)
   .slice(0, 20)) {
-  console.log(
-    `- ${formatBytes(module.renderedLength)} ${module.id} (${module.chunks.join(", ")})`,
-  );
+  console.log(`- ${formatBytes(module.renderedLength)} ${module.id} (${module.chunks.join(", ")})`);
 }

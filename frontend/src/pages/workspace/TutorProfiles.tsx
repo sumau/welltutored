@@ -11,12 +11,7 @@ import {
   useUpdateWorkspaceAccount,
 } from "@/client";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  Archive,
-  ExternalLink,
-  Plus,
-  RotateCcw,
-} from "lucide-react";
+import { Archive, ExternalLink, Plus, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -65,19 +60,17 @@ export default function WorkspaceTutorProfiles() {
       enabled: session?.role === "owner",
     },
   });
-  const { data: accounts, isLoading: isLoadingAccounts } =
-    useListWorkspaceAccounts({
-      query: {
-        enabled: session?.role === "owner",
-      },
-    });
+  const { data: accounts, isLoading: isLoadingAccounts } = useListWorkspaceAccounts({
+    query: {
+      enabled: session?.role === "owner",
+    },
+  });
   const archiveTutor = useArchiveWorkspaceTutor();
   const restoreTutor = useRestoreWorkspaceTutor();
   const updateAccount = useUpdateWorkspaceAccount();
   const queryClient = useQueryClient();
 
-  const isLoading =
-    isLoadingSession || isLoadingTutors || isLoadingAccounts;
+  const isLoading = isLoadingSession || isLoadingTutors || isLoadingAccounts;
   const isOwner = session?.role === "owner";
 
   const handleCreated = () => {
@@ -130,8 +123,7 @@ export default function WorkspaceTutorProfiles() {
     );
   };
 
-  const isLifecyclePending =
-    archiveTutor.isPending || restoreTutor.isPending;
+  const isLifecyclePending = archiveTutor.isPending || restoreTutor.isPending;
 
   const handleAccountChange = (tutorId: number, accountId: string) => {
     const nextAccountId = accountId === "none" ? null : Number(accountId);
@@ -155,9 +147,7 @@ export default function WorkspaceTutorProfiles() {
       {
         onSuccess: () => {
           toast.success(
-            nextAccountId == null
-              ? "Workspace account unlinked"
-              : "Workspace account assigned",
+            nextAccountId == null ? "Workspace account unlinked" : "Workspace account assigned",
           );
           invalidateTutorLists();
           queryClient.invalidateQueries({
@@ -189,13 +179,10 @@ export default function WorkspaceTutorProfiles() {
     <div className="mx-auto w-full max-w-6xl p-6 md:p-12">
       <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="mb-2 text-3xl text-foreground">
-            Tutor profiles
-          </h1>
+          <h1 className="mb-2 text-3xl text-foreground">Tutor profiles</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Manage tutor profiles separately from Workspace access. Published
-            profiles appear on the public site; drafts and archived profiles
-            stay private.
+            Manage tutor profiles separately from Workspace access. Published profiles appear on the
+            public site; drafts and archived profiles stay private.
           </p>
         </div>
         <Button
@@ -226,21 +213,11 @@ export default function WorkspaceTutorProfiles() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="min-w-[260px]">
-                    Tutor
-                  </TableHead>
-                  <TableHead>
-                    Profile status
-                  </TableHead>
-                   <TableHead>
-                     View
-                   </TableHead>
-                  <TableHead>
-                    Workspace account
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Actions
-                  </TableHead>
+                  <TableHead className="min-w-[260px]">Tutor</TableHead>
+                  <TableHead>Profile status</TableHead>
+                  <TableHead>View</TableHead>
+                  <TableHead>Workspace account</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -254,9 +231,9 @@ export default function WorkspaceTutorProfiles() {
                       <TableCell>
                         <Skeleton className="h-6 w-20" />
                       </TableCell>
-                       <TableCell>
-                         <Skeleton className="h-8 w-16" />
-                       </TableCell>
+                      <TableCell>
+                        <Skeleton className="h-8 w-16" />
+                      </TableCell>
                       <TableCell>
                         <Skeleton className="mb-1 h-4 w-32" />
                         <Skeleton className="h-3 w-44" />
@@ -268,9 +245,7 @@ export default function WorkspaceTutorProfiles() {
                   ))
                 ) : tutors && tutors.length > 0 ? (
                   tutors.map((tutor) => {
-                    const account = accounts?.find(
-                      (item) => item.tutorId === tutor.id,
-                    );
+                    const account = accounts?.find((item) => item.tutorId === tutor.id);
 
                     return (
                       <TableRow key={tutor.id}>
@@ -292,7 +267,7 @@ export default function WorkspaceTutorProfiles() {
                                 ? "secondary"
                                 : tutor.profileStatus === "archived"
                                   ? "destructive"
-                                : "outline"
+                                  : "outline"
                             }
                             data-testid={`status-tutor-profile-${tutor.id}`}
                           >
@@ -300,76 +275,63 @@ export default function WorkspaceTutorProfiles() {
                               ? "Published"
                               : tutor.profileStatus === "archived"
                                 ? "Archived"
-                              : "Draft"}
+                                : "Draft"}
                           </Badge>
                         </TableCell>
-                         <TableCell>
-                           {tutor.profileStatus === "published" ? (
-                             <Button variant="ghost" size="icon" asChild>
-                               <a
-                                 href={`/tutors/${tutor.slug}`}
-                                 target="_blank"
-                                 rel="noreferrer"
-                                 aria-label={`View ${tutor.name}'s public profile`}
-                                 title="View public profile"
-                                 data-testid={`link-view-tutor-profile-${tutor.id}`}
-                               >
-                                 <ExternalLink />
-                                 <span className="sr-only">View public profile</span>
-                               </a>
-                             </Button>
-                           ) : (
-                             <span className="text-xs text-muted-foreground">
-                               Not public
-                             </span>
-                           )}
-                         </TableCell>
-                         <TableCell>
-                           <div className="flex flex-col items-start gap-2">
-                             <Select
-                               value={account ? String(account.id) : "none"}
-                               onValueChange={(value) =>
-                                 handleAccountChange(tutor.id, value)
-                               }
-                               disabled={updateAccount.isPending}
-                             >
-                               <SelectTrigger
-                                 className="h-8 w-[260px]"
-                                 aria-label={`Workspace account for ${tutor.name}`}
-                                 data-testid={`select-tutor-account-${tutor.id}`}
-                               >
-                                 <SelectValue placeholder="Assign account" />
-                               </SelectTrigger>
-                               <SelectContent>
-                                 <SelectItem
-                                   value="none"
-                                   className="italic text-muted-foreground"
-                                 >
-                                   No account linked
-                                 </SelectItem>
-                                 {accounts
-                                   ?.filter(
-                                     (item) =>
-                                       item.role !== "pending" &&
-                                       (item.tutorId == null ||
-                                         item.tutorId === tutor.id),
-                                   )
-                                   .map((item) => (
-                                     <SelectItem
-                                       key={item.id}
-                                       value={String(item.id)}
-                                     >
-                                       {item.displayName} · {item.email}
-                                     </SelectItem>
-                                   ))}
-                               </SelectContent>
-                             </Select>
-                             {account && (
-                               <div className="text-xs text-muted-foreground">
-                                 {account.email}
-                               </div>
-                             )}
-                           </div>
+                        <TableCell>
+                          {tutor.profileStatus === "published" ? (
+                            <Button variant="ghost" size="icon" asChild>
+                              <a
+                                href={`/tutors/${tutor.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`View ${tutor.name}'s public profile`}
+                                title="View public profile"
+                                data-testid={`link-view-tutor-profile-${tutor.id}`}
+                              >
+                                <ExternalLink />
+                                <span className="sr-only">View public profile</span>
+                              </a>
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">Not public</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-col items-start gap-2">
+                            <Select
+                              value={account ? String(account.id) : "none"}
+                              onValueChange={(value) => handleAccountChange(tutor.id, value)}
+                              disabled={updateAccount.isPending}
+                            >
+                              <SelectTrigger
+                                className="h-8 w-[260px]"
+                                aria-label={`Workspace account for ${tutor.name}`}
+                                data-testid={`select-tutor-account-${tutor.id}`}
+                              >
+                                <SelectValue placeholder="Assign account" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none" className="italic text-muted-foreground">
+                                  No account linked
+                                </SelectItem>
+                                {accounts
+                                  ?.filter(
+                                    (item) =>
+                                      item.role !== "pending" &&
+                                      (item.tutorId == null || item.tutorId === tutor.id),
+                                  )
+                                  .map((item) => (
+                                    <SelectItem key={item.id} value={String(item.id)}>
+                                      {item.displayName} · {item.email}
+                                    </SelectItem>
+                                  ))}
+                              </SelectContent>
+                            </Select>
+                            {account && (
+                              <div className="text-xs text-muted-foreground">{account.email}</div>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
@@ -377,19 +339,17 @@ export default function WorkspaceTutorProfiles() {
                               <AlertDialogTrigger asChild>
                                 <Button
                                   type="button"
-                                  variant={tutor.profileStatus === "archived" ? "ghost" : "ghostDestructive"}
+                                  variant={
+                                    tutor.profileStatus === "archived"
+                                      ? "ghost"
+                                      : "ghostDestructive"
+                                  }
                                   size="sm"
                                   disabled={isLifecyclePending}
                                   data-testid={`${tutor.profileStatus === "archived" ? "button-restore" : "button-archive"}-tutor-profile-${tutor.id}`}
                                 >
-                                  {tutor.profileStatus === "archived" ? (
-                                    <RotateCcw />
-                                  ) : (
-                                    <Archive />
-                                  )}
-                                  {tutor.profileStatus === "archived"
-                                    ? "Restore"
-                                    : "Archive"}
+                                  {tutor.profileStatus === "archived" ? <RotateCcw /> : <Archive />}
+                                  {tutor.profileStatus === "archived" ? "Restore" : "Archive"}
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
@@ -406,11 +366,11 @@ export default function WorkspaceTutorProfiles() {
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>
-                                    Cancel
-                                  </AlertDialogCancel>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
                                   <AlertDialogAction
-                                    variant={tutor.profileStatus === "archived" ? "default" : "destructive"}
+                                    variant={
+                                      tutor.profileStatus === "archived" ? "default" : "destructive"
+                                    }
                                     onClick={() =>
                                       tutor.profileStatus === "archived"
                                         ? handleRestore(tutor.id, tutor.slug)

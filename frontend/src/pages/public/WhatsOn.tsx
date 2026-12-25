@@ -1,6 +1,11 @@
 import * as React from "react";
 import { Link } from "wouter";
-import { useListServices, useListWaysToLearn, type ListedService, type WayToLearnInfo } from "@/client";
+import {
+  useListServices,
+  useListWaysToLearn,
+  type ListedService,
+  type WayToLearnInfo,
+} from "@/client";
 import { ErrorState } from "@/components/ErrorState";
 import { LoadingState } from "@/components/LoadingState";
 import { ClosingBand, pillButton } from "@/components/PublicPage";
@@ -10,12 +15,23 @@ import { formatMonth } from "@/lib/services";
 import { covers, useSubjectFilter } from "@/lib/subject-filter";
 import { publicTutorQueryOptions, publicTutorRequestOptions } from "@/lib/public-tutor-query";
 
-function ListedCard({ service, ways }: { service: ListedService; ways: readonly WayToLearnInfo[] | undefined }) {
+function ListedCard({
+  service,
+  ways,
+}: {
+  service: ListedService;
+  ways: readonly WayToLearnInfo[] | undefined;
+}) {
   return (
     <li className="flex">
       <ServiceCard
         service={service}
-        tutor={{ name: service.tutorName, slug: service.tutorSlug, tint: service.tutorTint, intake: service.tutorIntake }}
+        tutor={{
+          name: service.tutorName,
+          slug: service.tutorSlug,
+          tint: service.tutorTint,
+          intake: service.tutorIntake,
+        }}
         ways={ways}
       />
     </li>
@@ -58,8 +74,8 @@ export default function WhatsOn() {
         <div className="max-w-[1150px] mx-auto">
           <h1 className="display-title m-0">What's on</h1>
           <p className="page-lead mt-[20px] mb-0">
-            <strong>Timetabled sessions with our tutors.</strong>{" "}
-            Ask for a place and she'll get back to you.
+            <strong>Timetabled sessions with our tutors.</strong> Ask for a place and she'll get
+            back to you.
           </p>
           <SubjectFilter
             offered={offered}
@@ -80,9 +96,7 @@ export default function WhatsOn() {
           ) : (
             months.map(([month, list]) => (
               <div key={month} className="mb-[56px] last:mb-0">
-                <h2 className="heading-entry entry-rule m-0 mb-[36px] pt-[14px]">
-                  {month}
-                </h2>
+                <h2 className="heading-entry entry-rule m-0 mb-[36px] pt-[14px]">{month}</h2>
                 <ul role="list" className={serviceCardGrid}>
                   {list.map((service) => (
                     <ListedCard key={service.id} service={service} ways={ways} />
@@ -100,7 +114,9 @@ export default function WhatsOn() {
             <h2 id="past" className="heading-entry entry-rule m-0 mb-[10px] pt-[14px]">
               Past
             </h2>
-            <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">What our tutors have run lately. Most come round again.</p>
+            <p className="m-0 mb-[36px] text-[15px] text-muted-foreground">
+              What our tutors have run lately. Most come round again.
+            </p>
             <ul role="list" className={serviceCardGrid}>
               {past.map((service) => (
                 <ListedCard key={service.id} service={service} ways={ways} />
@@ -113,7 +129,11 @@ export default function WhatsOn() {
       <ClosingBand
         title="Rather learn one-to-one?"
         text="Many of our tutors also teach one-to-one or in pairs. Tell a tutor what would help, and she'll reply herself."
-        action={<Link href="/" className={pillButton}>Choose a tutor</Link>}
+        action={
+          <Link href="/" className={pillButton}>
+            Choose a tutor
+          </Link>
+        }
       />
     </main>
   );

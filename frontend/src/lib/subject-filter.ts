@@ -39,5 +39,10 @@ export function useSubjectFilter<T extends HasSubjects>(items: readonly T[]) {
     navigate(query ? `${location}?${query}` : location, { replace: true });
   };
 
-  return { offered, subject, chooseSubject, matching: items.filter((item) => covers(item, subject)) };
+  return {
+    offered,
+    subject,
+    chooseSubject,
+    matching: items.filter((item) => covers(item, subject)),
+  };
 }

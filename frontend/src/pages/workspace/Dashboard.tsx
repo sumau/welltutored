@@ -1,8 +1,20 @@
 import { Link, useLocation } from "wouter";
-import { useGetWorkspaceSession, useListWorkspaceResources, useDeleteWorkspaceResource, getListWorkspaceResourcesQueryKey } from "@/client";
+import {
+  useGetWorkspaceSession,
+  useListWorkspaceResources,
+  useDeleteWorkspaceResource,
+  getListWorkspaceResourcesQueryKey,
+} from "@/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PublicResourcesNotice } from "@/components/workspace/PublicResourcesNotice";
 import { YourServices } from "@/components/workspace/YourServices";
@@ -32,9 +44,7 @@ export default function WorkspaceDashboard() {
   const { signOut } = useClerk();
   const hasTutorProfile = Boolean(session?.tutor);
   const firstName =
-    session?.tutor?.firstName?.trim() ||
-    session?.displayName?.trim().split(/\s+/)[0] ||
-    "there";
+    session?.tutor?.firstName?.trim() || session?.displayName?.trim().split(/\s+/)[0] || "there";
 
   const handleDelete = (id: number) => {
     deleteResource.mutate(
@@ -46,8 +56,8 @@ export default function WorkspaceDashboard() {
         },
         onError: () => {
           toast.error("Failed to delete resource");
-        }
-      }
+        },
+      },
     );
   };
 
@@ -58,11 +68,14 @@ export default function WorkspaceDashboard() {
           <CardHeader>
             <CardTitle className="text-3xl">Workspace access is by invitation.</CardTitle>
             <CardDescription>
-              This email address is not approved for a workspace account, or its email ownership has not been verified.
+              This email address is not approved for a workspace account, or its email ownership has
+              not been verified.
             </CardDescription>
           </CardHeader>
           <CardFooter className="gap-3">
-            <Button variant="outline" onClick={() => signOut()}>Sign out</Button>
+            <Button variant="outline" onClick={() => signOut()}>
+              Sign out
+            </Button>
             <Button asChild>
               <Link href="/">Back to site</Link>
             </Button>
@@ -76,12 +89,10 @@ export default function WorkspaceDashboard() {
     <div className="max-w-5xl mx-auto w-full p-6 md:p-12">
       <div className="mb-12">
         <div>
-          <h1 className="text-3xl text-foreground mb-2">
-            Welcome, {firstName}.
-          </h1>
+          <h1 className="text-3xl text-foreground mb-2">Welcome, {firstName}.</h1>
           <p className="text-muted-foreground text-sm">
-            {session?.role === "owner" 
-              ? "Manage tutors and review content across the agency." 
+            {session?.role === "owner"
+              ? "Manage tutors and review content across the agency."
               : "Manage your profile, Services and resources."}
           </p>
         </div>
@@ -96,7 +107,7 @@ export default function WorkspaceDashboard() {
 
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map(i => (
+          {[1, 2, 3].map((i) => (
             <Card key={i}>
               <CardHeader>
                 <Skeleton className="h-6 w-3/4 mb-2" />
@@ -123,14 +134,17 @@ export default function WorkspaceDashboard() {
                     </span>
                   )}
                 </div>
-                <CardTitle className="text-lg line-clamp-2 leading-tight group-hover:text-primary-border transition-colors cursor-pointer" onClick={() => setLocation(`/workspace/resources/${resource.id}`)}>
+                <CardTitle
+                  className="text-lg line-clamp-2 leading-tight group-hover:text-primary-border transition-colors cursor-pointer"
+                  onClick={() => setLocation(`/workspace/resources/${resource.id}`)}
+                >
                   {resource.title}
                 </CardTitle>
                 <CardDescription className="text-xs">
                   {resource.subject} • {resource.level}
                 </CardDescription>
               </CardHeader>
-              
+
               <CardContent className="text-sm text-muted-foreground line-clamp-3 pb-4">
                 {resource.excerpt || "No excerpt written yet."}
               </CardContent>
@@ -143,7 +157,11 @@ export default function WorkspaceDashboard() {
                 </Button>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghostDestructive" size="icon" aria-label={`Delete ${resource.title}`}>
+                    <Button
+                      variant="ghostDestructive"
+                      size="icon"
+                      aria-label={`Delete ${resource.title}`}
+                    >
                       <Trash2 />
                     </Button>
                   </AlertDialogTrigger>
@@ -151,12 +169,16 @@ export default function WorkspaceDashboard() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete Resource</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete the resource "{resource.title}". This action cannot be undone.
+                        This will permanently delete the resource "{resource.title}". This action
+                        cannot be undone.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction variant="destructive" onClick={() => handleDelete(resource.id)}>
+                      <AlertDialogAction
+                        variant="destructive"
+                        onClick={() => handleDelete(resource.id)}
+                      >
                         Delete
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -173,9 +195,9 @@ export default function WorkspaceDashboard() {
           </div>
           <h3 className="text-lg mb-2">No resources yet</h3>
           <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-             {hasTutorProfile
-               ? "You haven't written any resources yet. Create a draft to get started."
-                : "There are no resources in the workspace yet."}
+            {hasTutorProfile
+              ? "You haven't written any resources yet. Create a draft to get started."
+              : "There are no resources in the workspace yet."}
           </p>
           {hasTutorProfile && (
             <Button asChild>

@@ -40,9 +40,7 @@ export const publicRouteDefinitions = [
   { path: routePaths.public.enquiry, page: "Enquiry" },
   { path: routePaths.public.whatsOn, page: "WhatsOn" },
   { path: routePaths.public.waysToLearn, page: "WaysToLearn" },
-].filter(
-  ({ page }) => PUBLIC_RESOURCES_ENABLED || !resourcePages.includes(page),
-);
+].filter(({ page }) => PUBLIC_RESOURCES_ENABLED || !resourcePages.includes(page));
 
 export const authRouteDefinitions = [
   { path: routePaths.auth.signIn, page: "SignInPage" },
@@ -75,15 +73,12 @@ function matchesPath(pathname: string, pattern: string) {
   }
 
   return patternSegments.every(
-    (segment, index) =>
-      segment.startsWith(":") || segment === pathSegments[index],
+    (segment, index) => segment.startsWith(":") || segment === pathSegments[index],
   );
 }
 
 export function legacyWorkspaceResourcePath(id?: string) {
-  return id
-    ? `/workspace/resources/${id}`
-    : routePaths.workspace.resourceNew;
+  return id ? `/workspace/resources/${id}` : routePaths.workspace.resourceNew;
 }
 
 export function workspaceSignedOutRedirect() {
@@ -109,8 +104,7 @@ export type RouteMetadata = {
 
 const defaultRouteMetadata: RouteMetadata = {
   title: "Well Tutored | Hand-picked female tutors for girls",
-  description:
-    "Learn from hand-picked women who know their subjects, in the way that suits you.",
+  description: "Learn from hand-picked women who know their subjects, in the way that suits you.",
 };
 
 function humanizeSlug(value: string) {
@@ -124,8 +118,7 @@ export function routeMetadataForPath(pathname: string): RouteMetadata {
   if (PUBLIC_RESOURCES_ENABLED && pathname === routePaths.public.resources) {
     return {
       title: "Insights & Resources | Well Tutored",
-      description:
-        "Read guides, revision notes and subject resources from Well Tutored tutors.",
+      description: "Read guides, revision notes and subject resources from Well Tutored tutors.",
     };
   }
 
@@ -178,14 +171,9 @@ export function routeMetadataForPath(pathname: string): RouteMetadata {
   return defaultRouteMetadata;
 }
 
-export type RouteResolution =
-  | { kind: "page"; page: string }
-  | { kind: "redirect"; to: string };
+export type RouteResolution = { kind: "page"; page: string } | { kind: "redirect"; to: string };
 
-export function resolveRoute(
-  pathname: string,
-  isSignedIn = false,
-): RouteResolution {
+export function resolveRoute(pathname: string, isSignedIn = false): RouteResolution {
   if (pathname === "/workspace" || pathname.startsWith("/workspace/")) {
     if (!isSignedIn) {
       return { kind: "redirect", to: workspaceSignedOutRedirect() };
@@ -197,13 +185,9 @@ export function resolveRoute(
     return { kind: "page", page: workspaceRoute?.page ?? "NotFound" };
   }
 
-  const authRoute = authRouteDefinitions.find(({ path }) =>
-    matchesPath(pathname, path),
-  );
+  const authRoute = authRouteDefinitions.find(({ path }) => matchesPath(pathname, path));
   if (authRoute) return { kind: "page", page: authRoute.page };
 
-  const publicRoute = publicRouteDefinitions.find(({ path }) =>
-    matchesPath(pathname, path),
-  );
+  const publicRoute = publicRouteDefinitions.find(({ path }) => matchesPath(pathname, path));
   return { kind: "page", page: publicRoute?.page ?? "NotFound" };
 }
