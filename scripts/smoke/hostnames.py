@@ -1,4 +1,5 @@
-"""The Hostname Smoke: the hostnames around the Deployment work.
+"""The Hostname Smoke: every other hostname redirects to the Public Origin, and Clerk
+answers on its own.
 
 Run it from the root: `uv run python -m scripts.smoke.hostnames`. It needs live DNS and
 certificates, so it runs only in the Prod Smoke. docs/smoke-checks.md lists its settings
