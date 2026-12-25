@@ -48,11 +48,11 @@ docker compose run --rm deps
 ## Everyday use
 
 ```
-docker compose up -d db web         # start the database and the frontend
-docker compose logs -f web          # follow the frontend's logs
-docker compose down                 # stop, keeping the database
-docker compose down -v              # stop and discard the database
-docker compose run --rm verify      # the frontend's checks
+docker compose up -d db web               # start the database and the frontend
+docker compose logs -f web                # follow the frontend's logs
+docker compose down                       # stop, keeping the database
+docker compose down -v                    # stop and discard the database
+docker compose run --rm verify-frontend   # the frontend's checks
 ```
 
 and, from `backend/`, `uv run fastapi dev app/main.py` for the API. The Python

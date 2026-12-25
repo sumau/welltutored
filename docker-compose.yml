@@ -27,8 +27,8 @@ x-node: &node
       required: false
 
 services:
-  # One-shot install. The services that need packages wait for this, so they never
-  # race on the shared node_modules tree in the bind mount.
+  # Installs the frontend packages, once. The services that need them wait for
+  # this, so they never race on the shared node_modules tree in the bind mount.
   deps:
     <<: *node
     command: pnpm install --frozen-lockfile
@@ -88,7 +88,7 @@ services:
 
   # Runs `pnpm run verify`: the frontend's checks, as CI's verify job does. The
   # Python checks run on the host (docs/code-checks.md).
-  verify:
+  verify-frontend:
     <<: *node
     profiles: ["tools"]
     depends_on:
