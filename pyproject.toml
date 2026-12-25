@@ -4,7 +4,7 @@
 
 [dependency-groups]
 # What the smokes need, on its own so that deploy.yml can install nothing else.
-smoke = ["httpx>=0.29.0"]
+smoke = ["httpx>=0.29.0", "playwright>=1.66.1", "psycopg[binary]>=3.3.11"]
 dev = [{ include-group = "smoke" }, "mypy>=2.5.0", "pytest>=9.2.0", "ruff>=0.17.8"]
 
 [tool.uv.workspace]

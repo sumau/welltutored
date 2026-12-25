@@ -8,7 +8,6 @@ same assertions on both. docs/smoke-checks.md lists its settings and what it che
 import re
 import sys
 from datetime import datetime
-from urllib.parse import quote
 
 import httpx
 
@@ -31,6 +30,7 @@ from scripts.smoke.shared import (
     resolve_timeout_ms,
     resolve_total_timeout_ms,
     run,
+    tutor_path,
 )
 
 # Named for the condition under which passing it is correct, not for what it skips: a
@@ -173,8 +173,7 @@ async def check_public_site() -> None:
 
         pages = ["/", "/enquire"]
         if tutors:
-            # The same characters stay unquoted as in the web app's own links.
-            pages.append(f"/tutors/{quote(str(tutors[0]['slug']), safe="!*'()")}")
+            pages.append(tutor_path(str(tutors[0]["slug"])))
         else:
             skipped.append("/tutors/:slug (no published Tutor to address)")
         for page in pages:

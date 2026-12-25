@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator, Coroutine, Iterable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from http.cookiejar import CookieJar, DefaultCookiePolicy
+from urllib.parse import quote
 
 import httpx
 
@@ -62,6 +63,11 @@ def is_bare_origin(url: httpx.URL) -> bool:
 
 def origin(url: httpx.URL) -> str:
     return f"{url.scheme}://{url.netloc.decode('ascii')}"
+
+
+def tutor_path(slug: str) -> str:
+    """The profile's page. The same characters stay unquoted as in the web app's own links."""
+    return f"/tutors/{quote(slug, safe="!*'()")}"
 
 
 def resolve_timeout_ms() -> int:
