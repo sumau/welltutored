@@ -73,8 +73,9 @@ Schema changes are applied the same way as the initial push, with
 
 ### The Python API
 
-The FastAPI backend ([ADR-0004](adr/0004-fastapi-backend.md)) isn't used by the
-site yet. It runs on the host with [uv](https://docs.astral.sh/uv/), against the
+The FastAPI backend ([ADR-0004](adr/0004-fastapi-backend.md)) is the one in the
+[production image](#the-local-dev-image-and-the-local-prod-image), but the local
+stack still uses Express. It runs on the host with [uv](https://docs.astral.sh/uv/), against the
 `db` service. From `backend/`, `uv run fastapi dev app/main.py` serves it with
 its generated docs at <http://localhost:8000/api/docs>, and reloads on a change.
 It doesn't add the sample content when it starts: `uv run python seed.py`
@@ -120,7 +121,7 @@ the site runs from:
 | Start it | `docker compose up api web` (the local stack) | `docker compose up --build prod` |
 | Built from | `docker/Dockerfile.dev`: only Node, pnpm, and the PostgreSQL client. Your checkout is mounted in | `docker/Dockerfile`, the one CI and Fly build, with the built app copied in |
 | Serves | Vite on <http://localhost:5173>, forwarding `/api` to the API on port 8080 | One container serving the frontend and the API from one origin, on <http://localhost:8081> |
-| `NODE_ENV` | `development` | `production` |
+| API | Express | [Python](#the-python-api) |
 | For | Day-to-day work | Checking the production build without deploying |
 
 Some faults show only on the local prod image, because only it builds and

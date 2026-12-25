@@ -135,14 +135,13 @@ services:
     command: pnpm run docs:check
 
   # The deployment image, for checking it locally before pushing it anywhere.
-  # Unlike the services above it has no bind mount and no pnpm: it runs the
-  # built bundle exactly as a container host would. See docs/pipeline.md.
+  # Unlike the services above it runs the Python API, from its own copy of the
+  # code, exactly as a container host would. See docs/pipeline.md.
   #
   #   docker compose up --build prod   # http://localhost:8081
   #
-  # The public site needs seeded content to look like anything, and seeding only
-  # runs when NODE_ENV=development, so point this at the development database
-  # after `docker compose up api` has populated it.
+  # It adds no sample content, and the public site looks empty without some, so
+  # it uses the development database (docs/local-docker.md, "The Python API").
   prod:
     profiles: ["tools"]
     build:
@@ -159,9 +158,8 @@ services:
       # without it every credentialed request is rejected — the enquiry POST
       # included.
       TRUSTED_ORIGINS: http://localhost:8081
-    env_file:
-      - path: .env
-        required: false
+      # Without a key the server doesn't start. Compose reads .env for this too.
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-sk_test_00000000000000000000000000000000}
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
