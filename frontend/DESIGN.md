@@ -536,12 +536,12 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
 - **Logo hover:** the disc and the wordmark lift to Indigo Lift together,
   like the buttons.
 - **Mobile:** a toggle opens a 20px-cornered white card under the bar.
-- **Logo mark:** the disc holds two hand-drawn ticks that make a "w", thick
-  on the downstroke and thin on the flick up, as a teacher marks work
-  (`src/components/layout/LogoMark.tsx`). The wordmark beside it spells the
-  name in full, so the disc is hidden from screen readers.
-- **Favicon:** the same disc and ticks (`public/favicon.svg`, with heavier
-  strokes so the flicks show at 16px), swapping to a white disc with indigo
+- **Logo mark:** the disc holds two hand-drawn ticks that make a "w" in
+  one even line, as a teacher marks work; the last flick tapers to a point at
+  the disc's edge (`src/components/layout/LogoMark.tsx`). The wordmark beside
+  it spells the name in full, so the disc is hidden from screen readers.
+- **Favicon:** the same disc and ticks (`public/favicon.svg`, with a heavier
+  line so it shows at 16px), swapping to a white disc with indigo
   ticks in a dark browser theme, like the footer's.
 
 ### Footer

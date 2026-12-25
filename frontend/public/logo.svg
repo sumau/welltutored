@@ -4,10 +4,8 @@
   <circle cx="36" cy="36" r="28" fill="#231E4D"/>
   <g clip-path="url(#edge)">
     <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8) scale(1.4)">
-      <path d="M7.8 19.5 L11.8 26.3" stroke-width="3.8"/>
-      <path d="M11.8 26.3 Q13.6 21.6 17 19.5" stroke-width="2.2"/>
-      <path d="M17 19.5 L22 27" stroke-width="3.8"/>
-      <path d="M22 27 Q25.5 16.5 32.5 10.5 L37 6.6" stroke-width="2.2"/>
+      <path d="M7.8 19.5 L11.8 26.3 Q13.6 21.6 17 19.5 L22 27" stroke-width="3.2"/>
+      <path d="M20.482 26.494 L22.777 21.910 L25.473 17.497 L28.563 13.463 L32.040 10.012 L34.400 8.146 L36.738 6.298 A0.4 0.4 0 0 1 37.262 6.902 L35.100 8.954 L32.960 10.988 L29.949 14.575 L27.377 18.653 L25.235 23.028 L23.518 27.506 A1.6 1.6 0 0 1 20.482 26.494 Z" fill="#FFFFFF" stroke="none"/>
     </g>
   </g>
   <text x="76" y="44" font-family="'Instrument Sans', Arial, sans-serif" font-size="25" font-weight="700" fill="#231E4D">well tutored</text>
