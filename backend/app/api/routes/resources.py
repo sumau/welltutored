@@ -9,6 +9,7 @@ from app.api.deps import SessionDep
 from app.api.invalid_request import invalid_request_says
 from app.api.presenters import to_public_resource
 from app.api.schemas import PublicResourceDetail, PublicResourceSection, ResourcePage
+from app.core.db import MAX_INTEGER
 from app.crud.resources import (
     find_published_resource,
     list_published_resources,
@@ -25,7 +26,7 @@ def list_resources(
     # SkipJsonSchema: a web address can't hold a null, so the contract shouldn't offer one.
     subject: str | SkipJsonSchema[None] = None,
     query: str | SkipJsonSchema[None] = None,
-    page: Annotated[int, Query(ge=1)] = 1,
+    page: Annotated[int, Query(ge=1, le=MAX_INTEGER)] = 1,
     page_size: Annotated[int, Query(alias="pageSize", ge=1, le=24)] = 9,
 ) -> ResourcePage:
     rows, total = search_published_resources(session, subject, query, page, page_size)

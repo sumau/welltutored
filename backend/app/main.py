@@ -17,6 +17,7 @@ from app.api.middleware import BodySizeLimit, TrustedOriginsOnly, json_for_unexp
 from app.api.public_origin import get_public_origin, redirect_to_public_origin
 from app.api.routes import enquiries, health, resources, services, subjects, tutors, workspace
 from app.api.schemas import Error
+from app.core.config import serves_api_docs
 from app.core.logs import configure_logging, log_request
 
 
@@ -38,7 +39,9 @@ app = FastAPI(
     title="Well Tutored",
     generate_unique_id_function=operation_id,
     docs_url="/api/docs",
-    openapi_url="/api/openapi.json",
+    redoc_url=None,  # a second docs page, which nobody uses
+    # Without this address, FastAPI serves no docs page either.
+    openapi_url="/api/openapi.json" if serves_api_docs() else None,
     lifespan=lifespan,
     # The first is the outermost: it sees a request first and its response last.
     middleware=[

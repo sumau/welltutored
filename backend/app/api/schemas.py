@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 from pydantic.alias_generators import to_camel
 
+from app.core.db import MAX_INTEGER
 from app.domain.enquiries import DeliveryStatus
 from app.domain.resources import ResourceType
 from app.domain.services import NOTE_MAX_LENGTH, Intake, PriceUnit, WayToLearn
@@ -286,8 +287,8 @@ class WorkspaceResourceUpdate(WorkspaceResourceInput):
 
 
 # Strict, because "60" and true would otherwise be accepted as numbers.
-type AtLeastOne = Annotated[StrictInt, Field(ge=1)]
-type NotNegative = Annotated[StrictInt, Field(ge=0)]
+type AtLeastOne = Annotated[StrictInt, Field(ge=1, le=MAX_INTEGER)]
+type NotNegative = Annotated[StrictInt, Field(ge=0, le=MAX_INTEGER)]
 # Only the shape is checked here. The route says when it isn't a real day.
 type ServiceDay = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
@@ -340,4 +341,4 @@ class TutorStubInput(ApiModel):
 
 class WorkspaceAccountUpdate(ApiModel):
     role: WorkspaceRole
-    tutor_id: StrictInt | None = None
+    tutor_id: AtLeastOne | None = None

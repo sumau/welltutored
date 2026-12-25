@@ -203,6 +203,7 @@ def test_assignments_that_are_refused(
         400,
         "Pending accounts cannot have a tutor profile.",
     )
+    assert change(grace.id, role="tutor", tutorId=2_147_483_648) == check
     assert change(grace.id, role="tutor", tutorId=999_999_999) == (400, "Tutor profile not found.")
     assert change(grace.id, role="tutor", tutorId=ada) == (
         400,

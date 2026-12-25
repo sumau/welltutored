@@ -1,5 +1,6 @@
 """Every setting the API reads from its environment. Mirrors src/core/config.ts."""
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -30,3 +31,10 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]  # the environment supplies the key
+
+
+def serves_api_docs() -> bool:
+    """Only where there is no Public Origin, so not in production. Not one of the
+    Settings, because the app asks while it is being created, when there may be no
+    Clerk key: the tests and `app.openapi` create it without one."""
+    return not os.environ.get("PUBLIC_ORIGIN", "").strip()
