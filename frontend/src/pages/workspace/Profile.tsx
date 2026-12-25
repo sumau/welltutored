@@ -1,6 +1,6 @@
-import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
+  type WorkspaceSession,
   useGetWorkspaceSession,
   useUpdateWorkspaceProfile,
   useDiscardWorkspaceProfileDraft,
@@ -195,7 +195,7 @@ export default function WorkspaceProfile() {
               ? "Profile published just now."
               : "Profile draft saved successfully.";
           toast.success(message);
-          queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), (old: any) =>
+          queryClient.setQueryData<WorkspaceSession>(getGetWorkspaceSessionQueryKey(), (old) =>
             old ? { ...old, tutor: updatedTutor } : old,
           );
           if (statusOverride === "published") {
@@ -305,7 +305,7 @@ export default function WorkspaceProfile() {
   const discardSavedDraft = () => {
     discardDraft.mutate(undefined, {
       onSuccess: (publishedTutor) => {
-        queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), (old: any) =>
+        queryClient.setQueryData<WorkspaceSession>(getGetWorkspaceSessionQueryKey(), (old) =>
           old ? { ...old, tutor: publishedTutor } : old,
         );
         invalidatePublicTutorQueries(queryClient, publishedTutor.slug);

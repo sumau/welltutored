@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { EnquiryStep } from "@/lib/enquiry-steps";
 
 // The enquiry steps. As columns, for Home, they are centred under a large

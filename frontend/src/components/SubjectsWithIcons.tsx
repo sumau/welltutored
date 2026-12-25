@@ -1,4 +1,3 @@
-import * as React from "react";
 import { subjectIcon } from "@/lib/subject-icons";
 
 // A Tutor's subjects in her order, each with its icon just before it, as on

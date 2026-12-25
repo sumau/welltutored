@@ -1,8 +1,8 @@
 // Generates the React Query hooks in src/client/generated from the contract
 // FastAPI writes, backend/openapi.json. How to change the API is in
 // docs/api-contract.md.
-import { defineConfig, InputTransformerFn } from "orval";
-import path from "path";
+import { defineConfig, type InputTransformerFn } from "orval";
+import path from "node:path";
 
 const contract = path.resolve(import.meta.dirname, "..", "backend", "openapi.json");
 const apiClientReactSrc = path.resolve(import.meta.dirname, "src", "client");

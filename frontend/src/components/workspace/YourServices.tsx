@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Link } from "wouter";
 import { format, parseISO } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";

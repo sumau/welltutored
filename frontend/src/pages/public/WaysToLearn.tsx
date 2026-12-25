@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Link } from "wouter";
 import { useListWaysToLearn } from "@/client";
 import { ErrorState } from "@/components/ErrorState";

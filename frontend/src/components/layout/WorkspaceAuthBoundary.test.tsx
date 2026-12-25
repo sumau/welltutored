@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { WorkspaceAuthBoundaryView } from "./WorkspaceAuthBoundary";
 import type { WorkspaceSession } from "@/client";

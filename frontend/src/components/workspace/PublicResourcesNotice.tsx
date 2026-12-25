@@ -1,4 +1,3 @@
-import * as React from "react";
 import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 
 export function PublicResourcesNotice() {

@@ -1,5 +1,3 @@
-import * as React from "react";
-
 // The mark inside the round logo disc: two hand-drawn ticks that make a "w",
 // as a teacher marks work. The first tick is a step smaller than the second.
 // The "w" is one line of even weight, and the last flick leaves the bottom of

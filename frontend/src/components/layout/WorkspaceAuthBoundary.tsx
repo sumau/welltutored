@@ -1,5 +1,4 @@
-import * as React from "react";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { type WorkspaceSession, useGetWorkspaceSession } from "@/client";
 import { AlertCircle, Clock3 } from "lucide-react";
 import { useAuth, useClerk } from "@clerk/react";

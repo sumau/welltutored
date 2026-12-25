@@ -263,6 +263,7 @@
   }
 }
 
+/* biome-ignore-start lint/complexity/noImportantStyles: these have to beat every other rule. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -273,3 +274,4 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: these have to beat every other rule. */

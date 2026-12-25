@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { FormControl } from "@/components/ui/form";
 import {
   Select,
@@ -44,7 +44,7 @@ export function SubjectPicker({
         );
         return (
           <Select
-            key={position}
+            key={label}
             value={chosen ?? ""}
             onValueChange={(choice) =>
               onChange(chooseSubject(value, position, choice === NONE ? null : choice))

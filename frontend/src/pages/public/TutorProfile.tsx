@@ -1,5 +1,5 @@
 import { useParams } from "wouter";
-import * as React from "react";
+import type * as React from "react";
 import {
   useGetTutor,
   getGetTutorQueryKey,
@@ -105,6 +105,7 @@ export function TutorBackground({ tutor }: { tutor: Tutor }) {
             >
               {backgroundEntries(row.text).map((entry, index) => (
                 <div
+                  // biome-ignore lint/suspicious/noArrayIndexKey: entries can repeat, and never reorder.
                   key={index}
                   className="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-[22px] gap-y-[2px]"
                 >
@@ -232,6 +233,7 @@ export function TutorTeachingPoints({ tutor }: { tutor: Tutor }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
           {points.map((point, index) => (
             <article
+              // biome-ignore lint/suspicious/noArrayIndexKey: titles can repeat, and points never reorder.
               key={`${point.title}-${index}`}
               className="note-card px-[22px] pt-[20px] pb-[18px]"
               style={
@@ -383,7 +385,11 @@ export default function TutorProfile() {
         <BackLink />
         <div className="hidden sm:flex items-center gap-6">
           {PUBLIC_RESOURCES_ENABLED && tutor.resources.length > 0 && (
-            <button onClick={() => jumpTo("resources")} className="hover:text-foreground">
+            <button
+              type="button"
+              onClick={() => jumpTo("resources")}
+              className="hover:text-foreground"
+            >
               Her resources
             </button>
           )}

@@ -1,5 +1,5 @@
-import path from "path";
-import { mkdir, writeFile } from "fs/promises";
+import path from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
