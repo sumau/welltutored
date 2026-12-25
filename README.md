@@ -29,6 +29,7 @@ docker compose up -d db
 docker compose run --rm migrate     # create the tables
 docker compose up -d web
 
+uv sync                             # install the Python packages and tools
 cd backend
 uv run python -m scripts.seed       # add illustrative tutors, resources and Services
 uv run fastapi dev app/main.py
@@ -73,7 +74,7 @@ The project is built with:
 - API: Python 3.14, FastAPI
 - DB: PostgreSQL + SQLModel, with Alembic for migrations
 - API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
-- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend and `scripts`
+- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend and the smoke checks
 
 ## Layout
 
@@ -92,7 +93,8 @@ The project is built with:
 | `backend/migrations` | Schema changes, one file each |
 | `backend/scripts` | Commands for developers: write `backend/openapi.json`, add sample content to a local database |
 | `backend/tests` | Backend tests, mirroring `backend/app` and `backend/scripts` |
-| `scripts` | Smoke checks and the Docs Check, a folder each, and the script that regenerates the frontend's API code |
+| `pyproject.toml` | Python tools for the whole repository and their settings. It makes the repository one uv workspace, so `uv.lock` and `.venv` are here too, not in `backend` |
+| `scripts` | What covers the whole repository: the Docs Check and its tests, the smoke checks, and the script that regenerates the frontend's API code |
 
 What each backend folder is for is in
 [docs/architecture.md](docs/architecture.md#backend-layout).
@@ -102,17 +104,18 @@ What each backend folder is for is in
 On the host, from `backend/`:
 
 - `uv run fastapi dev app/main.py` — run the API server
-- `uv run pytest` — run its tests
+- `uv run pytest` — run its tests, after a `uv sync` from the root ([docs/code-checks.md](docs/code-checks.md#api-server))
 
 On the host, from the root:
 
+- `uv run python -m scripts.docs_check` — run the [Docs Check](docs/code-checks.md#the-docs-check)
 - `scripts/generate-client.sh` — regenerate the API contract and the frontend's hooks ([docs/api-contract.md](docs/api-contract.md))
 - `docker compose run --rm migrate` — apply migrations to the local database ([docs/schema-changes.md](docs/schema-changes.md) has the live one)
 
 Inside the containers, prefixed with `docker compose exec web`:
 
-- `pnpm run typecheck` — typecheck the frontend and the scripts
-- `pnpm run build` — docs check + typecheck + build the frontend
+- `pnpm run typecheck` — typecheck the frontend and the smoke checks
+- `pnpm run build` — typecheck + build the frontend
 
 The test commands are in [docs/code-checks.md](docs/code-checks.md), and the
 smoke checks in [docs/smoke-checks.md](docs/smoke-checks.md).

@@ -54,8 +54,8 @@ before that first session.
 
 ## Make a change
 
-Everything runs in containers, except the API, which uses uv on the host; there
-is no host Node, pnpm or PostgreSQL. See
+Everything runs in containers, except the Python code, which uses uv on the host;
+there is no host Node, pnpm or PostgreSQL. See
 [docs/local-docker.md](docs/local-docker.md).
 
 - Branch from an up-to-date `main`, one branch per pull request.
@@ -81,11 +81,10 @@ is no host Node, pnpm or PostgreSQL. See
 
 ## Prepare a pull request
 
-- The checks in CI's `verify` job are green: `docker compose run --rm verify`,
-  and the API's own, from `backend/`
-  ([docs/code-checks.md](docs/code-checks.md)).
-  For a change to Markdown files alone, `docker compose run --rm docs-check`
-  is enough: it runs only the Docs Check, as CI does for that change.
+- The checks in CI's `verify` job are green
+  ([docs/code-checks.md](docs/code-checks.md) lists the commands).
+  For a change to Markdown files alone, the Docs Check is enough, as it is in
+  CI: `uv run python -m scripts.docs_check`.
   The smokes against the production image run in CI
   ([docs/pipeline.md](docs/pipeline.md)).
 - For a UI or build change, click through the running app as well
@@ -102,9 +101,8 @@ is no host Node, pnpm or PostgreSQL. See
   `docker/Dockerfile` and `docker/Dockerfile.dev` pin the matching pnpm; change
   all three together or the deploy fails on a lockfile it didn't expect.
 - **Documentation is validated.** The
-  [Docs Check](docs/code-checks.md#the-docs-check) runs as part of
-  `pnpm run build`, so a broken doc fails CI's `verify` job and blocks the
-  deploy.
+  [Docs Check](docs/code-checks.md#the-docs-check) is a step of CI's `verify`
+  job, so a broken doc blocks the merge.
 
 ## Schema changes
 

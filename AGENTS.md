@@ -12,20 +12,20 @@ file covers only what differs when working through a coding agent.
 
 ## Running things here
 
-The API runs on the host with uv. Everything else runs in containers: there is
-no host Node, pnpm, or PostgreSQL.
+The API and the Python scripts run on the host with uv. Everything else runs in
+containers: there is no host Node, pnpm, or PostgreSQL.
 [docs/local-docker.md](docs/local-docker.md) has the full workflow; the short
 version:
 
 ```
 docker compose up -d db web        # http://localhost:5173
 docker compose run --rm migrate    # apply migrations to the local database
-docker compose run --rm verify     # frontend, scripts and docs checks
+docker compose run --rm verify     # frontend checks and the smokes' tests
+uv run python -m scripts.docs_check            # the Docs Check
 cd backend && uv run fastapi dev app/main.py   # the API
 ```
 
-The API's own checks are in
-[docs/code-checks.md](docs/code-checks.md#api-server).
+The Python checks are in [docs/code-checks.md](docs/code-checks.md).
 
 So the `pnpm` commands in `README.md` are correct but need a prefix: `docker
 compose exec web <command>` against a running service, or `docker compose run
@@ -38,8 +38,8 @@ merges. Open the pull request, and when it is ready, say so.
 
 ## This file is not validated
 
-`pnpm run docs:check` checks `README.md`, `CONTRIBUTING.md`, `GLOSSARY.md` and
-`docs/`, but not this file. Claims here are unverified, so keep them few.
+The Docs Check covers `README.md`, `CONTRIBUTING.md`, `GLOSSARY.md` and `docs/`,
+but not this file. Claims here are unverified, so keep them few.
 
 ## Agent skills
 

@@ -66,14 +66,17 @@ services:
   migrate:
     image: ghcr.io/astral-sh/uv:0.11.6-python3.14-trixie-slim
     profiles: ["tools"]
-    working_dir: /app
-    # Read-only, so nothing here leaves root-owned files in the checkout.
+    working_dir: /app/backend
+    # Read-only, so nothing here leaves root-owned files in the checkout. Only
+    # what it needs, so the settings can't pick up the checkout's .env.
     volumes:
-      - ./backend:/app:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./uv.lock:/app/uv.lock:ro
+      - ./backend:/app/backend:ro
       - uv-cache:/root/.cache/uv
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
-      # Not the host's .venv, which the mount brings with it.
+      # Outside /app, where the project's own .venv would go.
       UV_PROJECT_ENVIRONMENT: /tmp/venv
       UV_LINK_MODE: copy
     depends_on:
@@ -81,8 +84,8 @@ services:
         condition: service_healthy
     command: uv run --locked --no-dev alembic upgrade head
 
-  # Runs `pnpm run verify`: the frontend's checks, the scripts' and the docs', as
-  # CI's verify job does. The API's checks run on the host (docs/code-checks.md).
+  # Runs `pnpm run verify`: the frontend's checks and the smokes' tests, as CI's
+  # verify job does. The Python checks run on the host (docs/code-checks.md).
   verify:
     <<: *node
     profiles: ["tools"]
@@ -90,16 +93,6 @@ services:
       deps:
         condition: service_completed_successfully
     command: pnpm run verify
-
-  # Runs only `pnpm run docs:check`: what CI's verify job runs on a change to
-  # Markdown files alone.
-  docs-check:
-    <<: *node
-    profiles: ["tools"]
-    depends_on:
-      deps:
-        condition: service_completed_successfully
-    command: pnpm run docs:check
 
   # The deployment image, for checking it locally before pushing it anywhere.
   # Unlike the local stack it serves the frontend and the API together, from its

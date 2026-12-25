@@ -10,8 +10,8 @@ host. The API runs on the host.
 
 - Docker with Compose v2, on Linux. The `web` service uses the host's network,
   which Docker Desktop on other systems has to have turned on.
-- [uv](https://docs.astral.sh/uv/), which installs Python and the API's
-  packages.
+- [uv](https://docs.astral.sh/uv/), which installs Python, the API's packages
+  and the tools that check it.
 
 ## First run
 
@@ -22,6 +22,7 @@ docker compose up -d db
 docker compose run --rm migrate     # creates the tables
 docker compose up -d web            # the frontend
 
+uv sync                             # installs the Python packages and tools
 cd backend
 uv run python -m scripts.seed       # adds sample content
 uv run fastapi dev app/main.py      # the API, until you press Ctrl+C
@@ -50,12 +51,11 @@ docker compose up -d db web         # start the database and the frontend
 docker compose logs -f web          # follow the frontend's logs
 docker compose down                 # stop, keeping the database
 docker compose down -v              # stop and discard the database
-docker compose run --rm verify      # the frontend, scripts and docs checks
-docker compose run --rm docs-check  # only the Docs Check, for a Markdown-only change
+docker compose run --rm verify      # the frontend's checks and the smokes' tests
 ```
 
-and, from `backend/`, `uv run fastapi dev app/main.py` for the API. Its own
-checks are in [code-checks.md](code-checks.md#api-server).
+and, from `backend/`, `uv run fastapi dev app/main.py` for the API. The Python
+checks are in [code-checks.md](code-checks.md).
 
 Both reload when you save a file: the repository is bind-mounted into the `web`
 container, and the API reads it directly.

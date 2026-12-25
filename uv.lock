@@ -6,6 +6,18 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 
+[manifest]
+members = [
+    "welltutored-backend",
+]
+
+[manifest.dependency-groups]
+dev = [
+    { name = "mypy", specifier = ">=2.5.0" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "ruff", specifier = ">=0.17.8" },
+]
+
 [[package]]
 name = "agent-detector"
 version = "2.0.0"
@@ -1887,7 +1899,7 @@ wheels = [
 [[package]]
 name = "welltutored-backend"
 version = "0.0.0"
-source = { virtual = "." }
+source = { virtual = "backend" }
 dependencies = [
     { name = "alembic" },
     { name = "clerk-backend-api" },
@@ -1895,13 +1907,6 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
     { name = "sqlmodel" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -1912,11 +1917,4 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.11" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "sqlmodel", specifier = ">=0.0.51" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=2.5.0" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "ruff", specifier = ">=0.17.8" },
 ]

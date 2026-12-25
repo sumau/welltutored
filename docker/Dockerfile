@@ -30,7 +30,7 @@ WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
 
-# Not `pnpm run build`: docs:check and the full typecheck are CI's job
+# Not `pnpm run build`: the full typecheck is CI's job
 # (.github/workflows/ci.yml).
 RUN pnpm --filter @welltutored/frontend run build
 
@@ -43,8 +43,10 @@ WORKDIR /app
 
 # The packages before the code, so a code change reuses this layer. Compiling them
 # to bytecode now makes the server start faster.
-COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --locked --no-dev --no-cache --compile-bytecode
+# --no-dev leaves out the repository's tools, which the root pyproject.toml lists.
+COPY pyproject.toml uv.lock ./
+COPY backend/pyproject.toml ./backend/
+RUN uv sync --locked --package welltutored-backend --no-dev --no-cache --compile-bytecode
 
 COPY backend/app ./app
 COPY --from=frontend /app/frontend/dist/public ./web

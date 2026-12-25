@@ -66,7 +66,7 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 | Check | Runs against | When | Covers |
 |---|---|---|---|
-| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | Tests (including `test:smoke`), API codegen, typecheck, build, docs, CSS budget, and the [API's checks](code-checks.md#api-server) |
+| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | The [Docs Check](code-checks.md#the-docs-check), tests (including `test:smoke`), API codegen, typecheck, build, CSS budget, and the checks on the [Python scripts](code-checks.md#repository-scripts) and the [API](code-checks.md#api-server) |
 | [CI Smoke](#the-ci-smoke) (`ci-smoke` job) | A throwaway build of the production image, with a seeded throwaway database and the Clerk development instance | Every PR that isn't a draft and changes more than Markdown | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Workspace](smoke-checks.md#the-workspace-smoke) Smokes. A PR from a fork skips the Workspace Smoke |
 | [Health Check](#blue-green-deploys) (`/api/healthz`) | The new Fly machine | During a [Deploy](#the-deploy-job), before it takes traffic | Process up, database answers `SELECT 1` within 3s |
 | [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Domain](smoke-checks.md#the-domain-smoke) Smokes |
@@ -74,14 +74,17 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 ## Deterministic CI validation
 
-The `verify` job is the deterministic quality gate. It has two parts, neither of
-which depends on a running dev stack or a deployed URL:
+The `verify` job is the deterministic quality gate. It has four parts, none of
+which depends on a running dev stack or a deployed URL. In order:
 
-- `pnpm run verify`: the frontend's and the scripts' tests, `pnpm run build`
-  (which runs the [Docs Check](code-checks.md#the-docs-check) and the typecheck)
-  and the CSS budget, stopping at the first failure. The steps and their order
-  are `verify` in the root `package.json`.
-- The [API's checks](code-checks.md#api-server): lint, typecheck and tests.
+- The [Docs Check](code-checks.md#the-docs-check), on every pull request.
+- `pnpm run verify`: the frontend's and the smokes' tests, the API codegen
+  check, `pnpm run build` (which typechecks first) and the CSS budget, stopping
+  at the first failure. The steps and their order are `verify` in the root
+  `package.json`.
+- The [Python scripts' checks](code-checks.md#repository-scripts): lint, typecheck
+  and tests.
+- The [API's checks](code-checks.md#api-server): the same three.
 
 [code-checks.md](code-checks.md) explains each.
 
@@ -119,8 +122,8 @@ platform's native binaries from the lockfile. And pnpm is installed from the
 workflow adds no copy of the pin. `docker/Dockerfile` and
 `docker/Dockerfile.dev` each repeat it.
 
-`docs:check` also reads the workflows' `run:` steps and validates the `pnpm`
-scripts they name, so a renamed script can't reach a deploy job that calls it.
+The Docs Check also reads the workflows and validates the `pnpm` scripts and the
+Python modules they run, so a renamed one can't reach a deploy job that calls it.
 
 Only the `ci-smoke` job has Clerk credentials; see
 [Credentials](#credentials) for why.
@@ -128,15 +131,16 @@ Only the `ci-smoke` job has Clerk credentials; see
 ### Markdown-only pull requests
 
 The `changes` job lists a pull request's files. When every one is Markdown,
-`verify` runs only `pnpm run docs:check`, the only part of it that reads
-Markdown, and `ci-smoke` is skipped.
+`verify` runs only the Docs Check, the only part of it that reads Markdown, and
+doesn't install Node or its packages. `ci-smoke` is skipped.
 
 A path filter on the workflow (`paths-ignore`) can't do this. A workflow it
 skips never reports its checks, and GitHub leaves a required check that never
 reports pending, which blocks the merge. A job skipped with `if:` reports
 skipped, which counts as passing. So `verify` skips steps rather than the job,
-or a broken doc could merge, and both jobs run in full if `changes` fails,
-rather than being skipped with it. GitHub's
+or a broken doc could merge, and the Docs Check is a step with no condition.
+Both jobs run in full if `changes` fails, rather than being skipped with it.
+GitHub's
 [troubleshooting page](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks#handling-skipped-but-required-checks)
 has the rules.
 

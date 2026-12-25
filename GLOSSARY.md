@@ -181,7 +181,7 @@ _Avoid_: Enquiry browser check, form test
 
 **Docs Check**:
 The check, before merge, that the docs' mechanical claims hold: the ones a
-parser can verify against the repository. It blocks the build.
+parser can verify against the repository. It blocks the merge.
 _Avoid_: Docs lint, link check
 
 **Docs Review**:

@@ -1,6 +1,6 @@
 # Runs on every pull request: deterministic repository verification, as
-# defined by `pnpm run verify` and the Python checks after it, and the CI Smoke
-# against the production image.
+# defined by the Docs Check, `pnpm run verify` and the other Python checks, and
+# the CI Smoke against the production image.
 # Both are required checks, so keep their names. A change to Markdown files
 # alone runs only the Docs Check, and no CI Smoke. A merge to main runs
 # deploy.yml instead, not these again.
@@ -62,18 +62,33 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # setup-uv publishes no major-version tag to follow.
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      # From the root, not backend/ (docs/code-checks.md#api-server).
+      - name: Install the Python packages
+        run: uv sync --locked
+
+      # The steps down to here run on every change, so they have no `if`. This is
+      # the only check a change to Markdown files alone gets.
+      - name: Docs Check
+        run: uv run python -m scripts.docs_check
+
       # No version here on purpose: the action reads the "packageManager" pin
       # from package.json, which docker/Dockerfile.dev also tracks. One pin,
       # three environments.
       - uses: pnpm/action-setup@v6
+        if: env.CODE == 'true'
 
       # Must come after pnpm/action-setup so `cache: pnpm` can find the store.
       - uses: actions/setup-node@v7
+        if: env.CODE == 'true'
         with:
           node-version: 24
           cache: pnpm
 
       - name: Install dependencies
+        if: env.CODE == 'true'
         run: pnpm install --frozen-lockfile
 
       # The steps and their order are `verify` in the root package.json.
@@ -81,28 +96,23 @@ jobs:
         if: env.CODE == 'true'
         run: pnpm run verify
 
-      # setup-uv publishes no major-version tag to follow.
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Verify the Python scripts
         if: env.CODE == 'true'
-        with:
-          working-directory: backend
+        run: |
+          uv run ruff check scripts
+          uv run ruff format --check scripts
+          uv run mypy
+          uv run pytest
 
       # The tests create their own database on the postgres service above.
       - name: Verify the Python backend
         if: env.CODE == 'true'
         working-directory: backend
         run: |
-          uv sync --locked
           uv run ruff check
           uv run ruff format --check
           uv run mypy
           uv run pytest
-
-      # Markdown alone: the Docs Check is the only part of `verify` that reads
-      # it.
-      - name: Docs Check
-        if: env.CODE != 'true'
-        run: pnpm run docs:check
 
   # Lists the PR's changed files, so verify can run only the Docs Check, and
   # ci-smoke can skip, on a change that touches only Markdown.
@@ -180,8 +190,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          working-directory: backend
+
+      # From the root, like `verify`: the two jobs share one uv cache.
+      - name: Install the Python packages
+        run: uv sync --locked
 
       # The migrations and the sample content aren't in the image, so both run from
       # the checkout. seed.py reads the app's settings, which need a Clerk key, but
@@ -191,7 +203,6 @@ jobs:
         env:
           CLERK_SECRET_KEY: sk_test_00000000000000000000000000000000
         run: |
-          uv sync --locked
           uv run alembic upgrade head
           uv run python -m scripts.seed
 
