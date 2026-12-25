@@ -29,6 +29,7 @@ docker compose up -d db
 docker compose run --rm migrate     # create the tables
 docker compose up -d web
 
+uv sync                             # install the Python packages and tools
 cd backend
 uv run python -m scripts.seed       # add illustrative tutors, resources and Services
 uv run fastapi dev app/main.py
@@ -103,7 +104,7 @@ What each backend folder is for is in
 On the host, from `backend/`:
 
 - `uv run fastapi dev app/main.py` — run the API server
-- `uv run pytest` — run its tests
+- `uv run pytest` — run its tests, after a `uv sync` from the root ([docs/code-checks.md](docs/code-checks.md#api-server))
 
 On the host, from the root:
 

@@ -10,8 +10,8 @@ host. The API runs on the host.
 
 - Docker with Compose v2, on Linux. The `web` service uses the host's network,
   which Docker Desktop on other systems has to have turned on.
-- [uv](https://docs.astral.sh/uv/), which installs Python and the API's
-  packages.
+- [uv](https://docs.astral.sh/uv/), which installs Python, the API's packages
+  and the tools that check it.
 
 ## First run
 
@@ -22,6 +22,7 @@ docker compose up -d db
 docker compose run --rm migrate     # creates the tables
 docker compose up -d web            # the frontend
 
+uv sync                             # installs the Python packages and tools
 cd backend
 uv run python -m scripts.seed       # adds sample content
 uv run fastapi dev app/main.py      # the API, until you press Ctrl+C

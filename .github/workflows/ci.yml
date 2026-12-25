@@ -85,7 +85,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         if: env.CODE == 'true'
 
-      # From the root: from backend/ it would leave out ruff, mypy and pytest.
+      # From the root, not backend/ (docs/code-checks.md#api-server).
       - name: Install the Python packages
         if: env.CODE == 'true'
         run: uv sync --locked
@@ -183,6 +183,10 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.4.2
 
+      # From the root, like `verify`: the two jobs share one uv cache.
+      - name: Install the Python packages
+        run: uv sync --locked
+
       # The migrations and the sample content aren't in the image, so both run from
       # the checkout. seed.py reads the app's settings, which need a Clerk key, but
       # it never calls Clerk.
@@ -191,7 +195,6 @@ jobs:
         env:
           CLERK_SECRET_KEY: sk_test_00000000000000000000000000000000
         run: |
-          uv sync --locked
           uv run alembic upgrade head
           uv run python -m scripts.seed
 

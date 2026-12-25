@@ -39,9 +39,9 @@ package script names that tool's test files.
 ### API server
 
 The API's checks run on the host with [uv](https://docs.astral.sh/uv/), against
-the `db` service. Install the packages with `uv sync` from the root. Run from
-`backend/`, it leaves out pytest, mypy and ruff, which the root `pyproject.toml`
-lists, and removes them if they are there. Then, from `backend/`:
+the `db` service. Install the packages with `uv sync` from the root, not from
+`backend/`: there, uv 0.13 and later install only what the API needs, without
+pytest, mypy and ruff. Then, from `backend/`:
 
 ```sh
 uv run pytest
