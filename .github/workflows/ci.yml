@@ -193,7 +193,7 @@ jobs:
         run: |
           uv sync --locked
           uv run alembic upgrade head
-          uv run python seed.py
+          uv run python -m scripts.seed
 
       # The Workspace Smoke uses the Clerk development instance's keys, here and
       # nowhere else: `verify` stays free of Clerk secrets. A production key

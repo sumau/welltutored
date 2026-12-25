@@ -223,7 +223,7 @@ In this order, so the server's key and the bundle's key change in one deploy:
 
 ## Content
 
-The sample content comes only from running `backend/seed.py`, which is for local
+The sample content comes only from running `backend/scripts/seed.py`, which is for local
 databases. So a fresh Deployment database has no tutors or resources and the public directory renders empty.
 [Deploy](../GLOSSARY.md#delivery) empty and create content through `/workspace`.
 Two things behave differently until there is a published

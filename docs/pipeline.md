@@ -156,7 +156,7 @@ Dockerfile or a startup failure would first show up in `flyctl deploy` after
 the merge.
 
 It creates the tables in a throwaway `postgres:16` database with Alembic, adds
-the sample content with `backend/seed.py`, builds `docker/Dockerfile` with the
+the sample content with `backend/scripts/seed.py`, builds `docker/Dockerfile` with the
 development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image, and runs
 the [Public Site Smoke](smoke-checks.md#the-public-site-smoke),
 `pnpm smoke:public-site`, against it. Two browser checks follow, with the

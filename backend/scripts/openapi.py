@@ -1,6 +1,6 @@
 """Writes the API contract, openapi.json, from the routes and schemas.
 
-Run it after changing either: `uv run python -m app.openapi`. The frontend's hooks
+Run it after changing either: `uv run python -m scripts.openapi`. The frontend's hooks
 are generated from the file (docs/api-contract.md).
 """
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.main import app
 
-CONTRACT = Path(__file__).parent.parent / "openapi.json"
+CONTRACT = Path(__file__).parents[1] / "openapi.json"
 
 
 def contract() -> str:

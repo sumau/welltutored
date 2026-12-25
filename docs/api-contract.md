@@ -38,7 +38,7 @@ flowchart LR
   check["API codegen check"] -. "regenerates and compares" .-> hooks
 ```
 
-Two checks keep the chain whole: `backend/tests/test_openapi.py` fails when the
+Two checks keep the chain whole: `backend/tests/scripts/test_openapi.py` fails when the
 contract is out of date with the Python, and
 [the API codegen check](code-checks.md#the-api-codegen-check) fails when the
 hooks are out of date with the contract. Typecheck then fails wherever the

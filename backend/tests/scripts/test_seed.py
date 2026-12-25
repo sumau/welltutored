@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, col, func, select
 
 from app.models import Resource, Service, Tutor
-from seed import add_sample_content, sample_tutors
+from scripts.seed import add_sample_content, sample_tutors
 
 
 def row_counts(session: Session) -> list[int]:

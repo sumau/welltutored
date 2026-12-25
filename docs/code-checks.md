@@ -157,7 +157,7 @@ afterwards, so it never edits files itself. An Orval upgrade that changes the
 output's formatting trips it too; regenerate in the upgrade's pull request.
 
 `backend/openapi.json` is itself generated, from the Python code. A test in
-[the API's suite](#api-server), `backend/tests/test_openapi.py`, checks that it is
+[the API's suite](#api-server), `backend/tests/scripts/test_openapi.py`, checks that it is
 up to date, so `docker compose run --rm verify` doesn't.
 
 ## Bundle size

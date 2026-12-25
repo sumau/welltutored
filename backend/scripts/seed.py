@@ -1,7 +1,7 @@
 """Sample Tutors, Resources and Services for a local database.
 
 It is outside app/ because production never needs it.
-Run it once the tables exist: `uv run python seed.py`. It adds only what is
+Run it once the tables exist: `uv run python -m scripts.seed`. It adds only what is
 missing, so running it again neither duplicates anything nor undoes your changes.
 """
 
