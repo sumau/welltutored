@@ -38,6 +38,11 @@ router.get(["/workspace/resources", "/workspace/articles"], async (req, res): Pr
   const account = await workspaceAccount(req, res);
   if (!account || !requireApproved(account, res)) return;
 
+  // Without a tutor id the query lists everyone's, which only the owner may see.
+  if (account.tutorId === null && account.role !== "owner") {
+    res.json(ListWorkspaceResourcesResponse.parse([]));
+    return;
+  }
   const rows = await listWorkspaceResources(account.tutorId);
   res.json(
     ListWorkspaceResourcesResponse.parse(

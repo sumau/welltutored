@@ -158,7 +158,8 @@ can't: it builds the repository, not `docker/Dockerfile`. Without it, a broken
 Dockerfile or a startup failure would first show up in `flyctl deploy` after
 the merge.
 
-It seeds a throwaway `postgres:16` database, builds `docker/Dockerfile` with the
+It creates the tables in a throwaway `postgres:16` database with Alembic, adds
+the sample content with `backend/seed.py`, builds `docker/Dockerfile` with the
 development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image, and runs
 the [Public Site Smoke](smoke-checks.md#the-public-site-smoke),
 `pnpm smoke:public-site`, against it. Two browser checks follow, with the
@@ -206,7 +207,7 @@ user is created in that instance's dashboard, under Users.
 
 | Secret | Used for |
 | --- | --- |
-| `CLERK_TEST_PUBLISHABLE_KEY` | The image's `VITE_CLERK_PUBLISHABLE_KEY` build argument, and its `CLERK_PUBLISHABLE_KEY` |
+| `CLERK_TEST_PUBLISHABLE_KEY` | The image's `VITE_CLERK_PUBLISHABLE_KEY` build argument |
 | `CLERK_TEST_SECRET_KEY` | The image's `CLERK_SECRET_KEY` |
 | `CLERK_TEST_EMAIL` | The `+clerk_test` user the Workspace Smoke signs in as. A secret only because the repository is public. |
 

@@ -4,12 +4,13 @@
 # Build from the repository root, not from docker/:
 #   docker build -f docker/Dockerfile --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_... -t welltutored .
 #
-# glibc (bookworm), not Alpine, and linux/amd64: pnpm-workspace.yaml prunes every
-# musl and non-x64 native binary (esbuild, lightningcss, @tailwindcss/oxide,
-# rolldown) out of the lockfile, so no other base can resolve a frozen install.
+# The frontend stage needs glibc (bookworm), not Alpine, and linux/amd64:
+# pnpm-workspace.yaml prunes every musl and non-x64 native binary (esbuild,
+# lightningcss, @tailwindcss/oxide, rolldown) out of the lockfile, so no other
+# base can resolve a frozen install.
 # Same constraint as docker/Dockerfile.dev and the CI runner.
 
-FROM --platform=linux/amd64 node:24-bookworm-slim AS build
+FROM --platform=linux/amd64 node:24-bookworm-slim AS frontend
 
 # Clerk's publishable key is read by the browser bundle, so it is baked in here
 # rather than supplied at runtime. It is a public value; the secret key is not
@@ -29,28 +30,40 @@ WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
 
-# Targeted builds, not `pnpm run build`: docs:check and the full typecheck are
-# CI's job (.github/workflows/ci.yml), and the deployment image does not need
-# the other packages.
-RUN pnpm --filter @welltutored/frontend run build \
-  && pnpm --filter @welltutored/backend run build
+# Not `pnpm run build`: docs:check and the full typecheck are CI's job
+# (.github/workflows/ci.yml).
+RUN pnpm --filter @welltutored/frontend run build
 
 
-FROM --platform=linux/amd64 node:24-bookworm-slim AS runtime
+FROM --platform=linux/amd64 python:3.14-slim-bookworm AS runtime
 
-# esbuild bundles the server and its dependencies into dist/ (with pino's
-# transports as sibling files), so the runtime carries no node_modules at all.
-ENV NODE_ENV=production
-ENV PORT=8080
-ENV WEB_CLIENT_ROOT=/app/web
+COPY --from=ghcr.io/astral-sh/uv:0.11.6 /uv /usr/local/bin/uv
 
 WORKDIR /app
 
-COPY --from=build --chown=node:node /app/backend/dist ./dist
-COPY --from=build --chown=node:node /app/frontend/dist/public ./web
+# The packages before the code, so a code change reuses this layer. Compiling them
+# to bytecode now makes the server start faster.
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --locked --no-dev --no-cache --compile-bytecode
 
-USER node
+COPY backend/app ./app
+COPY --from=frontend /app/frontend/dist/public ./web
+
+ENV PATH=/app/.venv/bin:$PATH
+ENV PORT=8080
+ENV WEB_CLIENT_ROOT=/app/web
+# Blank, so that the local defaults in app/core/config.py can't apply here. Without
+# a DATABASE_URL the server refuses to start, and without TRUSTED_ORIGINS it
+# refuses every enquiry.
+ENV DATABASE_URL=""
+ENV TRUSTED_ORIGINS=""
+# Only Fly's proxy can reach the server, so believe it when it says a visitor
+# used https.
+ENV FORWARDED_ALLOW_IPS="*"
+
+# Any user but root. The files stay root's, so the server can't change its own code.
+USER nobody
 EXPOSE 8080
 
-# /api/healthz is the check to point a platform's health probe at.
-CMD ["node", "--enable-source-maps", "dist/main.mjs"]
+# It listens on PORT. /api/healthz is the check to point a platform's health probe at.
+CMD ["fastapi", "run", "app/main.py"]

@@ -2,7 +2,12 @@
 
 For whoever needs to change a setting, or the domain: every environment
 variable the application reads, what it does, when it is read, and where it is
-set. The API reads its settings through `backend/src/core/config.ts`.
+set. The API reads its settings through `backend/app/core/config.py`, and the
+Express backend, still used locally, through `backend/src/core/config.ts`.
+
+The Python API's defaults suit local work. `docker/Dockerfile` sets
+`DATABASE_URL` and `TRUSTED_ORIGINS` to blank so that the image can't fall back
+to them: without a `DATABASE_URL` it doesn't start.
 
 The application reads these variables:
 
@@ -13,10 +18,10 @@ The application reads these variables:
 | `CORS_ORIGINS` | runtime, optional | not set | An alias for `TRUSTED_ORIGINS`. The two lists are combined. |
 | `PUBLIC_ORIGIN` | runtime, optional | `fly.toml` | The [Public Origin](../GLOSSARY.md#delivery), such as `https://welltutored.co.uk`. When set, a request arriving on any other hostname gets a `301` to the same path and query there; `/api/healthz` is exempt, because Fly's health checks don't use the public hostname. It must also appear in `TRUSTED_ORIGINS`, or the server refuses to start. Unset, nothing redirects. The [Python API](local-docker.md#the-python-api) serves its docs pages only when this is unset. |
 | `PORT` | runtime, required | `docker/Dockerfile` and `fly.toml`; `docker-compose.yml` locally | The image defaults it to `8080`. |
-| `WEB_CLIENT_ROOT` | runtime, required | `docker/Dockerfile` | The directory holding the frontend build; the image sets it to `/app/web`. Leaving it unset makes the server skip serving the frontend entirely, so every page answers 404 while `/api/healthz` stays green. It logs a warning in that state. |
-| `NODE_ENV` | runtime | `docker/Dockerfile` (`production`); the `dev` script locally (`development`) | `development` seeds sample content on start. `production` removes the localhost fallback for an unset `TRUSTED_ORIGINS`, and makes a missing `WEB_CLIENT_ROOT` a warning. `test` is set by the integration tests. |
-| `CLERK_SECRET_KEY` | runtime, required | `fly secrets`; `.env` locally | Not optional: the Clerk middleware fails every `/api` request with a 500 when it is absent, public endpoints included. A real key enables Workspace sign-in; a syntactically valid placeholder (`sk_test_` + 32 characters, as in `.env.example`) is enough to serve the public site. |
-| `CLERK_PUBLISHABLE_KEY` | runtime | `fly secrets`; `.env` locally | Used by the Clerk middleware. |
+| `WEB_CLIENT_ROOT` | runtime, required | `docker/Dockerfile` | The directory holding the frontend build; the image sets it to `/app/web`. Leaving it unset makes the server skip serving the frontend entirely, so every page answers 404 while `/api/healthz` stays green. |
+| `NODE_ENV` | runtime | the `dev` script locally (`development`) | Read only by the Express backend, which the image no longer contains. `development` seeds sample content on start. `production` removes the localhost fallback for an unset `TRUSTED_ORIGINS`, and makes a missing `WEB_CLIENT_ROOT` a warning. `test` is set by the integration tests. |
+| `CLERK_SECRET_KEY` | runtime, required | `fly secrets`; `.env` locally | Not optional: without it the image doesn't start, and the Express backend fails every `/api` request with a 500, public endpoints included. A real key enables Workspace sign-in; a syntactically valid placeholder (`sk_test_` + 32 characters, as in `.env.example`) is enough to serve the public site. |
+| `CLERK_PUBLISHABLE_KEY` | runtime | `fly secrets`; `.env` locally | Used by the Express backend's Clerk middleware. The Python API doesn't read it. |
 | `VITE_CLERK_PUBLISHABLE_KEY` | **build** | a build argument in `fly.toml`'s `[build.args]`; `.env` locally | Compiled into the browser bundle. Setting it at runtime, as a Fly secret for instance, has no effect ([first-deploy.md](first-deploy.md#deploy-to-flyio)). |
 | `LOG_LEVEL` | runtime, optional | not set | The server's log level; `info` when unset. |
 | `BASE_PATH` | **build**, optional | not set | The path the frontend is served under, read by `frontend/vite.config.ts`; `/` when unset. |

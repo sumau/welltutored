@@ -17,8 +17,9 @@ from app.api.middleware import BodySizeLimit, TrustedOriginsOnly, json_for_unexp
 from app.api.public_origin import get_public_origin, redirect_to_public_origin
 from app.api.routes import enquiries, health, resources, services, subjects, tutors, workspace
 from app.api.schemas import Error
-from app.core.config import serves_api_docs
+from app.core.config import serves_api_docs, web_client_root
 from app.core.logs import configure_logging, log_request
+from app.core.web_client import serve_web_client
 
 
 @asynccontextmanager
@@ -82,3 +83,6 @@ api.include_router(subjects.router, tags=["tutors"])
 api.include_router(enquiries.router, tags=["enquiries"])
 api.include_router(workspace.router, tags=["workspace"])
 app.include_router(api)
+
+if root := web_client_root():
+    serve_web_client(app, root)
