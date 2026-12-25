@@ -276,75 +276,18 @@ jobs:
         if: github.event.pull_request.head.repo.fork
         run: echo "::notice title=Workspace Smoke skipped::A pull request from a fork gets no Clerk secrets, so the Workspace Smoke can't sign in. It runs again once the change is on a branch of this repository."
 
-      # PROOF, step 4 of #266: temporary, and reverted by a later commit. It runs the old and
-      # new browser smokes, then two failures of the new one. The last fails the job on
-      # purpose, so that the upload below runs. It uses an address that is nobody's, so the
-      # screenshot and trace, which anyone can download, hold no sign-in.
-      - name: "PROOF: Enquiry Smoke, new"
-        env:
-          SMOKE_BASE_URL: http://localhost:8080
-        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" uv run python -m scripts.smoke.enquiry_browser
-
-      - name: "PROOF: no Enquiry was created"
-        run: |
-          psql "$DATABASE_URL" -c "SELECT count(*) AS enquiries FROM enquiries"
-          test "$(psql "$DATABASE_URL" -Atc 'SELECT count(*) FROM enquiries')" = 0
-
-      - name: "PROOF: Workspace Smoke, old"
-        env:
-          SMOKE_BASE_URL: http://localhost:8080
-          SMOKE_SIGN_IN_EMAIL: ${{ secrets.CLERK_TEST_EMAIL }}
-          SMOKE_DATABASE_URL: ${{ env.DATABASE_URL }}
-        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" pnpm run smoke:workspace
-
-      - name: "PROOF: a fresh database for the new version"
-        env:
-          CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY }}
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/proof_new
-        run: |
-          docker rm -f welltutored
-          psql postgres://postgres:postgres@localhost:5432/postgres -c "CREATE DATABASE proof_new"
-          (cd backend && uv run alembic upgrade head && uv run python -m scripts.seed)
-          psql "$DATABASE_URL" -c "SELECT count(*) AS accounts FROM workspace_accounts"
-          docker run -d --name welltutored --network host \
-            -e PORT=8080 -e DATABASE_URL -e TRUSTED_ORIGINS=http://localhost:8080 -e CLERK_SECRET_KEY \
-            welltutored:ci
-          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080/api/healthz
-
-      - name: "PROOF: Workspace Smoke, new"
-        env:
-          SMOKE_BASE_URL: http://localhost:8080
-          SMOKE_SIGN_IN_EMAIL: ${{ secrets.CLERK_TEST_EMAIL }}
-          SMOKE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/proof_new
-        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" uv run python -m scripts.smoke.workspace_browser
-
-      # The database now has an owner. Its files hold a real sign-in, so they aren't uploaded.
-      - name: "PROOF: Workspace Smoke, new, must fail when there is an owner"
-        env:
-          SMOKE_BASE_URL: http://localhost:8080
-          SMOKE_SIGN_IN_EMAIL: ${{ secrets.CLERK_TEST_EMAIL }}
-          SMOKE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/proof_new
-          SMOKE_FAILURE_SCREENSHOT: ${{ runner.temp }}/not-uploaded/screenshot.png
-          SMOKE_FAILURE_TRACE: ${{ runner.temp }}/not-uploaded/trace.zip
-        run: |
-          mkdir -p "$RUNNER_TEMP/not-uploaded"
-          code=0
-          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" uv run python -m scripts.smoke.workspace_browser || code=$?
-          ls -l "$RUNNER_TEMP/not-uploaded"
-          rm -r "$RUNNER_TEMP/not-uploaded"
-          test "$code" = 1
-
       - name: Workspace Smoke
         id: workspace-smoke
+        if: ${{ !github.event.pull_request.head.repo.fork }}
         env:
           SMOKE_BASE_URL: http://localhost:8080
-          SMOKE_SIGN_IN_EMAIL: nobody+clerk_test@example.com
+          SMOKE_SIGN_IN_EMAIL: ${{ secrets.CLERK_TEST_EMAIL }}
           SMOKE_DATABASE_URL: ${{ env.DATABASE_URL }}
           SMOKE_FAILURE_SCREENSHOT: ${{ runner.temp }}/workspace-smoke/screenshot.png
           SMOKE_FAILURE_TRACE: ${{ runner.temp }}/workspace-smoke/trace.zip
         run: |
           mkdir -p "$RUNNER_TEMP/workspace-smoke"
-          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" uv run python -m scripts.smoke.workspace_browser
+          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" pnpm run smoke:workspace
 
       - name: Upload the Workspace Smoke failure
         if: failure() && steps.workspace-smoke.outcome == 'failure'
