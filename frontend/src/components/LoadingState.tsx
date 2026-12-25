@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { Tutor } from "@/client";
 import { HOME_CARD_REST, TutorCard } from "@/components/TutorCard";
 

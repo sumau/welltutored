@@ -1,5 +1,5 @@
 import { useParams } from "wouter";
-import * as React from "react";
+import type * as React from "react";
 import {
   useGetTutor,
   getGetTutorQueryKey,

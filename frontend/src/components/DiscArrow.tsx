@@ -1,4 +1,3 @@
-import * as React from "react";
 import { ArrowRight } from "lucide-react";
 
 // The indigo disc with a white arrow in the bottom right corner of a card that

@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { FormControl } from "@/components/ui/form";
 import {
   Select,

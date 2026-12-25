@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Menu, X, ShieldCheck, PenTool } from "lucide-react";
 import { useState } from "react";

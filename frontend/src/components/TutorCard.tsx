@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Link } from "wouter";
 import type { Tutor } from "@/client";
 import { DiscArrow } from "@/components/DiscArrow";

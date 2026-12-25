@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import * as React from "react";
 import { act } from "react";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { PublicSelect } from "@/components/PublicSelect";
 
 // The subject dropdown on Home and What's on. With fewer than two subjects

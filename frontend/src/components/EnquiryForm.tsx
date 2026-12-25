@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import * as React from "react";
+import type * as React from "react";
 import { useCreateEnquiry, type EnquiryReceipt } from "@/client";
 import { Link } from "wouter";
 import type { Tutor } from "@/client";
