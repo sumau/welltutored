@@ -8,8 +8,8 @@ CI's `verify` job runs four sets. To run everything it does, run all four:
 
 - `uv run python -m scripts.docs_check`, [the Docs Check](#the-docs-check).
 - `docker compose run --rm verify`, which runs `pnpm run verify`: the
-  [frontend's](#web-application) tests, typecheck, build, API codegen check and
-  CSS size budget.
+  [frontend's](#web-application) format check, tests, typecheck, build, API
+  codegen check and CSS size budget.
 - The [Python scripts' checks](#repository-scripts), from the root.
 - The [API's checks](#api-server), from `backend/`.
 
@@ -87,6 +87,26 @@ its JSX transform, so when adding a web test:
   async error states settle inside `act` with a short timer rather than a
   single microtask, or React Query's cache timers can leave the runner looking
   hung.
+
+[Biome](https://biomejs.dev) formats the frontend, with its settings in
+`frontend/biome.json`. `verify` fails when a file isn't formatted. To format
+everything, run:
+
+```sh
+pnpm run format
+```
+
+It leaves out the generated API code, which has to match what Orval writes, and
+Markdown, because CI doesn't run the frontend's checks on a change to Markdown
+files alone. Biome's version is pinned exactly, since a new one can format
+differently: when you upgrade it, reformat in the same pull request.
+
+`.git-blame-ignore-revs` lists the commits that only reformat code, and GitHub's
+blame view skips them. To make `git blame` skip them too, run this once per clone:
+
+```sh
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
 
 ### Repository scripts
 
