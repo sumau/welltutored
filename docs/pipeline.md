@@ -66,7 +66,7 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 | Check | Runs against | When | Covers |
 |---|---|---|---|
-| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | The [Docs Check](code-checks.md#the-docs-check), frontend formatting, tests, API codegen, typecheck, build, CSS budget, and the checks on the [Python scripts](code-checks.md#repository-scripts) and the [API](code-checks.md#api-server) |
+| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | The [Docs Check](code-checks.md#the-docs-check), frontend formatting and lint, tests, API codegen, typecheck, build, CSS budget, and the checks on the [Python scripts](code-checks.md#repository-scripts) and the [API](code-checks.md#api-server) |
 | [CI Smoke](#the-ci-smoke) (`ci-smoke` job) | A throwaway build of the production image, with a seeded throwaway database and the Clerk development instance | Every PR that isn't a draft and changes more than Markdown | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Workspace](smoke-checks.md#the-workspace-smoke) Smokes. A PR from a fork skips the Workspace Smoke |
 | [Health Check](#blue-green-deploys) (`/api/healthz`) | The new Fly machine | During a [Deploy](#the-deploy-job), before it takes traffic | Process up, database answers `SELECT 1` within 3s |
 | [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Hostname](smoke-checks.md#the-hostname-smoke) Smokes |
@@ -78,7 +78,7 @@ The `verify` job is the deterministic quality gate. It has four parts, none of
 which depends on a running dev stack or a deployed URL. In order:
 
 - The [Docs Check](code-checks.md#the-docs-check), on every pull request.
-- `pnpm run verify`: the frontend's format check, tests, API codegen check,
+- `pnpm run verify`: the frontend's format check, lint, tests, API codegen check,
   typecheck, build and CSS budget, stopping at the first failure. The steps and
   their order are `verify` in `frontend/package.json`.
 - The [Python scripts' checks](code-checks.md#repository-scripts): lint, typecheck

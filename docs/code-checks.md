@@ -8,7 +8,7 @@ CI's `verify` job runs four sets. To run everything it does, run all four:
 
 - `uv run python -m scripts.docs_check`, [the Docs Check](#the-docs-check).
 - `docker compose run --rm verify`, which runs `pnpm run verify`: the
-  [frontend's](#web-application) format check, tests, typecheck, build, API
+  [frontend's](#web-application) format check, lint, tests, typecheck, build, API
   codegen check and CSS size budget.
 - The [Python scripts' checks](#repository-scripts), from the root.
 - The [API's checks](#api-server), from `backend/`.
@@ -73,11 +73,11 @@ React components are rendered either into JSDOM or to static markup. Network
 and query behaviour is supplied by test doubles rather than making real
 production requests.
 
-The command runs the tests with `tsx`, which has neither Vite's aliases nor
-its JSX transform, so when adding a web test:
+The command runs the tests with `tsx`, which doesn't read Vite's config, so when
+adding a web test:
 
-- Keep `--tsconfig tsconfig.json`, which resolves the `@/*` aliases, and
-  import `React` explicitly in test files and the components they render.
+- Keep `--tsconfig tsconfig.json`, which resolves the `@/*` aliases and
+  compiles JSX without importing `React`.
 - Put the JSDOM window, its event constructors, `location`, `history`, and the
   window event listener functions on `globalThis` before importing
   `react-dom/client` or rendering a Wouter page. Importing ReactDOM first makes
@@ -88,18 +88,34 @@ its JSX transform, so when adding a web test:
   single microtask, or React Query's cache timers can leave the runner looking
   hung.
 
-[Biome](https://biomejs.dev) formats the frontend, with its settings in
-`frontend/biome.json`. `verify` fails when a file isn't formatted. To format
-everything, run:
+[Biome](https://biomejs.dev) formats and lints the frontend, with its settings in
+`frontend/biome.json`. `verify` fails when a file isn't formatted, and on any
+lint error or warning. To format everything, then lint, run:
 
 ```sh
 pnpm run format
+pnpm run lint
 ```
 
-It leaves out the generated API code, which has to match what Orval writes, and
+`pnpm run lint --write` also makes the fixes Biome considers safe. Lint uses
+Biome's recommended rules, with these settings:
+
+- **The React rules are turned on by name.** Biome turns them on by itself only
+  while the config changes no other rule.
+- **`noRedundantRoles` is off.** Safari stops announcing a `<ul>` as a list when
+  it has no bullets, and `role="list"` brings that back.
+- **`noNonNullAssertion` is off in tests**, where a `!` that is wrong fails the
+  test anyway.
+
+Where one line has a good reason to break a rule, put a
+`biome-ignore` comment with the reason above it. Lint fails on one that is no
+longer needed.
+
+Biome leaves out the generated API code, which has to match what Orval writes, and
 Markdown, because CI doesn't run the frontend's checks on a change to Markdown
-files alone. Biome's version is pinned exactly, since a new one can format
-differently: when you upgrade it, reformat in the same pull request.
+files alone. Its version is pinned exactly, since a new one can format
+differently or add rules: when you upgrade it, reformat and fix what it finds in
+the same pull request.
 
 `.git-blame-ignore-revs` lists the commits that only reformat code, and GitHub's
 blame view skips them. To make `git blame` skip them too, run this once per clone:

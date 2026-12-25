@@ -13,9 +13,10 @@
     "check:css-size": "node ./scripts/verify-css-build.mjs",
     "format": "biome format --write",
     "format:check": "biome format",
+    "lint": "biome lint --error-on-warnings",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --tsconfig tsconfig.json --test-concurrency=1 --test \"src/**/*.test.{ts,tsx}\" \"scripts/**/*.test.ts\"",
-    "verify": "pnpm run format:check && pnpm test && pnpm run api-codegen:check && pnpm run typecheck && pnpm run build && pnpm run check:css-size",
+    "verify": "pnpm run format:check && pnpm run lint && pnpm test && pnpm run api-codegen:check && pnpm run typecheck && pnpm run build && pnpm run check:css-size",
     "api-codegen": "orval --config ./orval.config.ts && pnpm run typecheck",
     "api-codegen:check": "tsx ./scripts/api-codegen-check.ts"
   },
