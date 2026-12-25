@@ -516,6 +516,9 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
 - **Selects:** the same field, with an indigo chevron at the right so it
   reads as a list to open.
 - **Focus:** the border turns School Indigo.
+- **In code:** `fieldStyles` in `components/ui/field.ts` holds the border,
+  corners and focus that every field shares, the Workspace's included.
+  `PublicSelect.tsx` adds the public size and the dropdown.
 - **Subject filter** (`SubjectFilter`): the same select, 260px wide (full width
   up to that on a phone), with no written label since it starts at "All
   subjects". On Home it is 320px, full width on a phone, under the tagline

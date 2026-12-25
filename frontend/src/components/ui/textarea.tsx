@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { fieldStyles } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 
 const Textarea = React.forwardRef<
@@ -8,7 +9,8 @@ const Textarea = React.forwardRef<
   return (
     <textarea
       className={cn(
-        'flex min-h-[80px] w-full resize-y rounded-[10px] border border-input bg-card px-3.5 py-2 text-base leading-relaxed transition-colors placeholder:text-muted-foreground outline-none focus:border-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm md:leading-relaxed',
+        fieldStyles,
+        'flex min-h-[80px] w-full resize-y py-2 leading-relaxed disabled:cursor-not-allowed disabled:opacity-50 md:text-sm md:leading-relaxed',
         className,
       )}
       ref={ref}

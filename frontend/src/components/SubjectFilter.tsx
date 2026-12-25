@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { PublicSelect } from "@/components/PublicSelect";
 
 // The subject dropdown on Home and What's on. With fewer than two subjects
 // there is nothing to choose between, so it isn't shown.
@@ -22,9 +22,9 @@ export function SubjectFilter({
 }) {
   if (offered.length < 2) return null;
   return (
-    <div className={`relative flex items-center w-full ${widthClassName} ${className}`}>
-      <select
-        className="h-[46px] w-full appearance-none rounded-[10px] border border-input bg-card pl-3.5 pr-12 text-[16px] text-foreground cursor-pointer focus:border-foreground outline-none transition-colors"
+    <div className={`relative w-full ${widthClassName} ${className}`}>
+      <PublicSelect
+        className="cursor-pointer"
         aria-label="Filter by subject"
         value={subject ?? ""}
         onChange={(event) => onChoose(event.target.value || null)}
@@ -34,8 +34,7 @@ export function SubjectFilter({
         {offered.map((name) => (
           <option key={name} value={name}>{name}</option>
         ))}
-      </select>
-      <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />
+      </PublicSelect>
       <span className="sr-only" role="status">{subject ? status : ""}</span>
     </div>
   );

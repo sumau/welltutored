@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as React from "react";
 import { useCreateEnquiry, type EnquiryReceipt } from "@/client";
-import { ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import type { Tutor } from "@/client";
+import { publicField, PublicSelect } from "@/components/PublicSelect";
 import { pillButton } from "@/components/PublicPage";
 import { subjectsLine } from "@/lib/subjects";
 
@@ -45,7 +45,7 @@ function startingMessage({ tutors, tutorSlug, option }: Choice) {
   return `Hi ${firstName || "there"},\nI'd like to find out more about lessons with you and how you work.`;
 }
 
-const fieldClass = "rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors";
+const labelClass = "flex flex-col gap-1.5 text-[14px] font-semibold text-foreground";
 
 export function EnquiryForm({
   tutors = [],
@@ -268,28 +268,24 @@ export function EnquiryForm({
         {/* The tutor first: the tutor chosen sets her card, the line under
             the title, the opening message and the ways to learn below. */}
         {tutors.length > 0 && (
-          <label htmlFor="enquiry-tutor" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+          <label htmlFor="enquiry-tutor" className={labelClass}>
             Tutor you are interested in *
-            <span className="relative flex items-center">
-              <select
-                id="enquiry-tutor"
-                name="tutorSlug"
-                ref={(element) => { fieldRefs.current.tutorSlug = element; }}
-                className={`${fieldClass} appearance-none w-full pr-12`}
-                value={form.tutorSlug}
-                onChange={e => choose(e.target.value, 0)}
-                onBlur={() => markTouched("tutorSlug")}
-                aria-invalid={showError("tutorSlug")}
-                aria-describedby={showError("tutorSlug") ? "enquiry-tutor-error" : undefined}
-                data-testid="input-tutor-select"
-              >
-                <option value="">Select a tutor</option>
-                {tutors.map(t => (
-                  <option key={t.slug} value={t.slug}>{t.name} ({subjectsLine(t.subjects)})</option>
-                ))}
-              </select>
-              <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />
-            </span>
+            <PublicSelect
+              id="enquiry-tutor"
+              name="tutorSlug"
+              ref={(element) => { fieldRefs.current.tutorSlug = element; }}
+              value={form.tutorSlug}
+              onChange={e => choose(e.target.value, 0)}
+              onBlur={() => markTouched("tutorSlug")}
+              aria-invalid={showError("tutorSlug")}
+              aria-describedby={showError("tutorSlug") ? "enquiry-tutor-error" : undefined}
+              data-testid="input-tutor-select"
+            >
+              <option value="">Select a tutor</option>
+              {tutors.map(t => (
+                <option key={t.slug} value={t.slug}>{t.name} ({subjectsLine(t.subjects)})</option>
+              ))}
+            </PublicSelect>
             {showError("tutorSlug") && <span id="enquiry-tutor-error" className="font-normal text-destructive" role="alert">{errors.tutorSlug}</span>}
           </label>
         )}
@@ -304,7 +300,7 @@ export function EnquiryForm({
                 <label
                   key={id}
                   htmlFor={`enquiry-way-${id || "not-sure"}`}
-                  className={`${fieldClass} flex items-center gap-3 cursor-pointer has-[:checked]:border-foreground has-[:focus-visible]:border-foreground`}
+                  className={`${publicField} flex items-center gap-3 cursor-pointer has-[:checked]:border-foreground has-[:focus-visible]:border-foreground`}
                 >
                   <input
                     id={`enquiry-way-${id || "not-sure"}`}
@@ -325,7 +321,7 @@ export function EnquiryForm({
 
         {/* Parent Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label htmlFor="enquiry-parent-name" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+          <label htmlFor="enquiry-parent-name" className={labelClass}>
             Parent or guardian name *
             <input 
               id="enquiry-parent-name"
@@ -333,7 +329,7 @@ export function EnquiryForm({
               type="text"
               autoComplete="name"
               ref={(element) => { fieldRefs.current.name = element; }}
-              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
+              className={publicField}
               placeholder="e.g. Eleanor James"
               value={form.name}
               onChange={e => update("name", e.target.value)}
@@ -344,7 +340,7 @@ export function EnquiryForm({
             />
             {showError("name") && <span id="enquiry-parent-name-error" className="font-normal text-destructive" role="alert">{errors.name}</span>}
           </label>
-          <label htmlFor="enquiry-parent-email" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+          <label htmlFor="enquiry-parent-email" className={labelClass}>
             Email address *
             <input 
               id="enquiry-parent-email"
@@ -352,7 +348,7 @@ export function EnquiryForm({
               type="email"
               autoComplete="email"
               ref={(element) => { fieldRefs.current.email = element; }}
-              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
+              className={publicField}
               placeholder="you@example.com"
               value={form.email}
               onChange={e => update("email", e.target.value)}
@@ -367,7 +363,7 @@ export function EnquiryForm({
 
         {/* Student Details */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label htmlFor="enquiry-student-name" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+          <label htmlFor="enquiry-student-name" className={labelClass}>
             Student's name *
             <input 
               id="enquiry-student-name"
@@ -375,7 +371,7 @@ export function EnquiryForm({
               type="text"
               autoComplete="section-student name"
               ref={(element) => { fieldRefs.current.studentName = element; }}
-              className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors"
+              className={publicField}
               placeholder="First name"
               value={form.studentName}
               onChange={e => update("studentName", e.target.value)}
@@ -386,34 +382,30 @@ export function EnquiryForm({
             />
             {showError("studentName") && <span id="enquiry-student-name-error" className="font-normal text-destructive" role="alert">{errors.studentName}</span>}
           </label>
-          <label htmlFor="enquiry-student-age" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+          <label htmlFor="enquiry-student-age" className={labelClass}>
             Student's age *
-            <span className="relative flex items-center">
-              <select
-                id="enquiry-student-age"
-                name="studentAge"
-                ref={(element) => { fieldRefs.current.studentAge = element; }}
-                className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors appearance-none w-full pr-12"
-                value={form.studentAge}
-                onChange={e => update("studentAge", e.target.value)}
-                onBlur={() => markTouched("studentAge")}
-                aria-invalid={showError("studentAge")}
-                aria-describedby={showError("studentAge") ? "enquiry-student-age-error" : undefined}
-                data-testid="input-student-age"
-              >
-                <option value="">Select</option>
-                <option value="Under 13">Under 13</option>
-                <option value="13-15">13–15</option>
-                <option value="16-17">16–17</option>
-                <option value="18+">18+</option>
-              </select>
-              <ChevronDown size={18} className="pointer-events-none absolute right-4 text-foreground" aria-hidden="true" />
-            </span>
+            <PublicSelect
+              id="enquiry-student-age"
+              name="studentAge"
+              ref={(element) => { fieldRefs.current.studentAge = element; }}
+              value={form.studentAge}
+              onChange={e => update("studentAge", e.target.value)}
+              onBlur={() => markTouched("studentAge")}
+              aria-invalid={showError("studentAge")}
+              aria-describedby={showError("studentAge") ? "enquiry-student-age-error" : undefined}
+              data-testid="input-student-age"
+            >
+              <option value="">Select</option>
+              <option value="Under 13">Under 13</option>
+              <option value="13-15">13–15</option>
+              <option value="16-17">16–17</option>
+              <option value="18+">18+</option>
+            </PublicSelect>
             {showError("studentAge") && <span id="enquiry-student-age-error" className="font-normal text-destructive" role="alert">{errors.studentAge}</span>}
           </label>
         </div>
 
-        <label htmlFor="enquiry-message" className="flex flex-col gap-1.5 text-[14px] font-semibold text-foreground">
+        <label htmlFor="enquiry-message" className={labelClass}>
           What would you like the tutor to know? *
           <textarea 
             id="enquiry-message"
@@ -421,7 +413,7 @@ export function EnquiryForm({
             autoComplete="off"
             ref={(element) => { fieldRefs.current.message = element; }}
             rows={3}
-            className="rounded-[10px] border border-input bg-card px-3.5 py-2.5 text-[16px] font-normal text-foreground placeholder:text-muted-foreground focus:border-foreground outline-none transition-colors resize-none"
+            className={`${publicField} resize-none`}
             placeholder="A little about what the student is working on, and what support might feel useful..."
             value={form.message}
             onChange={e => update("message", e.target.value)}
