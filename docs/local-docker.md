@@ -265,7 +265,7 @@ and is worth doing once if this login is meant to last.
   the deploy rather than resolving itself.
 - Node's major version is in both Dockerfiles and both workflows. Keep the major
   of `@types/node` in `frontend/package.json` equal to it, so that typecheck
-  rejects what the deployed Node doesn't have.
+  rejects what that version of Node doesn't have.
 - The pnpm store lives at `.pnpm-store/` in the repository (gitignored). It
   has to share a filesystem with the installed packages so that hardlinking
   works, and `frontend/node_modules` is in the bind mount; a named volume would

@@ -81,7 +81,7 @@ The project is built with:
 | Path | What it holds |
 | --- | --- |
 | `frontend` | React + Vite frontend: public directory, tutor and resource pages, enquiry flow, auth screens, and private workspace |
-| `frontend/package.json` | Its packages and `pnpm` commands. `pnpm-lock.yaml` and `pnpm-workspace.yaml`, the settings for installing them, are beside it |
+| `frontend/package.json` | Its packages and `pnpm` commands. Beside it are `pnpm-lock.yaml`, their exact versions, and `pnpm-workspace.yaml`, the settings for installing them |
 | `frontend/src/index.css` | Editorial visual system and theme tokens |
 | `frontend/src/client` | Generated React Query hooks and the fetch they use |
 | `backend` | FastAPI backend, which also serves the frontend build |

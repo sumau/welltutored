@@ -4,7 +4,7 @@
 
 node_modules
 **/node_modules
-.pnpm-store
+**/.pnpm-store
 **/.venv
 dist
 **/dist
@@ -12,4 +12,4 @@ dist
 **/*.tsbuildinfo
 
 .git
-.env
+**/.env
