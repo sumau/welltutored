@@ -39,7 +39,7 @@ def get_settings() -> Settings:
 def serves_api_docs() -> bool:
     """Only where there is no Public Origin, so not in production. Not one of the
     Settings, because the app asks while it is being created, when there may be no
-    Clerk key: the tests and `app.openapi` create it without one."""
+    Clerk key: the tests and `openapi.py` create it without one."""
     return not os.environ.get("PUBLIC_ORIGIN", "").strip()
 
 

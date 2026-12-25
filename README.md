@@ -90,6 +90,7 @@ The project is built with:
 | `backend/app/models.py` | The database tables |
 | `backend/app/core` | Settings, database connection, Clerk, logging |
 | `backend/migrations` | Schema changes, one file each |
+| `backend/openapi.py` | Writes `backend/openapi.json` |
 | `backend/seed.py` | Sample content for a local database |
 | `backend/tests` | Backend tests, mirroring `backend/app` |
 | `scripts` | Smoke checks and the Docs Check, a folder each, and the script that regenerates the frontend's API code |
