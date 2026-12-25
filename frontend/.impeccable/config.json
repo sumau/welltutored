@@ -2,19 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "design-system-font",
-        "value": "dm sans",
-        "createdAt": "2026-10-26T18:30:14.142Z",
-        "reason": "DESIGN.md documents DM Sans as a Workspace font (The Workspace section)"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "fraunces",
-        "createdAt": "2026-10-26T18:30:14.160Z",
-        "reason": "DESIGN.md documents Fraunces as a Workspace font (The Workspace section)"
-      }
-    ]
+    "ignoreValues": []
   }
 }

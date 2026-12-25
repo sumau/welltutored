@@ -70,7 +70,7 @@ function ResourceDetailContent() {
         {/* Hero */}
         <header className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_285px] gap-[40px] md:gap-[75px] items-end pb-[40px] md:pb-[58px] border-b border-border">
           <div>
-            <h1 className="font-serif text-[clamp(48px,7vw,88px)] leading-[0.92] tracking-tight mb-[24px] max-w-[850px] text-foreground">
+            <h1 className="text-[clamp(48px,7vw,88px)] leading-[0.92] tracking-tight mb-[24px] max-w-[850px] text-foreground">
               {resource.title}
             </h1>
             <p className="text-[16px] leading-[1.65] text-muted-foreground max-w-[670px] m-0">
@@ -85,7 +85,7 @@ function ResourceDetailContent() {
           
           <div className="md:border-l border-border md:pl-[24px] pt-[20px] md:pt-0 border-t md:border-t-0 mt-[20px] md:mt-0 text-muted-foreground text-[12px] leading-[1.7]">
             <div className="flex items-center gap-[12px] mb-[22px] text-foreground font-bold">
-              <span className="w-[43px] h-[43px] rounded-full grid place-items-center font-serif text-[18px] pb-1" style={{ backgroundColor: resource.tutorTint }}>
+              <span className="w-[43px] h-[43px] rounded-full grid place-items-center text-[18px] pb-1" style={{ backgroundColor: resource.tutorTint }}>
                 {resource.tutorName.split(' ').map(n => n[0]).join('')}
               </span>
               <span>Written by {resource.tutorName}</span>
@@ -115,7 +115,7 @@ function ResourceDetailContent() {
           <div className="max-w-[660px] text-[16px] leading-[1.8] text-foreground">
             {resource.sections.length > 0 && (
               <nav className="bg-card p-[22px] mb-[40px] border-l-4 border-primary shadow-sm" aria-label="In this guide">
-                <h3 className="font-serif text-[21px] mb-[12px] flex items-center gap-2"><List size={15} className="text-primary"/> In this guide</h3>
+                <h3 className="text-[21px] mb-[12px] flex items-center gap-2"><List size={15} className="text-primary"/> In this guide</h3>
                 <div className="flex flex-col gap-2.5">
                   {resource.sections.map((section, idx) => (
                     <button 
@@ -136,7 +136,7 @@ function ResourceDetailContent() {
 
             {resource.sections.map(section => (
               <div key={section.id} id={`section-${section.id}`} className="mt-[48px] scroll-mt-24" aria-labelledby={`section-heading-${section.id}`}>
-                <h2 id={`section-heading-${section.id}`} tabIndex={-1} className="font-serif text-[32px] md:text-[36px] leading-[1.1] tracking-tight mb-[20px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <h2 id={`section-heading-${section.id}`} tabIndex={-1} className="text-[32px] md:text-[36px] leading-[1.1] tracking-tight mb-[20px] text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   {section.heading}
                 </h2>
                 <p className="mb-[25px] leading-[1.8] text-foreground">
@@ -158,7 +158,7 @@ function ResourceDetailContent() {
           <aside className="lg:self-start flex flex-col gap-[18px]">
             <div className="p-[25px]" style={{ backgroundColor: resource.tutorTint }}>
               <span className="block text-[10px] font-bold tracking-[0.15em] uppercase text-primary mb-2">Meet the author</span>
-              <h3 className="font-serif text-[26px] leading-[1.05] tracking-tight mb-[12px]">{resource.tutorName}</h3>
+              <h3 className="text-[26px] leading-[1.05] tracking-tight mb-[12px]">{resource.tutorName}</h3>
               <p className="text-[13px] leading-[1.6] text-foreground/80 mb-[22px]">
                 Connect with {resource.tutorName.split(' ')[0]} to discuss tailored support for {resource.subject}.
               </p>
@@ -171,7 +171,7 @@ function ResourceDetailContent() {
             </div>
             
             <div className="bg-accent p-[25px]">
-              <h3 className="font-serif text-[22px] mb-[11px] leading-tight">A useful reminder</h3>
+              <h3 className="text-[22px] mb-[11px] leading-tight">A useful reminder</h3>
               <p className="text-[12px] leading-[1.6] text-accent-foreground/80 m-0">
                 This note is a starting point, not a substitute for individual teaching. Keep what helps, try it once, and return with questions.
               </p>
@@ -185,7 +185,7 @@ function ResourceDetailContent() {
             <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4 mb-[30px]">
               <div>
                 <span className="block uppercase tracking-[0.17em] text-[10px] font-bold text-primary mb-2">Keep reading</span>
-                <h2 className="font-serif text-[36px] md:text-[42px] leading-[0.95] tracking-tight m-0">
+                <h2 className="text-[36px] md:text-[42px] leading-[0.95] tracking-tight m-0">
                   More resources
                 </h2>
               </div>
@@ -201,7 +201,7 @@ function ResourceDetailContent() {
                      <ResourceTypeLabel type={item.type} />
                      <span>· {item.subject}</span>
                    </div>
-                  <h3 className="font-serif text-[23px] leading-[1.05] tracking-tight mb-[22px] text-foreground">{item.title}</h3>
+                  <h3 className="text-[23px] leading-[1.05] tracking-tight mb-[22px] text-foreground">{item.title}</h3>
                   <span className="text-muted-foreground text-[11px] font-medium flex items-center gap-1.5"><Clock3 size={12}/> {item.readMinutes} min read</span>
                 </Link>
               ))}
@@ -212,7 +212,7 @@ function ResourceDetailContent() {
 
       <section className="bg-foreground text-background py-[80px] px-6 md:px-[30px]">
         <div className="max-w-[700px] mx-auto text-center">
-          <h2 className="font-serif text-[38px] md:text-[48px] tracking-tight mb-6">Need more than a note?</h2>
+          <h2 className="text-[38px] md:text-[48px] tracking-tight mb-6">Need more than a note?</h2>
           <p className="text-[#CEC1B4] text-[15px] leading-[1.65] mb-10 max-w-[500px] mx-auto">
             Our tutors are ready to help you apply these ideas to your own work. Enquire directly to set up a first session.
           </p>

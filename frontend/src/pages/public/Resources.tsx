@@ -68,7 +68,7 @@ export default function Resources() {
             Insights and resources
           </span>
           <h1
-            className="font-serif text-[clamp(53px,7vw,94px)] leading-[0.88] tracking-tight mb-[22px]"
+            className="text-[clamp(53px,7vw,94px)] leading-[0.88] tracking-tight mb-[22px]"
             data-testid="resources-title"
           >
             Useful things,
@@ -85,7 +85,7 @@ export default function Resources() {
           <span className="block text-[10px] font-bold tracking-[0.16em] uppercase text-primary mb-[22px]">
             A thought from Maya
           </span>
-          <b className="block font-serif text-[28px] leading-[0.97] tracking-tight text-foreground">
+          <b className="block text-[28px] leading-[0.97] tracking-tight text-foreground">
             Start with the question, not the perfect sentence.
           </b>
           <small className="block text-[11px] text-muted-foreground leading-[1.5] mt-[17px] font-medium">

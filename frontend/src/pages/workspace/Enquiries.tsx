@@ -43,7 +43,7 @@ export default function WorkspaceEnquiries() {
     <div className="max-w-6xl mx-auto w-full p-6 md:p-12">
       <div className="mb-10">
         <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary mb-3">Staff inbox</p>
-        <h1 className="text-3xl font-serif text-foreground mb-2">Enquiries</h1>
+        <h1 className="text-3xl text-foreground mb-2">Enquiries</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Review named-tutor enquiries. Tutor accounts see their assigned profile; owners see the full agency inbox.
         </p>
@@ -61,7 +61,7 @@ export default function WorkspaceEnquiries() {
       ) : isError ? (
         <Card className="rounded-none border-border shadow-none">
           <CardHeader>
-            <CardTitle className="font-serif">Inbox unavailable</CardTitle>
+            <CardTitle>Inbox unavailable</CardTitle>
             <CardDescription>We could not load your enquiries.</CardDescription>
           </CardHeader>
           <CardContent><Button variant="outline" onClick={() => void refetch()}>Try again</Button></CardContent>
@@ -73,7 +73,7 @@ export default function WorkspaceEnquiries() {
               <CardHeader className="pb-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <CardTitle className="text-xl font-serif">{enquiry.name}</CardTitle>
+                    <CardTitle className="text-xl">{enquiry.name}</CardTitle>
                     <CardDescription className="mt-1">
                       {enquiry.email} · For {enquiry.tutorName} · {format(new Date(enquiry.createdAt), "d MMM yyyy, HH:mm")}
                     </CardDescription>
@@ -108,7 +108,7 @@ export default function WorkspaceEnquiries() {
       ) : (
         <div className="border border-border border-dashed p-12 text-center flex flex-col items-center">
           <Inbox className="text-muted-foreground w-8 h-8 mb-4" />
-          <h2 className="text-xl font-serif mb-2">No enquiries yet</h2>
+          <h2 className="text-xl mb-2">No enquiries yet</h2>
           <p className="text-sm text-muted-foreground">New named-tutor enquiries will appear here.</p>
         </div>
       )}

@@ -6,7 +6,7 @@ export function EmptyState({ title = "Nothing found", message = "We couldn't fin
       <div className="w-[60px] h-[60px] rounded-full bg-card border border-border text-muted-foreground flex items-center justify-center mb-5">
         <SearchX size={24} />
       </div>
-      <h3 className="font-serif text-[24px] tracking-tight text-foreground mb-2">{title}</h3>
+      <h3 className="text-[24px] tracking-tight text-foreground mb-2">{title}</h3>
       <p className="text-muted-foreground text-[14px] max-w-[320px]">{message}</p>
     </div>
   );

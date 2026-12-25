@@ -208,7 +208,7 @@ export default function WorkspaceServiceEditor() {
   if (session && !session.tutor) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-6 text-center">
-        <h2 className="text-xl font-serif mb-2">No tutor profile yet</h2>
+        <h2 className="text-xl mb-2">No tutor profile yet</h2>
         <p className="text-sm text-muted-foreground">Services belong to a tutor profile. Ask the Owner to assign yours.</p>
       </div>
     );
@@ -225,7 +225,7 @@ export default function WorkspaceServiceEditor() {
   if (!isNew && !service) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh]">
-        <h2 className="text-xl font-serif mb-2">Service not found</h2>
+        <h2 className="text-xl mb-2">Service not found</h2>
         <Link href="/workspace" className="text-sm underline underline-offset-4">Back to the Overview</Link>
       </div>
     );
@@ -247,7 +247,7 @@ export default function WorkspaceServiceEditor() {
       </Link>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-serif text-foreground">{heading}</h1>
+          <h1 className="text-3xl text-foreground">{heading}</h1>
           <p className="text-sm text-muted-foreground mt-2 max-w-xl">
             {isNew && original
               ? "Everything is copied except the dates. Add the new dates and save."
@@ -269,7 +269,7 @@ export default function WorkspaceServiceEditor() {
               </AlertDialogTrigger>
               <AlertDialogContent className="rounded-none border-border">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="font-serif">Delete Service</AlertDialogTitle>
+                  <AlertDialogTitle>Delete Service</AlertDialogTitle>
                   <AlertDialogDescription>
                     This permanently deletes "{serviceTitle(service, ways)}".
                     {service.startsAt && !service.ended ? " If anyone has booked a place, tell them yourself." : ""}
@@ -425,7 +425,7 @@ export default function WorkspaceServiceEditor() {
           </div>
 
           <div className="bg-card border border-border p-6 md:p-8 space-y-6">
-            <h2 className="text-lg font-serif">Price and places</h2>
+            <h2 className="text-lg">Price and places</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
               <FormField
                 control={form.control}
@@ -543,7 +543,7 @@ export default function WorkspaceServiceEditor() {
                       />
                     </FormControl>
                     <span>
-                      <span className="block text-lg font-serif">Runs on set dates</span>
+                      <span className="block text-lg">Runs on set dates</span>
                       <span className="block text-sm text-muted-foreground">
                         A one-off like a mock, or a run like a revision course. It goes on What's on, and booking closes when it starts. Leave unticked for ongoing lessons people ask about.
                       </span>

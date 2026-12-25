@@ -139,9 +139,10 @@ components:
 
 # Design System: Well Tutored
 
-Tokens above are the public site's, scoped to `.public-site` in
-`src/index.css`. The Workspace keeps its own palette; see the end of
-Components.
+The colours and font above are set on `:root` in `src/index.css`, and the
+public site and the Workspace share them. The public headings and page layout
+are scoped to `.public-site`. What the Workspace does differently is at the end
+of Components.
 
 ## Overview
 
@@ -269,9 +270,8 @@ bold. Display and Headline headings are regular weight and Card heads
 medium, all tracked a touch tighter (-0.02em to -0.025em) and set with
 balanced wrapping, so the names are the heaviest thing on the page.
 
-**The One Family Rule.** The public site uses Instrument Sans only. Fraunces
-and DM Sans belong to the Workspace; even `font-serif` resolves to Instrument
-Sans inside `.public-site`.
+**The One Family Rule.** The whole site, the Workspace included, uses
+Instrument Sans only.
 
 ## Layout
 
@@ -551,13 +551,22 @@ card shadow, but straight and unruled, so fields stay easy to fill in.
   80% instead.
 
 ### The Workspace
-The Workspace is a separate, older register: warm parchment (`hsl(40 44%
-94%)`), ink (`hsl(218 18% 18%)`), a burnt-orange "pimento" primary (`hsl(15
-58% 48%)`), Fraunces for headings and DM Sans for text, and square corners
-throughout (`--radius: 0`). It is defined on `:root` in `src/index.css`. New
-Workspace screens follow it and use the shadcn components in
-`src/components/ui`; they don't borrow the public site's pills or tints,
-except where they preview a tutor's tint.
+The Workspace is the tool Tutors work in, so it shares the public site's
+colours and font but not its page layouts.
+- **Surfaces:** a Mist page with white panels, each with a Hairline edge and no
+  shadow. The panels are what stand out, so don't put a Mist or
+  white block straight on the page without an edge.
+- **Type:** headings are medium weight and stop at 30px. No Display titles.
+- **Spacing:** compact, for long forms and tables.
+- **Colour:** School Indigo for actions, Indigo Lift on hover, Error Red for
+  errors and deleting. Status is a small dot beside words, or a badge, never a
+  tinted panel; the one exception is an archived profile's pale red one. A
+  tutor's tint appears only where she picks or previews it.
+- **Not used here:** tilted note cards, ruled lines and the `.paper-sheet`
+  shadow.
+- **Components:** the shadcn components in `src/components/ui`.
+- **Sign-in and sign-up:** public pages with a Mist background. Clerk's form
+  takes its colours from the same variables, in `src/app/ClerkApp.tsx`.
 
 ## Do's and Don'ts
 

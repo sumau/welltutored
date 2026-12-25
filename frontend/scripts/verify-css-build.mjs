@@ -27,9 +27,9 @@ const primary = cssStats.reduce((largest, current) =>
   current.rawBytes > largest.rawBytes ? current : largest,
 );
 
-// Raised from 72,000 and 14,000 for the public Service pages (#182, step 4).
-const maxRawBytes = 78_000;
-const maxGzipBytes = 15_000;
+// Lowered from 78,000 and 15,000 when the Workspace took the public palette (#279).
+const maxRawBytes = 75_000;
+const maxGzipBytes = 14_500;
 
 if (primary.rawBytes > maxRawBytes || primary.gzipBytes > maxGzipBytes) {
   throw new Error(
