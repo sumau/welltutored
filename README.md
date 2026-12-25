@@ -96,7 +96,7 @@ The project is built with:
 | `backend/scripts` | Commands for developers: write `backend/openapi.json`, add sample content to a local database |
 | `backend/tests` | Backend tests, mirroring `backend/app` and `backend/scripts` |
 | `pyproject.toml` | Python tools for the whole repository and their settings. It makes the repository one uv workspace, so `uv.lock` and `.venv` are here too, not in `backend` |
-| `scripts` | What covers the whole repository: the Docs Check, the smoke checks, their tests, the script that regenerates the frontend's API code, and the one that runs Biome before a commit |
+| `scripts` | Checks and commands that cover the whole repository, such as the Docs Check and the smoke checks, and their tests |
 
 What each backend folder is for is in
 [docs/architecture.md](docs/architecture.md#backend-layout).
