@@ -156,7 +156,7 @@ keys.
 4. Point the Prod Smoke at this Deployment. The `prod-smoke` job in
    `.github/workflows/deploy.yml` names the live Deployment's hostnames: set
    `SMOKE_BASE_URL` in each of its Smoke steps to your `*.fly.dev` origin, and
-   remove the Domain Smoke step until you
+   remove the Hostname Smoke step until you
    [move to a production Clerk instance](#move-to-a-production-clerk-instance):
    it needs other hostnames and a `clerk.` CNAME that don't exist yet. Left as
    they are, the job checks `welltutored.co.uk` instead of your app.
@@ -186,7 +186,7 @@ two lines of `fly.toml`, in that order. The live Deployment is on
    Only after step 2: a redirect to a hostname without a certificate sends
    every visitor to a browser warning.
 4. **Prod Smoke.** Point the `prod-smoke` job's `SMOKE_BASE_URL`, in each of
-   its Smoke steps, at the new origin. The Domain Smoke comes back with the
+   its Smoke steps, at the new origin. The Hostname Smoke comes back with the
    [production Clerk instance](#move-to-a-production-clerk-instance).
 
 `app` in `fly.toml` stays as it is throughout.
@@ -216,9 +216,9 @@ In this order, so the server's key and the bundle's key change in one deploy:
    ```
 
 5. Put the `pk_live_…` key in `fly.toml` under `[build.args]`, restore the
-   Domain Smoke step in the `prod-smoke` job with the other hostnames in
+   Hostname Smoke step in the `prod-smoke` job with the other hostnames in
    `SMOKE_REDIRECT_FROM`, and merge. The deploy picks up the staged secret,
-   and the Domain Smoke checks `https://clerk.DOMAIN/v1/environment` for a
+   and the Hostname Smoke checks `https://clerk.DOMAIN/v1/environment` for a
    production instance, where `DOMAIN` is the Public Origin's domain.
 
 ## Content

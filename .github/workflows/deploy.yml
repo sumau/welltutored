@@ -87,7 +87,7 @@ jobs:
       # each must redirect permanently to the Public Origin, so a lapsed
       # certificate or a broken DNS record fails here. SMOKE_CLERK_FRONTEND_API
       # is the Clerk production instance's CNAME, checked the same way.
-      - name: Domain Smoke
+      - name: Hostname Smoke
         env:
           SMOKE_BASE_URL: https://welltutored.co.uk
           SMOKE_CLERK_FRONTEND_API: https://clerk.welltutored.co.uk
@@ -96,7 +96,7 @@ jobs:
             https://welltutored.com
             https://www.welltutored.com
             https://welltutored.fly.dev
-        run: uv run --locked --only-group smoke python -m scripts.smoke.domain
+        run: uv run --locked --only-group smoke python -m scripts.smoke.hostnames
 
   # A pull request reads caches only from its own branch and main, so this
   # job fills them on main: the pnpm store, and the production image's layers,

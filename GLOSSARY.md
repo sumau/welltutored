@@ -151,12 +151,12 @@ hidden from visitors, a usable site needs no published Resource. A successful
 Deploy doesn't imply a passing Public Site Smoke; they assert different things.
 _Avoid_: Launch Smoke, Image Smoke, health check, published smoke
 
-**Domain Smoke**:
+**Hostname Smoke**:
 The check, on the Deployment after each Deploy, that the domain setup around it
 holds: every other hostname redirects permanently to the Public Origin, and
 Clerk answers on its own hostname as the production instance. A broken DNS
 record, a lapsed certificate or a development key shipped by mistake fails it.
-_Avoid_: DNS check, redirect check, Launch Smoke
+_Avoid_: Domain Smoke, DNS check, redirect check, Launch Smoke
 
 **Verify**:
 The check, before merge, that the repository holds together: its tests pass

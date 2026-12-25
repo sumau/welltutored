@@ -150,7 +150,7 @@ Run `uv run python -m scripts.docs_check`, or `python3 -m scripts.seed`. Then `u
 -m scripts.wrapped` and `python -m http.server`, but not `python -m scripts.…`.
 
 ```sh
-SMOKE_BASE_URL=https://example.test uv run python -m scripts.smoke.domain
+SMOKE_BASE_URL=https://example.test uv run python -m scripts.smoke.hostnames
 ```
 """
 
@@ -158,7 +158,7 @@ SMOKE_BASE_URL=https://example.test uv run python -m scripts.smoke.domain
         (1, "scripts.docs_check"),
         (1, "scripts.seed"),
         (2, "scripts.wrapped"),
-        (5, "scripts.smoke.domain"),
+        (5, "scripts.smoke.hostnames"),
     ]
 
 
@@ -168,7 +168,7 @@ steps:
   - run: uv run python -m scripts.docs_check
   - run: |
       uv run alembic upgrade head
-      uv run python -m scripts.seed && uv run --only-group smoke python -m scripts.smoke.domain
+      uv run python -m scripts.seed && uv run --only-group smoke python -m scripts.smoke.hostnames
   - run: >
       uv run python -m
       scripts.folded
@@ -177,7 +177,7 @@ steps:
     assert found(find_python_modules(workflow, ".github/workflows/ci.yml")) == [
         (2, "scripts.docs_check"),
         (5, "scripts.seed"),
-        (5, "scripts.smoke.domain"),
+        (5, "scripts.smoke.hostnames"),
         (7, "scripts.folded"),
     ]
 
@@ -202,7 +202,7 @@ def test_finds_a_module_in_quotes_or_before_punctuation(command: str) -> None:
         "scripts.smoke.<name>",
         "scripts.smoke.*",
         "scripts.smoke.…",
-        "scripts.smoke.{domain,public_site}",
+        "scripts.smoke.{hostnames,public_site}",
         "scripts.smoke.${{ matrix.smoke }}",
     ],
 )
@@ -213,7 +213,7 @@ def test_ignores_a_placeholder_for_a_module(name: str) -> None:
 def test_accepts_a_module_in_the_root_scripts_or_the_backends(repository: Path) -> None:
     modules = [
         Reference("README.md", 1, "scripts.docs_check"),
-        Reference("README.md", 2, "scripts.smoke.domain"),
+        Reference("README.md", 2, "scripts.smoke.hostnames"),
         Reference("README.md", 3, "scripts.report"),
         Reference("README.md", 4, "scripts.seed"),
     ]
@@ -225,7 +225,7 @@ def test_accepts_a_module_in_the_root_scripts_or_the_backends(repository: Path) 
     "module",
     [
         "scripts.missing",
-        "scripts.domain",  # it is in scripts/smoke/
+        "scripts.hostnames",  # it is in scripts/smoke/
         "scripts.smoke",  # a folder with nothing to run
         "scripts.docs-check",
         "scripts.docs_check.py",
