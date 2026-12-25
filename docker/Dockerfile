@@ -30,7 +30,7 @@ WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
 
-# Not `pnpm run build`: docs:check and the full typecheck are CI's job
+# Not `pnpm run build`: the full typecheck is CI's job
 # (.github/workflows/ci.yml).
 RUN pnpm --filter @welltutored/frontend run build
 

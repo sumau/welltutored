@@ -84,8 +84,8 @@ services:
         condition: service_healthy
     command: uv run --locked --no-dev alembic upgrade head
 
-  # Runs `pnpm run verify`: the frontend's checks, the scripts' and the docs', as
-  # CI's verify job does. The API's checks run on the host (docs/code-checks.md).
+  # Runs `pnpm run verify`: the frontend's checks and the smokes' tests, as CI's
+  # verify job does. The Python checks run on the host (docs/code-checks.md).
   verify:
     <<: *node
     profiles: ["tools"]
@@ -93,16 +93,6 @@ services:
       deps:
         condition: service_completed_successfully
     command: pnpm run verify
-
-  # Runs only `pnpm run docs:check`: what CI's verify job runs on a change to
-  # Markdown files alone.
-  docs-check:
-    <<: *node
-    profiles: ["tools"]
-    depends_on:
-      deps:
-        condition: service_completed_successfully
-    command: pnpm run docs:check
 
   # The deployment image, for checking it locally before pushing it anywhere.
   # Unlike the local stack it serves the frontend and the API together, from its

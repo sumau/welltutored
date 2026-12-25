@@ -1,23 +1,21 @@
 # Code checks
 
 For whoever writes a test or reads a red `verify`: the checks that run against
-the repository before a merge, and how to write a test. They are the test
-suites, typecheck, build, Docs Check, API codegen check and CSS size budget that
-`pnpm run verify` runs, and the [API's checks](#api-server), which are in Python
-and run separately. Checks against a running site are in
-[smoke-checks.md](smoke-checks.md).
+the repository before a merge, and how to write a test. Checks against a running
+site are in [smoke-checks.md](smoke-checks.md).
 
-To run everything CI's `verify` job does, run both:
+CI's `verify` job runs four sets. To run everything it does, run all four:
 
-```sh
-docker compose run --rm verify   # the frontend, the scripts and the docs
-```
-
-and, from `backend/`, the [API's checks](#api-server).
+- `uv run python -m scripts.docs_check`, [the Docs Check](#the-docs-check).
+- `docker compose run --rm verify`, which runs `pnpm run verify`: the
+  [frontend's](#web-application) and the [smokes'](#repository-scripts) tests,
+  typecheck, build, API codegen check and CSS size budget.
+- The [Python scripts' checks](#repository-scripts), from the root.
+- The [API's checks](#api-server), from `backend/`.
 
 The `pnpm` commands on this page run inside the containers: prefix them with
 `docker compose exec web` against a running stack
-([local-docker.md](local-docker.md)). Neither set needs Clerk keys
+([local-docker.md](local-docker.md)). None of the sets needs Clerk keys
 ([pipeline.md](pipeline.md#credentials)).
 
 ## Test suites
@@ -28,13 +26,13 @@ A test file's name decides whether it runs:
   name matches the glob in the package's test script, so there is no list to add
   it to. These run on Node's built-in `node:test` runner through `tsx`, and use
   JSDOM where they need browser APIs.
-- **In the backend, a file named `test_*.py` is a test**, and so is each function
-  in it named `test_*`. These run on [pytest](https://docs.pytest.org/).
+- **In Python, a file named `test_*.py` is a test**, and so is each function in it
+  named `test_*`. It goes in `backend/tests/` or the root `scripts/tests/`. These
+  run on [pytest](https://docs.pytest.org/).
 - **Only tests have test-like names.** Code that supports the tests is named
   after what it does, such as `backend/tests/database.py`.
 
-The exception is `scripts/`, where each folder is one standalone tool and its
-package script names that tool's test files.
+The exception is `scripts/smoke/`, whose package script names its test files.
 
 ### API server
 
@@ -48,8 +46,6 @@ uv run pytest
 uv run mypy                                   # typecheck
 uv run ruff check --fix && uv run ruff format # lint and format
 ```
-
-CI's `verify` job runs the same checks after `pnpm run verify`.
 
 The tests create a database of their own, `welltutored_test`, apply every
 migration to it, and drop it at the end. They never use the application's
@@ -96,28 +92,48 @@ its JSX transform, so when adding a web test:
 
 ### Repository scripts
 
-The script package has two test suites, both run by `verify`:
+The Python scripts in the root `scripts/` have the same three tools as the API.
+Install the packages as [above](#api-server), then, from the root:
+
+```sh
+uv run pytest
+uv run mypy
+uv run ruff check --fix scripts && uv run ruff format scripts
+```
+
+They need no database. The folder a command runs from decides which code it
+checks: from the root pytest and mypy cover only `scripts/`, and from `backend/`
+only the backend, because each folder's `pyproject.toml` has its own settings
+for them.
+
+The smoke checks are still in TypeScript. `pnpm run verify` runs their tests:
 
 ```sh
 pnpm --filter @welltutored/scripts run test:smoke
-pnpm --filter @welltutored/scripts run test:docs
 ```
 
-The smoke-check tests validate the logic of the scripts in
+These validate the logic of the scripts in
 [smoke-checks.md](smoke-checks.md), without a running site: target selection,
 the waiver flags in both directions, redirect protection, timeout handling, and
-healthy responses against a local fixture. The documentation tests cover
-[the Docs Check](#the-docs-check).
+healthy responses against a local fixture.
 
 ## The Docs Check
 
-The [Docs Check](../GLOSSARY.md#delivery), `pnpm run docs:check`, runs as part
-of `pnpm run build`, so a broken doc fails CI's `verify` job and blocks the
-deploy. It parses
-`README.md`, `CONTRIBUTING.md`, `GLOSSARY.md`, everything under `docs/`, and
-the `run:` steps of `.github/workflows/*.yml`, and fails when:
+The [Docs Check](../GLOSSARY.md#delivery) runs from the root:
 
-- a `pnpm` command names a script that doesn't exist;
+```sh
+uv run python -m scripts.docs_check
+```
+
+It is a step of CI's `verify` job on every pull request, so a broken doc blocks
+the merge. It needs only Python's standard library. It parses `README.md`,
+`CONTRIBUTING.md`, `GLOSSARY.md`, everything under `docs/`, and the workflows in
+`.github/workflows/`, and fails when:
+
+- a `pnpm` command names a script that doesn't exist. In a workflow, it reads the
+  `run:` steps;
+- a `python -m scripts.…` command names a module that isn't in the root `scripts/`
+  or in `backend/scripts/`;
 - a local link, or its `#anchor`, doesn't resolve;
 - a file named in backticks isn't in the repository. A short path such as
   `routes/workspace.py` counts when some file's path ends with it;

@@ -4,13 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "docs:check": "tsx ./docs-check/docs-check.ts",
     "smoke:public-site": "tsx ./smoke/public-site.ts",
     "smoke:domain": "tsx ./smoke/domain.ts",
     "smoke:enquiry": "tsx ./smoke/enquiry-browser.ts",
     "smoke:workspace": "tsx ./smoke/workspace-browser.ts",
     "test:smoke": "tsx --test ./smoke/public-site.test.ts ./smoke/domain.test.ts",
-    "test:docs": "tsx --test ./docs-check/docs-check.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

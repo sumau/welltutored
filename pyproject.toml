@@ -8,6 +8,17 @@ dev = ["mypy>=2.5.0", "pytest>=9.2.0", "ruff>=0.17.8"]
 [tool.uv.workspace]
 members = ["backend"]
 
+# These two cover scripts/. The backend's own are in its file, and it is checked from its
+# folder, so that `scripts` and `tests` there mean its own.
+[tool.pytest.ini_options]
+testpaths = ["scripts/tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+strict = true
+files = ["scripts"]
+explicit_package_bases = true
+
 [tool.ruff]
 target-version = "py314"
 line-length = 100
