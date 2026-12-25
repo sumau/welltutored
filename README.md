@@ -74,13 +74,14 @@ The project is built with:
 - API: Python 3.14, FastAPI
 - DB: PostgreSQL + SQLModel, with Alembic for migrations
 - API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
-- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend
+- Tooling: uv for Python; pnpm on Node.js 24 for the frontend
 
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
 | `frontend` | React + Vite frontend: public directory, tutor and resource pages, enquiry flow, auth screens, and private workspace |
+| `frontend/package.json` | Its packages and `pnpm` commands. `pnpm-lock.yaml` and `pnpm-workspace.yaml`, the settings for installing them, are beside it |
 | `frontend/src/index.css` | Editorial visual system and theme tokens |
 | `frontend/src/client` | Generated React Query hooks and the fetch they use |
 | `backend` | FastAPI backend, which also serves the frontend build |
@@ -115,7 +116,7 @@ On the host, from the root:
 Inside the containers, prefixed with `docker compose exec web`:
 
 - `pnpm run typecheck` — typecheck the frontend
-- `pnpm run build` — typecheck + build the frontend
+- `pnpm run build` — build the frontend, without a typecheck
 
 The test commands are in [docs/code-checks.md](docs/code-checks.md), and the
 smoke checks in [docs/smoke-checks.md](docs/smoke-checks.md).

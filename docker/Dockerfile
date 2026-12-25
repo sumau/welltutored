@@ -5,7 +5,7 @@
 #   docker build -f docker/Dockerfile --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_... -t welltutored .
 #
 # The frontend stage needs glibc (bookworm), not Alpine, and linux/amd64:
-# pnpm-workspace.yaml prunes every musl and non-x64 native binary (esbuild,
+# frontend/pnpm-workspace.yaml prunes every musl and non-x64 native binary (esbuild,
 # lightningcss, @tailwindcss/oxide, rolldown) out of the lockfile, so no other
 # base can resolve a frozen install.
 # Same constraint as docker/Dockerfile.dev and the CI runner.
@@ -19,7 +19,7 @@ FROM --platform=linux/amd64 node:24-bookworm-slim AS frontend
 ARG VITE_CLERK_PUBLISHABLE_KEY=""
 ENV VITE_CLERK_PUBLISHABLE_KEY=$VITE_CLERK_PUBLISHABLE_KEY
 
-# Pinned to the root package.json "packageManager" field, like Dockerfile.dev
+# Pinned to the "packageManager" field of frontend/package.json, like Dockerfile.dev
 # and the CI setup action. Keep all of them in step.
 RUN npm install -g pnpm@10.34.5 && npm cache clean --force
 
@@ -28,11 +28,11 @@ WORKDIR /app
 # NODE_ENV is deliberately left alone in this stage: setting it to production
 # here would make pnpm skip the devDependencies that vite and esbuild live in.
 COPY . .
+WORKDIR /app/frontend
 RUN pnpm install --frozen-lockfile
 
-# Not `pnpm run build`: the full typecheck is CI's job
-# (.github/workflows/ci.yml).
-RUN pnpm --filter @welltutored/frontend run build
+# It doesn't typecheck: that is CI's job (.github/workflows/ci.yml).
+RUN pnpm run build
 
 
 FROM --platform=linux/amd64 python:3.14-slim-bookworm AS runtime

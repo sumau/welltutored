@@ -9,15 +9,17 @@ x-node: &node
     context: ./docker
     dockerfile: Dockerfile.dev
   image: welltutored-dev:latest
-  working_dir: /app
+  working_dir: /app/frontend
+  # The whole repository, because the frontend reads backend/openapi.json.
   volumes:
     - .:/app
   # The store must share a filesystem with node_modules for pnpm to hardlink
   # into it, and node_modules lives in the bind mount. A named volume would sit
   # on a different device and be silently ignored, so keep the store in the
-  # repo (gitignored) where it persists between runs and stays fast.
+  # repo (gitignored) where it persists between runs and stays fast. Not in
+  # frontend/, where Vite would watch its thousands of files.
   environment:
-    PNPM_STORE_DIR: /app/.pnpm-store
+    npm_config_store_dir: /app/.pnpm-store
   # Optional: Clerk keys for the private /workspace area. The public site runs
   # without them, so the file is not required.
   env_file:
@@ -50,7 +52,7 @@ services:
   web:
     <<: *node
     environment:
-      PNPM_STORE_DIR: /app/.pnpm-store
+      npm_config_store_dir: /app/.pnpm-store
       PORT: "5173"
     # The host's own network, so that Vite reaches the API at 127.0.0.1:8000
     # without the API having to listen for other computers.
@@ -58,7 +60,7 @@ services:
     depends_on:
       deps:
         condition: service_completed_successfully
-    command: pnpm --filter @welltutored/frontend run dev
+    command: pnpm run dev
 
   # Applies the migrations to the development database. The host's copy of uv
   # would do as well, and is what a hosted database takes (docs/schema-changes.md).

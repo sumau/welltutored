@@ -78,9 +78,9 @@ The `verify` job is the deterministic quality gate. It has four parts, none of
 which depends on a running dev stack or a deployed URL. In order:
 
 - The [Docs Check](code-checks.md#the-docs-check), on every pull request.
-- `pnpm run verify`: the frontend's tests, the API codegen check, `pnpm run build`
-  (which typechecks first) and the CSS budget, stopping at the first failure. The
-  steps and their order are `verify` in the root `package.json`.
+- `pnpm run verify`: the frontend's tests, the API codegen check, typecheck,
+  build and CSS budget, stopping at the first failure. The steps and their order
+  are `verify` in `frontend/package.json`.
 - The [Python scripts' checks](code-checks.md#repository-scripts): lint, typecheck
   and tests.
 - The [API's checks](code-checks.md#api-server): the same three.
@@ -115,11 +115,11 @@ The `verify` job supplies a `postgres:16` service container, on which the API's
 tests create and drop [a database of their own](code-checks.md#api-server).
 
 Two environment constraints are load-bearing. The `verify` job runs on `ubuntu-latest`
-because it is linux-x64 with glibc, and `pnpm-workspace.yaml` prunes every other
-platform's native binaries from the lockfile. And pnpm is installed from the
-`packageManager` field rather than a version named in the workflow, so the
-workflow adds no copy of the pin. `docker/Dockerfile` and
-`docker/Dockerfile.dev` each repeat it.
+because it is linux-x64 with glibc, and `frontend/pnpm-workspace.yaml` prunes
+every other platform's native binaries from the lockfile. And pnpm is installed
+from the `packageManager` field of `frontend/package.json` rather than a version
+named in the workflow, so the workflow adds no copy of the pin.
+`docker/Dockerfile` and `docker/Dockerfile.dev` each repeat it.
 
 The Docs Check also reads the workflows and validates the `pnpm` scripts and the
 Python modules they run, so a renamed one can't reach a deploy job that calls it.

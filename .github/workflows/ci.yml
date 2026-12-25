@@ -34,8 +34,8 @@ jobs:
     # check, so a broken doc could merge. !cancelled() runs it even when
     # `changes` fails, and CODE is then true, so it runs the whole gate.
     if: ${{ !cancelled() }}
-    # ubuntu-latest is linux-x64/glibc. pnpm-workspace.yaml prunes every other
-    # platform's native binaries (esbuild, lightningcss, @tailwindcss/oxide,
+    # ubuntu-latest is linux-x64/glibc. frontend/pnpm-workspace.yaml prunes every
+    # other platform's native binaries (esbuild, lightningcss, @tailwindcss/oxide,
     # rollup) from the lockfile, so an arm runner or a musl container could not
     # resolve an install. Same constraint the dev image documents.
     runs-on: ubuntu-latest
@@ -75,25 +75,31 @@ jobs:
         run: uv run python -m scripts.docs_check
 
       # No version here on purpose: the action reads the "packageManager" pin
-      # from package.json, which docker/Dockerfile.dev also tracks. One pin,
+      # from frontend/package.json, which both Dockerfiles repeat. One pin,
       # three environments.
       - uses: pnpm/action-setup@v6
         if: env.CODE == 'true'
+        with:
+          package_json_file: frontend/package.json
 
       # Must come after pnpm/action-setup so `cache: pnpm` can find the store.
+      # deploy.yml's `cache` job fills this cache, so its settings must match.
       - uses: actions/setup-node@v7
         if: env.CODE == 'true'
         with:
           node-version: 24
           cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install dependencies
         if: env.CODE == 'true'
+        working-directory: frontend
         run: pnpm install --frozen-lockfile
 
-      # The steps and their order are `verify` in the root package.json.
+      # The steps and their order are `verify` in frontend/package.json.
       - name: Verify
         if: env.CODE == 'true'
+        working-directory: frontend
         run: pnpm run verify
 
       - name: Verify the Python scripts

@@ -66,7 +66,7 @@ when a table's class has a change with no
 Run the Well Tutored web tests with:
 
 ```sh
-pnpm --filter @welltutored/frontend test
+pnpm test
 ```
 
 React components are rendered either into JSDOM or to static markup. Network
@@ -123,8 +123,8 @@ the merge. It needs only Python's standard library. It parses `README.md`,
 `CONTRIBUTING.md`, `GLOSSARY.md`, everything under `docs/`, and the workflows in
 `.github/workflows/`, and fails when:
 
-- a `pnpm` command names a script that doesn't exist. In a workflow, it reads the
-  `run:` steps;
+- a `pnpm` command names a script that isn't in `frontend/package.json`. In a
+  workflow, it reads the `run:` steps;
 - a `python -m scripts.…` command names a module that isn't in the root `scripts/`
   or in `backend/scripts/`;
 - a local link, or its `#anchor`, doesn't resolve;
@@ -149,7 +149,7 @@ Orval generates the React Query hooks in `frontend/src/client/generated` from
 `backend/openapi.json` ([api-contract.md](api-contract.md)). `verify` runs
 
 ```sh
-pnpm --filter @welltutored/frontend run api-codegen:check
+pnpm run api-codegen:check
 ```
 
 which runs `frontend/orval.config.ts`, regenerating the folder it names, and fails if the result differs from the
@@ -183,13 +183,10 @@ and reintroducing them during navigation.
 `frontend/scripts/verify-css-build.mjs` holds a size budget for the primary
 stylesheet, set about 7% above its size in October 2026 so that growth is a
 decision rather than drift. `pnpm run verify` checks it after the build. To
-check the budget alone, run
-`pnpm --filter @welltutored/frontend run build` followed by
-`pnpm --filter @welltutored/frontend run check:css-size`; the script prints the
-current size.
+check the budget alone, run `pnpm run build` followed by
+`pnpm run check:css-size`; the script prints the current size.
 
-For the JavaScript, run
-`pnpm --filter @welltutored/frontend run report:bundle-size`. It builds the
+For the JavaScript, run `pnpm run report:bundle-size`. It builds the
 frontend, then reads the chunk report that a plugin in
 `frontend/vite.config.ts` writes on every build, and prints each chunk's raw
 and gzip size, marked as entry or lazy, followed by the twenty largest modules

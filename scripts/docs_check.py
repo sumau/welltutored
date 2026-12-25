@@ -38,14 +38,8 @@ class Reference:
 # ---- pnpm commands ----
 
 
-@dataclass(frozen=True)
-class Package:
-    """A package.json: what `pnpm run` can call in it."""
-
-    file: str
-    name: str | None = None
-    scripts: Collection[str] = ()
-
+# The repository's only package.json: what `pnpm run` can call is in it.
+PACKAGE_FILE = "frontend/package.json"
 
 # pnpm's own subcommands, which name no script. The docs write `pnpm run <script>`, but a
 # workflow also has to install. Only the ones a workflow plausibly runs are listed.
@@ -120,18 +114,10 @@ def find_workflow_commands(workflow: str, file: str) -> list[Reference]:
     return commands
 
 
-def pnpm_problem(command: str, packages: Iterable[Package]) -> str | None:
+def pnpm_problem(command: str, scripts: Collection[str]) -> str | None:
     """Why pnpm couldn't run this command's script, or None if it could."""
     words = re.findall(r"\"[^\"]*\"|'[^']*'|\S+", command)
     words = [re.sub(r"^['\"]|['\"]$", "", word) for word in words][1:]
-
-    package_name = ""
-    if words and words[0] == "--filter":
-        package_name = "".join(words[1:2])
-        words = words[2:]
-    elif words and words[0].startswith("--filter="):
-        package_name = words[0].removeprefix("--filter=")
-        words = words[1:]
 
     match words:
         case [] | ["", *_]:
@@ -145,28 +131,16 @@ def pnpm_problem(command: str, packages: Iterable[Package]) -> str | None:
         case [script, *_]:
             pass
 
-    if package_name:
-        package = next((p for p in packages if p.name == package_name), None)
-    else:
-        package = next((p for p in packages if p.file == "package.json"), None)
-    if not package:
-        return (
-            f'references package "{package_name or "the root package"}", '
-            "but that package was not found."
-        )
-    if script not in package.scripts:
-        return (
-            f'references script "{script}" in "{package.name or package.file}", '
-            "but that script was not found."
-        )
+    if script not in scripts:
+        return f'references script "{script}", but that script was not found in {PACKAGE_FILE}.'
     return None
 
 
-def check_pnpm_commands(commands: Iterable[Reference], packages: Collection[Package]) -> list[str]:
+def check_pnpm_commands(commands: Iterable[Reference], scripts: Collection[str]) -> list[str]:
     return [
         f'{command.location}: "{command.name}" {problem}'
         for command in commands
-        if (problem := pnpm_problem(command.name, packages))
+        if (problem := pnpm_problem(command.name, scripts))
     ]
 
 
@@ -567,11 +541,13 @@ def is_workflow(file: str) -> bool:
     return re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", file) is not None
 
 
-def read_package(root: Path, file: str) -> Package:
-    manifest = json.loads(read(root / file))
-    scripts = manifest.get("scripts") or {}
+def read_scripts(root: Path) -> list[str]:
+    """What `pnpm run` can call. Without the file that is nothing, so every command fails."""
+    if not (root / PACKAGE_FILE).exists():
+        return []
+    scripts = json.loads(read(root / PACKAGE_FILE)).get("scripts") or {}
     # pnpm treats a script with an empty command as missing.
-    return Package(file, manifest.get("name"), [name for name in scripts if scripts[name]])
+    return [name for name in scripts if scripts[name]]
 
 
 @dataclass
@@ -579,6 +555,7 @@ class Result:
     """What the check read, so that finding nothing shows, and what is wrong with it."""
 
     pnpm_commands: list[Reference] = field(default_factory=list)
+    workflow_commands: list[Reference] = field(default_factory=list)
     python_modules: list[Reference] = field(default_factory=list)
     links: list[Reference] = field(default_factory=list)
     paths: list[Reference] = field(default_factory=list)
@@ -590,13 +567,8 @@ class Result:
 def check_docs(root: Path) -> Result:
     files = files_in(root)
     extensions = {extension_of(file) for file in files} - {""}
-    packages = [
-        read_package(root, file)
-        for file in files
-        if re.fullmatch(r"((backend|frontend|scripts)/(.+/)?)?package\.json", file)
-    ]
+    scripts = read_scripts(root)
     found = Result()
-    workflow_commands = []
     opening_errors = []
 
     for file in filter(is_doc, files):
@@ -611,7 +583,7 @@ def check_docs(root: Path) -> Result:
     # A wrong name in the deploy workflow would otherwise fail only once the site has shipped.
     for file in filter(is_workflow, files):
         workflow = read(root / file)
-        workflow_commands += find_workflow_commands(workflow, file)
+        found.workflow_commands += find_workflow_commands(workflow, file)
         found.python_modules += find_python_modules(workflow, file)
 
     for file in files:
@@ -623,10 +595,10 @@ def check_docs(root: Path) -> Result:
 
     configuration = root / "docs/configuration.md"
     found.errors = [
-        *check_pnpm_commands(found.pnpm_commands, packages),
+        *check_pnpm_commands(found.pnpm_commands, scripts),
         *check_links(found.links, root),
         *check_paths(found.paths, files),
-        *check_pnpm_commands(workflow_commands, packages),
+        *check_pnpm_commands(found.workflow_commands, scripts),
         *check_python_modules(found.python_modules, root),
         *opening_errors,
         *check_environment_variables(

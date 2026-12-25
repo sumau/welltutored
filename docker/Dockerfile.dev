@@ -1,14 +1,14 @@
 # Local development image for the frontend. The API runs on the host.
 #
-# glibc (bookworm), not Alpine: pnpm-workspace.yaml excludes every *-musl
-# native binary (lightningcss, @tailwindcss/oxide, rolldown), so a musl base
-# cannot resolve the platform packages the lockfile expects.
+# glibc (bookworm), not Alpine: frontend/pnpm-workspace.yaml excludes every
+# *-musl native binary (lightningcss, @tailwindcss/oxide, rolldown), so a musl
+# base cannot resolve the platform packages the lockfile expects.
 #
 # linux/amd64: the same overrides keep only the linux-x64 esbuild binary.
 FROM --platform=linux/amd64 node:24-bookworm-slim
 
-# Pinned to the version in the root package.json "packageManager" field, so
-# the image and CI both resolve the same pnpm and leave pnpm-lock.yaml
+# Pinned to the version in the "packageManager" field of frontend/package.json,
+# so the image and CI both resolve the same pnpm and leave pnpm-lock.yaml
 # alone. Keep the two in step when either moves.
 RUN npm install -g pnpm@10.34.5 && npm cache clean --force
 
