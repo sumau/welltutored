@@ -3,6 +3,7 @@
 The API is Python: FastAPI, with SQLModel for the tables and queries. The
 frontend and `scripts/` stay in TypeScript. It replaces an Express and Drizzle
 backend that worked, and visitors gain nothing from the change.
+[ADR-0006](0006-python-tooling-at-the-root.md) moves `scripts/` to Python.
 
 ## Why
 
