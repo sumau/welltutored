@@ -8,8 +8,8 @@ CI's `verify` job runs four sets. To run everything it does, run all four:
 
 - `uv run python -m scripts.docs_check`, [the Docs Check](#the-docs-check).
 - `docker compose run --rm verify`, which runs `pnpm run verify`: the
-  [frontend's](#web-application) and the [smokes'](#repository-scripts) tests,
-  typecheck, build, API codegen check and CSS size budget.
+  [frontend's](#web-application) tests, typecheck, build, API codegen check and
+  CSS size budget.
 - The [Python scripts' checks](#repository-scripts), from the root.
 - The [API's checks](#api-server), from `backend/`.
 
@@ -31,8 +31,6 @@ A test file's name decides whether it runs:
   run on [pytest](https://docs.pytest.org/).
 - **Only tests have test-like names.** Code that supports the tests is named
   after what it does, such as `backend/tests/database.py`.
-
-The exception is `scripts/smoke/`, whose package script names its test files.
 
 ### API server
 
@@ -106,16 +104,10 @@ checks: from the root pytest and mypy cover only `scripts/`, and from `backend/`
 only the backend, because each folder's `pyproject.toml` has its own settings
 for them.
 
-The smoke checks are still in TypeScript. `pnpm run verify` runs their tests:
-
-```sh
-pnpm --filter @welltutored/scripts run test:smoke
-```
-
-These validate the logic of the scripts in
-[smoke-checks.md](smoke-checks.md), without a running site: target selection,
-the waiver flags in both directions, redirect protection, timeout handling, and
-healthy responses against a local fixture.
+The tests of the smoke checks run each one against small servers on your computer,
+healthy and broken, without a running site. pytest doesn't run the
+[smoke checks](smoke-checks.md) themselves. The two browser smokes are still in
+TypeScript and have no tests; `pnpm run typecheck` covers them.
 
 ## The Docs Check
 

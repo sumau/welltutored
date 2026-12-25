@@ -6,9 +6,7 @@
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
-    "verify": "pnpm --filter @welltutored/frontend test && pnpm --filter @welltutored/scripts run test:smoke && pnpm --filter @welltutored/frontend run api-codegen:check && pnpm run build && pnpm --filter @welltutored/frontend run check:css-size",
-    "smoke:public-site": "pnpm --filter @welltutored/scripts run smoke:public-site",
-    "smoke:domain": "pnpm --filter @welltutored/scripts run smoke:domain",
+    "verify": "pnpm --filter @welltutored/frontend test && pnpm --filter @welltutored/frontend run api-codegen:check && pnpm run build && pnpm --filter @welltutored/frontend run check:css-size",
     "smoke:enquiry": "pnpm --filter @welltutored/scripts run smoke:enquiry",
     "smoke:workspace": "pnpm --filter @welltutored/scripts run smoke:workspace",
     "typecheck": "pnpm -r --if-present run typecheck"

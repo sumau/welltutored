@@ -28,9 +28,10 @@ together, after the new hostname has a certificate;
 [first-deploy.md](first-deploy.md#attach-a-custom-domain) has the order.
 
 Variables that only the tooling reads are documented where it is used:
-`API_PROXY_TARGET` in [local-docker.md](local-docker.md#how-requests-are-routed),
-`TEST_DATABASE_URL` in [code-checks.md](code-checks.md#api-server), and the `SMOKE_*`
-variables, such as `SMOKE_TIMEOUT_MS` and `SMOKE_TOTAL_TIMEOUT_MS`, in
+`API_PROXY_TARGET` in
+[local-docker.md](local-docker.md#how-requests-are-routed), `TEST_DATABASE_URL`
+in [code-checks.md](code-checks.md#api-server), and the `SMOKE_*` variables,
+such as `SMOKE_BASE_URL`, `SMOKE_TIMEOUT_MS` and `SMOKE_TOTAL_TIMEOUT_MS`, in
 [smoke-checks.md](smoke-checks.md). The [Docs Check](../GLOSSARY.md#delivery)
 fails when the code reads a variable by name that this page doesn't name.
 

@@ -255,7 +255,7 @@ jobs:
       - name: Public Site Smoke
         env:
           SMOKE_BASE_URL: http://localhost:8080
-        run: pnpm run smoke:public-site
+        run: uv run python -m scripts.smoke.public_site
 
       # It intercepts /api/enquiries, so it covers the built form in a real
       # browser; the Public Site Smoke covers the server's handling of an

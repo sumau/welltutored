@@ -4,18 +4,18 @@ For whoever runs a smoke check or reads a failed one: the checks that a running
 site works, whether that is the local stack, the image in CI, or the live
 [Deployment](../GLOSSARY.md#delivery). What each asserts, how to run it, and how
 to read a failure. Where each runs in CI, and which of them block, is in
-[pipeline.md](pipeline.md). Their own logic is tested by `test:smoke`
-([code-checks.md](code-checks.md#repository-scripts)).
+[pipeline.md](pipeline.md). Their own tests are in
+[code-checks.md](code-checks.md#repository-scripts).
 
-The `pnpm` commands on this page run inside the `web` container
-([local-docker.md](local-docker.md)). The two browser checks, `smoke:enquiry`
-and `smoke:workspace`, run only in CI: they need a Chromium, which none of the
-images carry, and the runner has Google Chrome.
+Run the commands on this page on the host, from the root, with
+[uv](https://docs.astral.sh/uv/). The two browser checks, `smoke:enquiry` and
+`smoke:workspace`, are still `pnpm` scripts, and run only in CI: they need a
+Chromium, which none of the images carry, and the runner has Google Chrome.
 
 | Script | Check | What it checks | CI Smoke | Prod Smoke | [Local dev image](local-docker.md#the-local-dev-image-and-the-local-prod-image) | [Local prod image](local-docker.md#the-local-dev-image-and-the-local-prod-image) | Needs |
 | --- | --- | --- | :-: | :-: | :-: | :-: | --- |
-| `smoke:public-site` | [The Public Site Smoke](#the-public-site-smoke) | Health, catalogue, a published Tutor, public pages, invalid-enquiry recovery | ✅ | ✅ | ✅ | ✅ | HTTP only; a published Tutor; `SMOKE_BASE_URL` |
-| `smoke:domain` | [The Domain Smoke](#the-domain-smoke) | Redirects to the Public Origin, the Clerk production instance | — | ✅ | — | — | HTTP only; live DNS and certificates; `SMOKE_BASE_URL`, `SMOKE_CLERK_FRONTEND_API`, `SMOKE_REDIRECT_FROM` |
+| `scripts.smoke.public_site` | [The Public Site Smoke](#the-public-site-smoke) | Health, catalogue, a published Tutor, public pages, invalid-enquiry recovery | ✅ | ✅ | ✅ | ✅ | HTTP only; a published Tutor; `SMOKE_BASE_URL` |
+| `scripts.smoke.domain` | [The Domain Smoke](#the-domain-smoke) | Redirects to the Public Origin, the Clerk production instance | — | ✅ | — | — | HTTP only; live DNS and certificates; `SMOKE_BASE_URL`, `SMOKE_CLERK_FRONTEND_API`, `SMOKE_REDIRECT_FROM` |
 | `smoke:enquiry` | [The Enquiry Smoke](#the-enquiry-smoke) | The enquiry form, by keyboard alone, with the final request intercepted | ✅ | ✅ | — | — | Chromium; a published Tutor that accepts enquiries; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH` |
 | `smoke:workspace` | [The Workspace Smoke](#the-workspace-smoke) | Sign-in, profile edit, a Resource published that stays hidden | ✅ ¹ | — | — | — | Chromium; a direct database connection; an image built with Clerk development keys; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH`, `SMOKE_SIGN_IN_EMAIL`, `SMOKE_DATABASE_URL` |
 
@@ -29,7 +29,7 @@ It makes the same assertions on every target, needs no workspace credentials
 and writes nothing.
 
 ```sh
-SMOKE_BASE_URL=https://welltutored.co.uk pnpm smoke:public-site
+SMOKE_BASE_URL=https://welltutored.co.uk uv run python -m scripts.smoke.public_site
 ```
 
 `SMOKE_BASE_URL` is required and has no default. Nothing infers the target: the
@@ -71,13 +71,12 @@ a stale one reads as a bug rather than as configuration. The waived checks are
 reported as skipped rather than silently dropped.
 
 The Deployment has a published Tutor, so the `prod-smoke` job in
-`.github/workflows/deploy.yml` runs `smoke:public-site` with no waiver.
-`--allow-empty` stays for a Deployment rebuilt from an empty database (#48),
-and has no script entry. Pass it through `smoke:public-site` until the rebuilt
-Deployment has a published Tutor again:
+`.github/workflows/deploy.yml` runs the check with no waiver.
+`--allow-empty` stays for a Deployment rebuilt from an empty database (#48).
+Pass it until the rebuilt Deployment has a published Tutor again:
 
 ```sh
-SMOKE_BASE_URL=https://welltutored.co.uk pnpm smoke:public-site --allow-empty
+SMOKE_BASE_URL=https://welltutored.co.uk uv run python -m scripts.smoke.public_site --allow-empty
 ```
 
 ### Run against the local dev image
@@ -93,7 +92,7 @@ broken page or endpoint before CI does.
 With the [local stack](local-docker.md#first-run) running, API included, run:
 
 ```sh
-docker compose exec -e SMOKE_BASE_URL=http://localhost:5173 web pnpm smoke:public-site
+SMOKE_BASE_URL=http://localhost:5173 uv run python -m scripts.smoke.public_site
 ```
 
 The `web` service forwards every `/api` request to the API, so the one address
@@ -116,11 +115,10 @@ docker compose up --build prod      # http://localhost:8081
 
 That covers the two things most likely to be wrong — whether the frontend is
 actually served, and whether `TRUSTED_ORIGINS` permits an enquiry — without
-deploying anything. Run the check against it from the `web` container, which
-shares the host's network:
+deploying anything. Run the check against it:
 
-```
-docker compose run --rm -e SMOKE_BASE_URL=http://localhost:8081 web pnpm smoke:public-site
+```sh
+SMOKE_BASE_URL=http://localhost:8081 uv run python -m scripts.smoke.public_site
 ```
 
 In CI, the
@@ -143,7 +141,7 @@ nothing, and never requests `SMOKE_BASE_URL` itself.
 SMOKE_BASE_URL=https://welltutored.co.uk \
   SMOKE_CLERK_FRONTEND_API=https://clerk.welltutored.co.uk \
   SMOKE_REDIRECT_FROM="https://www.welltutored.co.uk https://welltutored.com https://www.welltutored.com https://welltutored.fly.dev" \
-  pnpm smoke:domain
+  uv run python -m scripts.smoke.domain
 ```
 
 All three variables are required, and are validated before any request:
@@ -229,5 +227,6 @@ Every Smoke reads `SMOKE_TIMEOUT_MS`, which limits each request or browser
 wait. The Public Site Smoke and the Domain Smoke also read
 `SMOKE_TOTAL_TIMEOUT_MS`, which limits the whole check; the browser Smokes
 don't. Both are in milliseconds. Raise them for a target that is slow on
-purpose. The defaults and accepted ranges are in `scripts/smoke/shared.ts`,
-which rejects a value outside them before making any request.
+purpose. The defaults and accepted ranges are in `scripts/smoke/shared.py`, and
+for the browser Smokes in `scripts/smoke/shared.ts`. A value outside them is
+rejected before any request.

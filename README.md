@@ -74,7 +74,7 @@ The project is built with:
 - API: Python 3.14, FastAPI
 - DB: PostgreSQL + SQLModel, with Alembic for migrations
 - API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
-- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend and the smoke checks
+- Tooling: uv for Python; pnpm workspaces on Node.js 24 for the frontend and the browser smoke checks
 
 ## Layout
 
@@ -94,7 +94,7 @@ The project is built with:
 | `backend/scripts` | Commands for developers: write `backend/openapi.json`, add sample content to a local database |
 | `backend/tests` | Backend tests, mirroring `backend/app` and `backend/scripts` |
 | `pyproject.toml` | Python tools for the whole repository and their settings. It makes the repository one uv workspace, so `uv.lock` and `.venv` are here too, not in `backend` |
-| `scripts` | What covers the whole repository: the Docs Check and its tests, the smoke checks, and the script that regenerates the frontend's API code |
+| `scripts` | What covers the whole repository: the Docs Check, the smoke checks, their tests, and the script that regenerates the frontend's API code |
 
 What each backend folder is for is in
 [docs/architecture.md](docs/architecture.md#backend-layout).
@@ -114,7 +114,7 @@ On the host, from the root:
 
 Inside the containers, prefixed with `docker compose exec web`:
 
-- `pnpm run typecheck` — typecheck the frontend and the smoke checks
+- `pnpm run typecheck` — typecheck the frontend and the browser smoke checks
 - `pnpm run build` — typecheck + build the frontend
 
 The test commands are in [docs/code-checks.md](docs/code-checks.md), and the

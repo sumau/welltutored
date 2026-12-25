@@ -84,8 +84,8 @@ services:
         condition: service_healthy
     command: uv run --locked --no-dev alembic upgrade head
 
-  # Runs `pnpm run verify`: the frontend's checks and the smokes' tests, as CI's
-  # verify job does. The Python checks run on the host (docs/code-checks.md).
+  # Runs `pnpm run verify`: the frontend's checks, as CI's verify job does. The
+  # Python checks run on the host (docs/code-checks.md).
   verify:
     <<: *node
     profiles: ["tools"]
