@@ -7,7 +7,7 @@ docs/smoke-checks.md lists its settings.
 
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import unquote, urlsplit
 
 import httpx
@@ -56,9 +56,14 @@ SEND_PROBE = """async (timeoutMs) => {
 }"""
 
 
-# Playwright doesn't see what a page sends as it closes. So these two, the only ways to send
-# then, stop working at that moment.
+# Playwright doesn't see what a page sends as it closes, or what fetchLater sends. So fetch
+# and sendBeacon stop working at that moment, and fetchLater is never there. That covers what
+# the app uses. Four ways past it are left, which the app doesn't use: a worker's keepalive
+# fetch as the page navigates, a keepalive fetch from another site's iframe as it is removed,
+# a fetch taken from a blank iframe and called as the page closes, and another host that
+# redirects a request back to the site (307).
 BLOCK_SENDING_ON_CLOSE = """(() => {
+  delete window.fetchLater;
   let closing = false;
   addEventListener("pagehide", () => { closing = true; });
   const { fetch } = window;
@@ -72,14 +77,26 @@ BLOCK_SENDING_ON_CLOSE = """(() => {
 
 
 def is_enquiry(method: str, url: str) -> bool:
-    """Whatever the host, query string, case or final slash, so that none gets past."""
+    """Anything like one, whatever the host, query string, case or final slash, so that none
+    gets past."""
     path = unquote(urlsplit(url).path).lower()
     return method.upper() not in READ_METHODS and "/api/enquiries" in path
 
 
+def is_accepted_enquiry(method: str, url: str, base_url: httpx.URL) -> bool:
+    """One that the site itself would take. Only these get an answer, or a form that sends
+    its enquiry to the wrong place would pass."""
+    return (
+        method == "POST"
+        and url.startswith(f"{origin(base_url)}/")
+        and urlsplit(url).path == "/api/enquiries"
+    )
+
+
 @dataclass
 class Interception:
-    """Answers every enquiry in place of the site: the first fails, the others succeed.
+    """Answers each enquiry in place of the site: the first fails, the others succeed. One
+    that the site wouldn't take is blocked, and `expect_none_refused` then raises.
 
     `handle` sees every request of every page. If it raises, the request is never sent. It
     can't see those of a service worker or a shared worker, so the browser allows neither."""
@@ -87,6 +104,7 @@ class Interception:
     base_url: httpx.URL
     probed: bool = False
     enquiries: int = 0
+    refused: list[str] = field(default_factory=list)
 
     def cover(self, context: BrowserContext) -> None:
         """Call it before the context has a page, so that it covers any opened later."""
@@ -95,8 +113,11 @@ class Interception:
 
     def handle(self, route: Route) -> None:
         method, url = route.request.method, route.request.url
-        if is_enquiry(method, url):
+        if is_accepted_enquiry(method, url, self.base_url):
             self.answer(route)
+        elif is_enquiry(method, url):
+            self.refused.append(f"{method} {url}")
+            route.abort()
         elif method.upper() in READ_METHODS or not url.startswith(f"{origin(self.base_url)}/"):
             route.continue_()
         else:
@@ -112,6 +133,13 @@ class Interception:
             route.abort("timedout")
         else:
             route.fulfill(status=201, json=RECEIPT)
+
+    def expect_none_refused(self) -> None:
+        if self.refused:
+            raise SmokeCheckError(
+                f'The form sent its enquiry as "{self.refused[0]}", not as a POST to '
+                "/api/enquiries on the site."
+            )
 
     def prove(self, page: Page, timeout_ms: int) -> None:
         """Raises unless an enquiry from `page` is answered here. The browser isn't pinned to
@@ -231,6 +259,7 @@ def check_failed_request(page: Page, interception: Interception, timeout_ms: int
     page.keyboard.press("Enter")
     submit_error = page.locator("[data-testid=error-enquiry-submit]")
     submit_error.wait_for(state="visible", timeout=timeout_ms)
+    interception.expect_none_refused()
     if submit_error.get_attribute("role") != "alert":
         raise SmokeCheckError("The failed enquiry response did not announce a submission error.")
     if (
@@ -404,6 +433,7 @@ def check_enquiry_form() -> None:
         check_enquiry_page(page, interception, timeout_ms)
         check_accepting_profile(page, base_url, timeout_ms)
         check_full_profile(page, base_url, timeout_ms)
+        interception.expect_none_refused()
 
     print(f"Enquiry keyboard smoke check passed for {origin(base_url)}")
     print("  ✓ native Tab order to Send")
