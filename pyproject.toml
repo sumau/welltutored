@@ -1,5 +1,6 @@
 # The repository's Python tools and their settings. What the API needs is in
-# backend/pyproject.toml. Both share the uv.lock and .venv here.
+# backend/pyproject.toml. Both share the uv.lock and .venv here, so run `uv sync`
+# from this folder: from backend/ it leaves the tools out.
 
 [dependency-groups]
 dev = ["mypy>=2.5.0", "pytest>=9.2.0", "ruff>=0.17.8"]
