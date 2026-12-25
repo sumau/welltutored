@@ -1,9 +1,6 @@
 import * as React from "react";
 import { type ReactNode } from "react";
-import {
-  type WorkspaceSession,
-  useGetWorkspaceSession,
-} from "@/client";
+import { type WorkspaceSession, useGetWorkspaceSession } from "@/client";
 import { AlertCircle, Clock3 } from "lucide-react";
 import { useAuth, useClerk } from "@clerk/react";
 import { Button } from "@/components/ui/button";
@@ -73,8 +70,8 @@ export function WorkspaceAuthBoundaryView({
         <Clock3 className="w-9 h-9 text-primary mb-5" strokeWidth={1.5} />
         <h2 className="text-2xl mb-3">Awaiting approval</h2>
         <p className="text-sm text-muted-foreground mb-8">
-          Your account has been created successfully. The agency owner will
-          review your details and activate your profile soon.
+          Your account has been created successfully. The agency owner will review your details and
+          activate your profile soon.
         </p>
         <Button variant="outline" onClick={onSignOut}>
           Sign Out

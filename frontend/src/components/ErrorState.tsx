@@ -6,7 +6,10 @@ interface ErrorStateProps {
   onRetry?: () => void;
 }
 
-export function ErrorState({ message = "Something went wrong loading this content.", onRetry }: ErrorStateProps) {
+export function ErrorState({
+  message = "Something went wrong loading this content.",
+  onRetry,
+}: ErrorStateProps) {
   return (
     <section
       className="flex flex-col items-center justify-center py-20 px-6 text-center"
@@ -17,9 +20,11 @@ export function ErrorState({ message = "Something went wrong loading this conten
       <div className="w-[50px] h-[50px] rounded-full bg-destructive/10 text-destructive flex items-center justify-center mb-5">
         <AlertCircle size={22} />
       </div>
-      <h3 id="error-state-title" className="text-[24px] text-foreground mb-2">Could not load data</h3>
+      <h3 id="error-state-title" className="text-[24px] text-foreground mb-2">
+        Could not load data
+      </h3>
       <p className="text-muted-foreground text-[15px] max-w-[300px] mb-6">{message}</p>
-      
+
       {onRetry && (
         <button
           type="button"

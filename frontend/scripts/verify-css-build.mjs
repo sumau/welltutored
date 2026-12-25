@@ -1,10 +1,10 @@
-import { gzipSync } from 'node:zlib';
-import { readdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { gzipSync } from "node:zlib";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 
-const outputDir = path.resolve('dist/public/assets');
+const outputDir = path.resolve("dist/public/assets");
 const cssFiles = (await readdir(outputDir))
-  .filter((fileName) => fileName.endsWith('.css'))
+  .filter((fileName) => fileName.endsWith(".css"))
   .map((fileName) => path.join(outputDir, fileName));
 
 if (cssFiles.length === 0) {
@@ -13,7 +13,7 @@ if (cssFiles.length === 0) {
 
 const cssStats = await Promise.all(
   cssFiles.map(async (filePath) => {
-    const contents = await readFile(filePath, 'utf8');
+    const contents = await readFile(filePath, "utf8");
     return {
       filePath,
       rawBytes: Buffer.byteLength(contents),
@@ -37,14 +37,12 @@ if (primary.rawBytes > maxRawBytes || primary.gzipBytes > maxGzipBytes) {
       `Primary stylesheet exceeds the optimized CSS budget: ${path.basename(primary.filePath)}`,
       `raw ${primary.rawBytes} bytes (max ${maxRawBytes})`,
       `gzip ${primary.gzipBytes} bytes (max ${maxGzipBytes})`,
-    ].join('; '),
+    ].join("; "),
   );
 }
 
-if (primary.contents.replace(/\n$/, '').includes('\n')) {
-  throw new Error(
-    `Primary stylesheet is not minified: ${path.basename(primary.filePath)}`,
-  );
+if (primary.contents.replace(/\n$/, "").includes("\n")) {
+  throw new Error(`Primary stylesheet is not minified: ${path.basename(primary.filePath)}`);
 }
 
 console.log(

@@ -9,6 +9,9 @@ export type {
   PublicTutor as Tutor,
   PublicTutorProfile as TutorProfile,
 } from "./generated/api.schemas";
-export { Intake as ServiceIntake, ResourceStatus as WorkspaceResourceStatus } from "./generated/api.schemas";
+export {
+  Intake as ServiceIntake,
+  ResourceStatus as WorkspaceResourceStatus,
+} from "./generated/api.schemas";
 export { setBaseUrl, setAuthTokenGetter } from "./custom-fetch";
 export type { AuthTokenGetter } from "./custom-fetch";

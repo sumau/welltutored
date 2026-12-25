@@ -26,8 +26,22 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,7 +65,10 @@ import {
 } from "@/lib/services";
 
 const wholeNumber = (message: string) =>
-  z.string().trim().refine((value) => value === "" || /^[1-9]\d*$/.test(value), message);
+  z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^[1-9]\d*$/.test(value), message);
 
 const serviceSchema = z
   .object({
@@ -65,7 +82,10 @@ const serviceSchema = z
     price: z
       .string()
       .trim()
-      .refine((value) => value === "" || /^\d+(\.\d{1,2})?$/.test(value), "Enter pounds, like 45 or 45.50."),
+      .refine(
+        (value) => value === "" || /^\d+(\.\d{1,2})?$/.test(value),
+        "Enter pounds, like 45 or 45.50.",
+      ),
     priceUnit: z.enum(["per-lesson", "total"]),
     minutes: wholeNumber("Enter whole minutes."),
     intake: z.enum(Object.values(ServiceIntake) as [ServiceIntake, ...ServiceIntake[]]),
@@ -79,10 +99,18 @@ const serviceSchema = z
   .superRefine((values, ctx) => {
     if (!values.dated) return;
     if (!values.startsAt) {
-      ctx.addIssue({ code: "custom", path: ["startsAt"], message: 'Add a start, or untick "Runs on set dates".' });
+      ctx.addIssue({
+        code: "custom",
+        path: ["startsAt"],
+        message: 'Add a start, or untick "Runs on set dates".',
+      });
     }
     if (values.endsAt && values.startsAt && values.endsAt < values.startsAt) {
-      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "The end can't be before the start." });
+      ctx.addIssue({
+        code: "custom",
+        path: ["endsAt"],
+        message: "The end can't be before the start.",
+      });
     }
     if (values.endsAt && !values.startsAt) {
       ctx.addIssue({ code: "custom", path: ["endsAt"], message: "Add a start first." });
@@ -208,7 +236,9 @@ export default function WorkspaceServiceEditor() {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-6 text-center">
         <h2 className="text-xl mb-2">No tutor profile yet</h2>
-        <p className="text-sm text-muted-foreground">Services belong to a tutor profile. Ask the Owner to assign yours.</p>
+        <p className="text-sm text-muted-foreground">
+          Services belong to a tutor profile. Ask the Owner to assign yours.
+        </p>
       </div>
     );
   }
@@ -225,7 +255,9 @@ export default function WorkspaceServiceEditor() {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh]">
         <h2 className="text-xl mb-2">Service not found</h2>
-        <Link href="/workspace" className="text-sm underline underline-offset-4">Back to the Overview</Link>
+        <Link href="/workspace" className="text-sm underline underline-offset-4">
+          Back to the Overview
+        </Link>
       </div>
     );
   }
@@ -241,7 +273,10 @@ export default function WorkspaceServiceEditor() {
 
   return (
     <div className="max-w-4xl mx-auto w-full p-6 md:p-12 pb-24">
-      <Link href="/workspace" className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground mb-6">
+      <Link
+        href="/workspace"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground mb-6"
+      >
         <ArrowLeft size={14} /> Your Services
       </Link>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
@@ -262,7 +297,11 @@ export default function WorkspaceServiceEditor() {
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button type="button" variant="outline" className="text-destructive hover:border-destructive">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="text-destructive hover:border-destructive"
+                >
                   <Trash2 /> Delete
                 </Button>
               </AlertDialogTrigger>
@@ -271,7 +310,9 @@ export default function WorkspaceServiceEditor() {
                   <AlertDialogTitle>Delete Service</AlertDialogTitle>
                   <AlertDialogDescription>
                     This permanently deletes "{serviceTitle(service, ways)}".
-                    {service.startsAt && !service.ended ? " If anyone has booked a place, tell them yourself." : ""}
+                    {service.startsAt && !service.ended
+                      ? " If anyone has booked a place, tell them yourself."
+                      : ""}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -287,7 +328,10 @@ export default function WorkspaceServiceEditor() {
       </div>
 
       {saveError && (
-        <div className="mb-6 flex max-w-xl items-start gap-2 rounded-[10px] border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+        <div
+          className="mb-6 flex max-w-xl items-start gap-2 rounded-[10px] border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          role="alert"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>{saveError}</p>
         </div>
@@ -350,7 +394,8 @@ export default function WorkspaceServiceEditor() {
                     <Textarea {...field} maxLength={SHORT_DESCRIPTION_MAX} />
                   </FormControl>
                   <FormDescription>
-                    Shown in full on the card: what it covers and who it's for. {field.value.length} of {SHORT_DESCRIPTION_MAX} characters.
+                    Shown in full on the card: what it covers and who it's for. {field.value.length}{" "}
+                    of {SHORT_DESCRIPTION_MAX} characters.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -368,7 +413,9 @@ export default function WorkspaceServiceEditor() {
                   <FormItem>
                     <FormLabel>Subject (optional)</FormLabel>
                     <Select
-                      onValueChange={(choice) => field.onChange(choice === ALL_SUBJECTS ? "" : choice)}
+                      onValueChange={(choice) =>
+                        field.onChange(choice === ALL_SUBJECTS ? "" : choice)
+                      }
                       value={field.value || ALL_SUBJECTS}
                     >
                       <FormControl>
@@ -378,7 +425,10 @@ export default function WorkspaceServiceEditor() {
                       </FormControl>
                       <SelectContent>
                         <SelectItem value={ALL_SUBJECTS}>{allSubjectsLabel}</SelectItem>
-                        {[...ownSubjects, ...subjects.filter((subject) => !ownSubjects.includes(subject))].map((subject) => (
+                        {[
+                          ...ownSubjects,
+                          ...subjects.filter((subject) => !ownSubjects.includes(subject)),
+                        ].map((subject) => (
                           <SelectItem key={subject} value={subject}>
                             {subject}
                           </SelectItem>
@@ -446,7 +496,11 @@ export default function WorkspaceServiceEditor() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Per</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value} disabled={values.free || values.price.trim() === ""}>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={values.free || values.price.trim() === ""}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue />
@@ -516,7 +570,9 @@ export default function WorkspaceServiceEditor() {
                     <FormControl>
                       <Input {...field} inputMode="numeric" />
                     </FormControl>
-                    <FormDescription>Shows as "Up to 6 students" on its tile and when a parent books.</FormDescription>
+                    <FormDescription>
+                      Shows as "Up to 6 students" on its tile and when a parent books.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -534,7 +590,7 @@ export default function WorkspaceServiceEditor() {
                     <FormControl>
                       <input
                         type="checkbox"
-                          name={field.name}
+                        name={field.name}
                         className="mt-1 h-4 w-4 accent-primary"
                         checked={field.value}
                         onChange={(event) => field.onChange(event.target.checked)}
@@ -544,7 +600,9 @@ export default function WorkspaceServiceEditor() {
                     <span>
                       <span className="block text-lg">Runs on set dates</span>
                       <span className="block text-sm text-muted-foreground">
-                        A one-off like a mock, or a run like a revision course. It goes on What's on, and booking closes when it starts. Leave unticked for ongoing lessons people ask about.
+                        A one-off like a mock, or a run like a revision course. It goes on What's
+                        on, and booking closes when it starts. Leave unticked for ongoing lessons
+                        people ask about.
                       </span>
                     </span>
                   </label>
@@ -575,7 +633,9 @@ export default function WorkspaceServiceEditor() {
                       <FormControl>
                         <Input {...field} type="date" min={values.startsAt || undefined} />
                       </FormControl>
-                      <FormDescription>For a run. A one-off leaves What's on after its day.</FormDescription>
+                      <FormDescription>
+                        For a run. A one-off leaves What's on after its day.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

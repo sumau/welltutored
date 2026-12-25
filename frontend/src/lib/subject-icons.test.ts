@@ -17,7 +17,10 @@ function backendSubjects(): string[] {
 test("every subject on the list has an icon", () => {
   const subjects = backendSubjects();
   assert.ok(subjects.includes("Maths"));
-  assert.deepEqual(subjects.filter((subject) => !subjectIcon(subject)), []);
+  assert.deepEqual(
+    subjects.filter((subject) => !subjectIcon(subject)),
+    [],
+  );
 });
 
 test("a subject off the list has none", () => {

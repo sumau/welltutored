@@ -32,5 +32,8 @@ test("on a tutor's profile, Make an enquiry keeps her chosen", () => {
     </Router>,
   );
 
-  assert.match(markup, /<a(?=[^>]*data-testid="nav-enquire")[^>]*href="\/enquire\?tutor=maya-shah"/);
+  assert.match(
+    markup,
+    /<a(?=[^>]*data-testid="nav-enquire")[^>]*href="\/enquire\?tutor=maya-shah"/,
+  );
 });

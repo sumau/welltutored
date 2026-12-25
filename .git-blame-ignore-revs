@@ -1,0 +1,5 @@
+# Commits that only reformat code. GitHub's blame view skips them; for git blame
+# on your computer, see docs/code-checks.md.
+
+# Format the frontend with Biome
+467f7944b7e8f17565f1f28cdeed3ba83042a4bb

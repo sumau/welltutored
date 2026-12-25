@@ -23,11 +23,17 @@ const oneToOne = {
 } as WorkspaceService;
 
 const sessionWith = (intake: "limited" | "full") =>
-  ({ id: 7, role: "tutor", tutor: { id: 2, slug: "maya-shah", intake } }) as unknown as WorkspaceSession;
+  ({
+    id: 7,
+    role: "tutor",
+    tutor: { id: 2, slug: "maya-shah", intake },
+  }) as unknown as WorkspaceSession;
 
 /** The Intake line under "Your Services", for these Services and this session. */
 async function intakeLine(services: WorkspaceService[], session: WorkspaceSession) {
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost/workspace" });
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+    url: "http://localhost/workspace",
+  });
   Object.assign(globalThis, {
     window: dom.window,
     document: dom.window.document,
@@ -41,7 +47,9 @@ async function intakeLine(services: WorkspaceService[], session: WorkspaceSessio
     import("react-dom/client"),
     import("./YourServices"),
   ]);
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
   queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), session);
   queryClient.setQueryData(getListWaysToLearnQueryKey(), []);
   queryClient.setQueryData(getListWorkspaceServicesQueryKey(), services);
@@ -73,5 +81,8 @@ test("Your Services says which Intake visitors see", async () => {
 test("with no current Services, Your Services asks for one", async () => {
   const line = "Add a Service to receive enquiries.";
   assert.equal(await intakeLine([], sessionWith("full")), line);
-  assert.equal(await intakeLine([{ ...oneToOne, startsAt: "2020-01-01", ended: true }], sessionWith("full")), line);
+  assert.equal(
+    await intakeLine([{ ...oneToOne, startsAt: "2020-01-01", ended: true }], sessionWith("full")),
+    line,
+  );
 });

@@ -6,11 +6,7 @@ type ResourceTypeIconProps = Omit<ComponentProps<"svg">, "children"> & {
   size?: number;
 };
 
-export function ResourceTypeIcon({
-  type,
-  size = 14,
-  ...props
-}: ResourceTypeIconProps) {
+export function ResourceTypeIcon({ type, size = 14, ...props }: ResourceTypeIconProps) {
   const { Icon } = getResourceTypeMeta(type);
   return <Icon size={size} {...props} />;
 }

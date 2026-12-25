@@ -1,10 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {
-  useCreateWorkspaceTutor,
-  type TutorStubInput,
-} from "@/client";
+import { useCreateWorkspaceTutor, type TutorStubInput } from "@/client";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,11 +38,7 @@ interface TutorFormDialogProps {
   onCreated: () => void;
 }
 
-export function TutorFormDialog({
-  open,
-  onOpenChange,
-  onCreated,
-}: TutorFormDialogProps) {
+export function TutorFormDialog({ open, onOpenChange, onCreated }: TutorFormDialogProps) {
   const createTutor = useCreateWorkspaceTutor();
   const form = useForm<TutorStubValues>({
     resolver: zodResolver(tutorStubSchema),
@@ -83,12 +76,10 @@ export function TutorFormDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            Create tutor profile stub
-          </DialogTitle>
+          <DialogTitle>Create tutor profile stub</DialogTitle>
           <DialogDescription>
-             Create a draft profile for a tutor, then assign it to their workspace
-            account. They will complete the public profile themselves.
+            Create a draft profile for a tutor, then assign it to their workspace account. They will
+            complete the public profile themselves.
           </DialogDescription>
         </DialogHeader>
 
@@ -101,11 +92,7 @@ export function TutorFormDialog({
                 <FormItem>
                   <FormLabel>Tutor name</FormLabel>
                   <FormControl>
-                    <Input
-                      {...field}
-                      placeholder="e.g. Maya Shah"
-                      autoFocus
-                    />
+                    <Input {...field} placeholder="e.g. Maya Shah" autoFocus />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -113,24 +100,16 @@ export function TutorFormDialog({
             />
 
             <div className="rounded-[10px] bg-muted p-4 text-sm text-muted-foreground">
-              This creates a private draft. Assign the profile to the tutor’s
-               workspace account from the account management table so they can add
-              their biography, teaching approach, availability and other
-              public details.
+              This creates a private draft. Assign the profile to the tutor’s workspace account from
+              the account management table so they can add their biography, teaching approach,
+              availability and other public details.
             </div>
 
             <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-              >
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={createTutor.isPending}
-              >
+              <Button type="submit" disabled={createTutor.isPending}>
                 {createTutor.isPending ? "Creating..." : "Create draft"}
               </Button>
             </DialogFooter>

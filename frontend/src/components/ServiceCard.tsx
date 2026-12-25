@@ -77,13 +77,22 @@ export function ServiceCard({
       : [start.weekdayLong, formatWhen(service)].filter(Boolean).join(", ")
     : availability || "Times to suit you";
   // The no-break space keeps a wrapped line from starting with a dot.
-  const facts = [levelAndSubject(service), formatShape(service), formatMaxStudents(service), formatServicePrice(service)]
+  const facts = [
+    levelAndSubject(service),
+    formatShape(service),
+    formatMaxStudents(service),
+    formatServicePrice(service),
+  ]
     .filter(Boolean)
     .join("\u00a0· ");
 
   const body = (
     <>
-      <span className="absolute inset-x-0 top-0 h-[8px] rounded-t-[3px]" style={{ backgroundColor: tint }} aria-hidden="true" />
+      <span
+        className="absolute inset-x-0 top-0 h-[8px] rounded-t-[3px]"
+        style={{ backgroundColor: tint }}
+        aria-hidden="true"
+      />
       {/* On a narrow tile the pill drops below the leaf rather than spill out. */}
       <div className="flex flex-wrap items-start gap-[6px] pt-[6px]">
         {start && (
@@ -92,38 +101,63 @@ export function ServiceCard({
             className={`shrink-0 flex flex-col items-center ${pastYear ? "w-[64px] lg:w-[68px]" : "w-[40px] lg:w-[44px]"} rounded-[3px] overflow-hidden border border-foreground/20 bg-card leading-none`}
             data-testid="service-card-date"
           >
-            <span className="w-full py-[3px] text-center text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ backgroundColor: tint }}>
+            <span
+              className="w-full py-[3px] text-center text-[11px] font-semibold uppercase tracking-[0.06em]"
+              style={{ backgroundColor: tint }}
+            >
               {start.month}
               {pastYear && <span data-testid="service-card-year">{` ${start.year}`}</span>}
             </span>
-            <span className="py-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">{start.day}</span>
+            <span className="py-[4px] text-[18px] lg:text-[20px] font-semibold tracking-[-0.02em]">
+              {start.day}
+            </span>
           </time>
         )}
         <span
           className={`ml-auto inline-flex items-center gap-[6px] rounded-full h-[22px] px-[8px] text-[12px] font-semibold leading-none whitespace-nowrap ${intakePillClasses[pillTone]}`}
           data-testid="service-card-pill"
         >
-          <span className={`w-[7px] h-[7px] rounded-full ${grey ? "bg-foreground/40" : intakePillDotClasses[pillTone]}`} aria-hidden="true" />
+          <span
+            className={`w-[7px] h-[7px] rounded-full ${grey ? "bg-foreground/40" : intakePillDotClasses[pillTone]}`}
+            aria-hidden="true"
+          />
           {publicServiceStateLabels[state]}
         </span>
       </div>
       <div className="pt-[14px]">
-        {wayLine && <span className="block text-[13px] font-semibold leading-[1.3] text-foreground/80 mb-[2px]">{wayLine}</span>}
+        {wayLine && (
+          <span className="block text-[13px] font-semibold leading-[1.3] text-foreground/80 mb-[2px]">
+            {wayLine}
+          </span>
+        )}
         {/* Medium, not bold: on the public site only the Tutor's name is bold. */}
-        <h3 className="m-0 font-medium tracking-[-0.02em] leading-[1.1] text-[20px] lg:text-[22px] [text-wrap:balance]">{title}</h3>
-        {service.note && <p className="m-0 mt-[8px] text-[14.5px] leading-[1.5] text-foreground/75">{service.note}</p>}
+        <h3 className="m-0 font-medium tracking-[-0.02em] leading-[1.1] text-[20px] lg:text-[22px] [text-wrap:balance]">
+          {title}
+        </h3>
+        {service.note && (
+          <p className="m-0 mt-[8px] text-[14.5px] leading-[1.5] text-foreground/75">
+            {service.note}
+          </p>
+        )}
       </div>
       {/* When and what it costs sit at the foot, level across a row,
           and stop short of the arrow. */}
       <div className={`mt-auto pt-[14px] ${opensEnquiry ? "pr-[38px]" : ""}`}>
-        <span className="block text-[13.5px] leading-[1.35] text-foreground/85 [text-wrap:balance]">{when}</span>
-        {facts && <span className="block mt-[2px] text-[13.5px] leading-[1.35] font-semibold text-foreground [text-wrap:balance]">{facts}</span>}
+        <span className="block text-[13.5px] leading-[1.35] text-foreground/85 [text-wrap:balance]">
+          {when}
+        </span>
+        {facts && (
+          <span className="block mt-[2px] text-[13.5px] leading-[1.35] font-semibold text-foreground [text-wrap:balance]">
+            {facts}
+          </span>
+        )}
       </div>
       {opensEnquiry && <DiscArrow />}
     </>
   );
 
-  const base = "note-card relative flex flex-col w-full p-[14px] lg:p-[16px] min-h-[180px] text-left text-foreground";
+  const base =
+    "note-card relative flex flex-col w-full p-[14px] lg:p-[16px] min-h-[180px] text-left text-foreground";
   const style = { "--tint": "hsl(var(--card))" } as React.CSSProperties;
   const testId = `service-card-${service.id}`;
   if (!opensEnquiry) {
@@ -134,7 +168,12 @@ export function ServiceCard({
     );
   }
   return (
-    <Link href={serviceEnquiryHref(tutor.slug, service.id)} className={base} style={style} data-testid={testId}>
+    <Link
+      href={serviceEnquiryHref(tutor.slug, service.id)}
+      className={base}
+      style={style}
+      data-testid={testId}
+    >
       {body}
     </Link>
   );
@@ -142,4 +181,5 @@ export function ServiceCard({
 
 // One to a row on phones, two from sm, three from lg: wide enough for the
 // short description.
-export const serviceCardGrid = "list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px] lg:gap-[18px]";
+export const serviceCardGrid =
+  "list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[14px] lg:gap-[18px]";

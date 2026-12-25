@@ -1,6 +1,12 @@
 import * as React from "react";
 import { FormControl } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { chooseSubject, MAX_TUTOR_SUBJECTS, useSubjects } from "@/lib/subjects";
 
 const POSITIONS = ["Main subject", "Second subject", "Third subject"];
@@ -31,14 +37,18 @@ export function SubjectPicker({
             aria-label={label}
             data-testid={`subject-${position + 1}`}
           >
-            <SelectValue placeholder={position === 0 ? "Choose your main subject" : "Add another (optional)"} />
+            <SelectValue
+              placeholder={position === 0 ? "Choose your main subject" : "Add another (optional)"}
+            />
           </SelectTrigger>
         );
         return (
           <Select
             key={position}
             value={chosen ?? ""}
-            onValueChange={(choice) => onChange(chooseSubject(value, position, choice === NONE ? null : choice))}
+            onValueChange={(choice) =>
+              onChange(chooseSubject(value, position, choice === NONE ? null : choice))
+            }
           >
             {position === 0 ? <FormControl>{trigger}</FormControl> : trigger}
             <SelectContent>

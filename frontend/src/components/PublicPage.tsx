@@ -55,20 +55,42 @@ export function ClosingBand({
   const titleId = React.useId();
   if (centred) {
     return (
-      <section className="section-rule px-6 md:px-[30px] py-[72px] md:py-[120px]" id={id} aria-labelledby={titleId}>
-        <div className="max-w-[1150px] mx-auto flex flex-col items-center text-center gap-[20px]" data-testid={testId}>
-          <h2 id={titleId} className="heading-section m-0">{title}</h2>
-          <p className="m-0 max-w-[36em] text-muted-foreground text-[17px] leading-[1.6] [text-wrap:balance]">{text}</p>
+      <section
+        className="section-rule px-6 md:px-[30px] py-[72px] md:py-[120px]"
+        id={id}
+        aria-labelledby={titleId}
+      >
+        <div
+          className="max-w-[1150px] mx-auto flex flex-col items-center text-center gap-[20px]"
+          data-testid={testId}
+        >
+          <h2 id={titleId} className="heading-section m-0">
+            {title}
+          </h2>
+          <p className="m-0 max-w-[36em] text-muted-foreground text-[17px] leading-[1.6] [text-wrap:balance]">
+            {text}
+          </p>
           <div className="mt-[12px]">{action}</div>
         </div>
       </section>
     );
   }
   return (
-    <section className="section-rule px-6 md:px-[30px] py-[56px] md:py-[80px]" id={id} aria-labelledby={titleId}>
-      <div className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px] gap-y-[18px]" data-testid={testId}>
-        <h2 id={titleId} className="heading-section m-0">{title}</h2>
-        <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6] [text-wrap:pretty]">{text}</p>
+    <section
+      className="section-rule px-6 md:px-[30px] py-[56px] md:py-[80px]"
+      id={id}
+      aria-labelledby={titleId}
+    >
+      <div
+        className="max-w-[1150px] mx-auto grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] md:items-end gap-x-[24px] gap-y-[18px]"
+        data-testid={testId}
+      >
+        <h2 id={titleId} className="heading-section m-0">
+          {title}
+        </h2>
+        <p className="m-0 md:row-start-2 max-w-[40em] text-muted-foreground text-[17px] leading-[1.6] [text-wrap:pretty]">
+          {text}
+        </p>
         <div className="mt-[6px] md:mt-0 md:col-start-2 md:row-start-1">{action}</div>
       </div>
     </section>

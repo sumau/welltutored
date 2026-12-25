@@ -1,8 +1,17 @@
 import { SearchX } from "lucide-react";
 
-export function EmptyState({ title = "Nothing found", message = "We couldn't find what you're looking for." }: { title?: string, message?: string }) {
+export function EmptyState({
+  title = "Nothing found",
+  message = "We couldn't find what you're looking for.",
+}: {
+  title?: string;
+  message?: string;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center py-24 px-6 text-center" data-testid="empty-state">
+    <div
+      className="flex flex-col items-center justify-center py-24 px-6 text-center"
+      data-testid="empty-state"
+    >
       <div className="w-[60px] h-[60px] rounded-full bg-card border border-border text-muted-foreground flex items-center justify-center mb-5">
         <SearchX size={24} />
       </div>

@@ -1,8 +1,4 @@
-import {
-  getGetTutorQueryKey,
-  getListTutorsQueryKey,
-  getListTutorsQueryOptions,
-} from "@/client";
+import { getGetTutorQueryKey, getListTutorsQueryKey, getListTutorsQueryOptions } from "@/client";
 import type { QueryClient } from "@tanstack/react-query";
 
 export const PUBLIC_TUTOR_STALE_TIME_MS = 30_000;
@@ -41,8 +37,8 @@ export function invalidatePublicTutorQueries(
   slugs?: string | readonly (string | null | undefined)[],
 ) {
   const normalizedSlugs = new Set(
-    (typeof slugs === "string" ? [slugs] : slugs ?? []).filter(
-      (slug): slug is string => Boolean(slug),
+    (typeof slugs === "string" ? [slugs] : (slugs ?? [])).filter((slug): slug is string =>
+      Boolean(slug),
     ),
   );
 

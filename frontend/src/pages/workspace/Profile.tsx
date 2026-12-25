@@ -1,8 +1,8 @@
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
-import { 
-  useGetWorkspaceSession, 
-  useUpdateWorkspaceProfile, 
+import {
+  useGetWorkspaceSession,
+  useUpdateWorkspaceProfile,
   useDiscardWorkspaceProfileDraft,
   getGetWorkspaceSessionQueryKey,
   useGetTutor,
@@ -14,10 +14,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AlertCircle, Check, Loader2, ExternalLink } from "lucide-react";
@@ -44,10 +58,18 @@ const teachingPointSchema = z
   .superRefine((point, ctx) => {
     if (!point.title.trim() && !point.body.trim()) return;
     if (point.title.trim().length < 2) {
-      ctx.addIssue({ code: "custom", path: ["title"], message: "Give this point a title, or clear it" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["title"],
+        message: "Give this point a title, or clear it",
+      });
     }
     if (point.body.trim().length < 10) {
-      ctx.addIssue({ code: "custom", path: ["body"], message: "Describe this point in at least 10 characters, or clear it" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["body"],
+        message: "Describe this point in at least 10 characters, or clear it",
+      });
     }
   });
 
@@ -60,7 +82,10 @@ const profileSchema = z.object({
   qualification: z.string().min(2, "Qualification is required"),
   experience: z.string().max(4000, "Experience must be 4,000 characters or fewer"),
   education: z.string().max(4000, "Education must be 4,000 characters or fewer"),
-  teachingIntro: z.string().min(20, "Teaching introduction should be at least 20 characters").max(200, "Teaching approach must be 200 characters or fewer"),
+  teachingIntro: z
+    .string()
+    .min(20, "Teaching introduction should be at least 20 characters")
+    .max(200, "Teaching approach must be 200 characters or fewer"),
   teachingPoints: z.array(teachingPointSchema).max(3),
   availability: z.string().max(120, "Availability must be 120 characters or fewer"),
   tint: z.enum(TutorAccent),
@@ -71,7 +96,8 @@ const cvFields = [
   {
     name: "experience",
     label: "Experience",
-    description: "Optional. Jobs, volunteering, tutoring and career breaks. Leave blank to hide it.",
+    description:
+      "Optional. Jobs, volunteering, tutoring and career breaks. Leave blank to hide it.",
     placeholder: "e.g. Sep 2018 – Mar 2024 | Scientific Investigator, GSK",
   },
   {
@@ -142,12 +168,15 @@ export default function WorkspaceProfile() {
     }
   }, [session, form]);
 
-  const { data: publicProfile, isLoading: isPublicProfileLoading } = useGetTutor(session?.tutor?.slug || "", {
-    query: {
-      enabled: !!session?.tutor?.slug && session.tutor.profileStatus === "draft",
-      retry: false,
-    }
-  });
+  const { data: publicProfile, isLoading: isPublicProfileLoading } = useGetTutor(
+    session?.tutor?.slug || "",
+    {
+      query: {
+        enabled: !!session?.tutor?.slug && session.tutor.profileStatus === "draft",
+        retry: false,
+      },
+    },
+  );
 
   const onSubmit = (data: ProfileFormValues, statusOverride: "draft" | "published") => {
     setSaveFeedback(null);
@@ -161,38 +190,37 @@ export default function WorkspaceProfile() {
       },
       {
         onSuccess: (updatedTutor) => {
-            const message =
-              statusOverride === "published"
-                ? "Profile published just now."
-                : "Profile draft saved successfully.";
-            toast.success(message);
-            queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), (old: any) =>
-              old ? { ...old, tutor: updatedTutor } : old,
-            );
-            if (statusOverride === "published") {
-              invalidatePublicTutorQueries(queryClient, [
-                session?.tutor?.slug,
-                updatedTutor.slug,
-              ]);
-            }
-            form.reset(form.getValues());
-            setSaveFeedback("saved");
-            setSaveMessage(message);
-            if (saveFeedbackTimer.current) {
-              clearTimeout(saveFeedbackTimer.current);
-            }
-            saveFeedbackTimer.current = setTimeout(() => {
-              setSaveFeedback(null);
-              setSaveMessage("");
-            }, 4000);
+          const message =
+            statusOverride === "published"
+              ? "Profile published just now."
+              : "Profile draft saved successfully.";
+          toast.success(message);
+          queryClient.setQueryData(getGetWorkspaceSessionQueryKey(), (old: any) =>
+            old ? { ...old, tutor: updatedTutor } : old,
+          );
+          if (statusOverride === "published") {
+            invalidatePublicTutorQueries(queryClient, [session?.tutor?.slug, updatedTutor.slug]);
+          }
+          form.reset(form.getValues());
+          setSaveFeedback("saved");
+          setSaveMessage(message);
+          if (saveFeedbackTimer.current) {
+            clearTimeout(saveFeedbackTimer.current);
+          }
+          saveFeedbackTimer.current = setTimeout(() => {
+            setSaveFeedback(null);
+            setSaveMessage("");
+          }, 4000);
         },
         onError: (error) => {
-          const responseData = (error as {
-            data?: {
-              error?: unknown;
-              details?: Array<{ path?: unknown; message?: unknown }>;
-            };
-          }).data;
+          const responseData = (
+            error as {
+              data?: {
+                error?: unknown;
+                details?: Array<{ path?: unknown; message?: unknown }>;
+              };
+            }
+          ).data;
           const validationDetails = responseData?.details
             ?.map((detail) =>
               [detail.path, detail.message]
@@ -207,10 +235,10 @@ export default function WorkspaceProfile() {
               ? responseData.error
               : "Failed to save profile. Please check your inputs.");
           toast.error(message);
-            setSaveFeedback("error");
-            setSaveMessage(message);
-        }
-      }
+          setSaveFeedback("error");
+          setSaveMessage(message);
+        },
+      },
     );
   };
 
@@ -242,7 +270,7 @@ export default function WorkspaceProfile() {
             const pointMatch = path.match(/^teachingPoints\.(\d+)\./);
             return pointMatch
               ? `complete content for teaching principle ${Number(pointMatch[1]) + 1}`
-              : labels[path] ?? issue.message;
+              : (labels[path] ?? issue.message);
           }),
         ),
       );
@@ -324,42 +352,63 @@ export default function WorkspaceProfile() {
           <div
             className={cn(
               "flex flex-col gap-5 rounded-[10px] border p-5 transition-colors duration-300 md:p-6",
-              isArchived
-                ? "bg-destructive/5 border-destructive/20"
-                : "bg-card border-border"
+              isArchived ? "bg-destructive/5 border-destructive/20" : "bg-card border-border",
             )}
           >
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <span className={cn(
-                  "flex h-2 w-2 rounded-full",
-                  isPublished && !hasUnsavedChanges ? "bg-emerald-600" :
-                  isDraft && !hasPublicProfile ? "bg-muted-foreground" :
-                   isArchived ? "bg-destructive" :
-                   "bg-primary"
-                )} />
+                <span
+                  className={cn(
+                    "flex h-2 w-2 rounded-full",
+                    isPublished && !hasUnsavedChanges
+                      ? "bg-emerald-600"
+                      : isDraft && !hasPublicProfile
+                        ? "bg-muted-foreground"
+                        : isArchived
+                          ? "bg-destructive"
+                          : "bg-primary",
+                  )}
+                />
                 <h2 className="text-sm font-semibold">
                   {hasUnsavedChanges && "Unsaved Changes"}
                   {!hasUnsavedChanges && isPublished && "Profile is Live"}
                   {!hasUnsavedChanges && isDraft && hasPublicProfile && "Editing Private Draft"}
                   {!hasUnsavedChanges && isDraft && !hasPublicProfile && "Unpublished Draft"}
-                   {!hasUnsavedChanges && isArchived && "Profile Archived"}
+                  {!hasUnsavedChanges && isArchived && "Profile Archived"}
                 </h2>
               </div>
               <p className="text-sm text-foreground/80 leading-relaxed max-w-2xl">
-                {hasUnsavedChanges && hasPublicProfile && "These changes have not been saved. Save them privately as a draft, or publish them to update your live profile."}
-                {hasUnsavedChanges && !hasPublicProfile && "These changes have not been saved. Save your draft to continue later, or publish when the profile is complete."}
-                {!hasUnsavedChanges && isPublished && "Your profile is visible to students. Any new changes you make here will remain private until you publish them."}
-                {!hasUnsavedChanges && isDraft && hasPublicProfile && "Your last published profile is still live and visible to students. This saved draft is private."}
-                {!hasUnsavedChanges && isDraft && !hasPublicProfile && "Your profile is currently private. Complete your details and publish to become visible to students."}
-                 {!hasUnsavedChanges && isArchived && "This profile is archived and hidden from students. Ask the agency owner to restore it before making changes."}
+                {hasUnsavedChanges &&
+                  hasPublicProfile &&
+                  "These changes have not been saved. Save them privately as a draft, or publish them to update your live profile."}
+                {hasUnsavedChanges &&
+                  !hasPublicProfile &&
+                  "These changes have not been saved. Save your draft to continue later, or publish when the profile is complete."}
+                {!hasUnsavedChanges &&
+                  isPublished &&
+                  "Your profile is visible to students. Any new changes you make here will remain private until you publish them."}
+                {!hasUnsavedChanges &&
+                  isDraft &&
+                  hasPublicProfile &&
+                  "Your last published profile is still live and visible to students. This saved draft is private."}
+                {!hasUnsavedChanges &&
+                  isDraft &&
+                  !hasPublicProfile &&
+                  "Your profile is currently private. Complete your details and publish to become visible to students."}
+                {!hasUnsavedChanges &&
+                  isArchived &&
+                  "This profile is archived and hidden from students. Ask the agency owner to restore it before making changes."}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-current/10 pt-5 md:justify-end">
               {hasPublicProfile && (
                 <Button variant="ghost" asChild>
-                  <a href={`/tutors/${session.tutor.slug}`} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={`/tutors/${session.tutor.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     View Live
                     <ExternalLink />
                   </a>
@@ -379,23 +428,15 @@ export default function WorkspaceProfile() {
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        Discard this draft?
-                      </AlertDialogTitle>
+                      <AlertDialogTitle>Discard this draft?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Your draft and any unsaved edits will be permanently
-                        removed. Your published profile will stay live and will
-                        be restored in the editor.
+                        Your draft and any unsaved edits will be permanently removed. Your published
+                        profile will stay live and will be restored in the editor.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>
-                        Keep Editing
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={discardSavedDraft}
-                        variant="destructive"
-                      >
+                      <AlertDialogCancel>Keep Editing</AlertDialogCancel>
+                      <AlertDialogAction onClick={discardSavedDraft} variant="destructive">
                         {discardDraft.isPending ? "Discarding..." : "Discard Draft"}
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -428,7 +469,7 @@ export default function WorkspaceProfile() {
                   "Save Draft"
                 )}
               </Button>
-              
+
               <Button
                 type="button"
                 onClick={publishProfile}
@@ -561,7 +602,8 @@ export default function WorkspaceProfile() {
                   <FormItem>
                     <FormLabel>Subjects</FormLabel>
                     <FormDescription>
-                      One to three, main subject first. Levels go in your summary or your Services. Can't see yours? Ask us to add it.
+                      One to three, main subject first. Levels go in your summary or your Services.
+                      Can't see yours? Ask us to add it.
                     </FormDescription>
                     <SubjectPicker ref={field.ref} value={field.value} onChange={field.onChange} />
                     <FormMessage />
@@ -574,11 +616,10 @@ export default function WorkspaceProfile() {
                 name="tint"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      Profile Accent Color
-                    </FormLabel>
+                    <FormLabel>Profile Accent Color</FormLabel>
                     <FormDescription>
-                      Choose an available accent for your public profile. Each accent can belong to one tutor only.
+                      Choose an available accent for your public profile. Each accent can belong to
+                      one tutor only.
                     </FormDescription>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
@@ -627,9 +668,16 @@ export default function WorkspaceProfile() {
                     <FormLabel>Availability</FormLabel>
                     <span className="text-xs text-muted-foreground">{field.value.length}/120</span>
                   </div>
-                  <FormDescription>When you teach, shown on your Services that don't run on set dates. Leave blank to hide it.</FormDescription>
+                  <FormDescription>
+                    When you teach, shown on your Services that don't run on set dates. Leave blank
+                    to hide it.
+                  </FormDescription>
                   <FormControl>
-                    <Input {...field} maxLength={120} placeholder="e.g. Weekday evenings after 4pm and Saturday mornings" />
+                    <Input
+                      {...field}
+                      maxLength={120}
+                      placeholder="e.g. Weekday evenings after 4pm and Saturday mornings"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -645,9 +693,17 @@ export default function WorkspaceProfile() {
                     <FormLabel>Profile Summary</FormLabel>
                     <span className="text-xs text-muted-foreground">{field.value.length}/200</span>
                   </div>
-                  <FormDescription>A short introduction shown beside your name. Keep it specific to you and your students.</FormDescription>
+                  <FormDescription>
+                    A short introduction shown beside your name. Keep it specific to you and your
+                    students.
+                  </FormDescription>
                   <FormControl>
-                    <Textarea {...field} maxLength={200} placeholder="e.g. Maya helps students turn half-formed ideas into clear, confident arguments." className="min-h-[88px]" />
+                    <Textarea
+                      {...field}
+                      maxLength={200}
+                      placeholder="e.g. Maya helps students turn half-formed ideas into clear, confident arguments."
+                      className="min-h-[88px]"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -662,7 +718,9 @@ export default function WorkspaceProfile() {
                   <FormItem>
                     <div className="flex items-center justify-between gap-4">
                       <FormLabel>Teaching Approach</FormLabel>
-                      <span className="text-xs text-muted-foreground">{field.value.length}/200</span>
+                      <span className="text-xs text-muted-foreground">
+                        {field.value.length}/200
+                      </span>
                     </div>
                     <FormDescription>Describe what lessons feel like with you.</FormDescription>
                     <FormControl>
@@ -675,7 +733,10 @@ export default function WorkspaceProfile() {
               <div className="space-y-5">
                 <div>
                   <h3 className="text-sm font-semibold">Teaching Principles</h3>
-                  <p className="mt-2 text-xs text-muted-foreground">Optional: up to three ideas that define your approach, shown on your profile below About. Leave any you don't need blank.</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Optional: up to three ideas that define your approach, shown on your profile
+                    below About. Leave any you don't need blank.
+                  </p>
                 </div>
                 <div className="grid grid-cols-1 gap-5">
                   {([0, 1, 2] as const).map((index) => (
@@ -720,11 +781,18 @@ export default function WorkspaceProfile() {
                     <FormItem>
                       <div className="flex items-center justify-between gap-4">
                         <FormLabel>{label}</FormLabel>
-                        <span className="text-xs text-muted-foreground">{field.value.length}/4000</span>
+                        <span className="text-xs text-muted-foreground">
+                          {field.value.length}/4000
+                        </span>
                       </div>
                       <FormDescription>{description}</FormDescription>
                       <FormControl>
-                        <Textarea {...field} maxLength={4000} placeholder={placeholder} className="min-h-[150px]" />
+                        <Textarea
+                          {...field}
+                          maxLength={4000}
+                          placeholder={placeholder}
+                          className="min-h-[150px]"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -732,7 +800,6 @@ export default function WorkspaceProfile() {
                 />
               ))}
             </div>
-
           </form>
         </Form>
       </Card>

@@ -27,7 +27,10 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
             tutor grid: they fill its first two boxes, so the real cards
             land where these were, without grey cards
             flashing up first. */}
-        <div className="invisible flex flex-wrap justify-center gap-[56px] md:contents" aria-hidden="true">
+        <div
+          className="invisible flex flex-wrap justify-center gap-[56px] md:contents"
+          aria-hidden="true"
+        >
           {Array.from({ length: 2 }, (_, index) => (
             <div className="flex w-full sm:max-w-[440px] md:max-w-none md:w-auto" key={index}>
               <TutorCard
@@ -56,7 +59,13 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
   }
 
   return (
-    <div className="flex-1 min-h-[420px] flex flex-col justify-center py-20 px-6" data-testid="loading-state" role="status" aria-live="polite" aria-busy="true">
+    <div
+      className="flex-1 min-h-[420px] flex flex-col justify-center py-20 px-6"
+      data-testid="loading-state"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
       <div className="max-w-[1150px] w-full mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-10 items-end mb-14">
           <div className="space-y-4">
@@ -72,7 +81,9 @@ export function LoadingState({ message = "Loading...", variant = "page" }: Loadi
           </div>
         </div>
         <div className="h-px bg-border mb-8" />
-        <p className="text-muted-foreground text-[14px] font-medium" data-testid="loading-message">{message}</p>
+        <p className="text-muted-foreground text-[14px] font-medium" data-testid="loading-message">
+          {message}
+        </p>
       </div>
     </div>
   );

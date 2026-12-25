@@ -21,7 +21,11 @@ export function subjectsLine(subjects: string[]): string {
  * one she already has swaps the two, so she can put another first; the gap a
  * cleared one leaves closes up.
  */
-export function chooseSubject(subjects: string[], position: number, choice: string | null): string[] {
+export function chooseSubject(
+  subjects: string[],
+  position: number,
+  choice: string | null,
+): string[] {
   if (choice === null) return subjects.filter((_, index) => index !== position);
   const next = [...subjects];
   const existing = next.indexOf(choice);

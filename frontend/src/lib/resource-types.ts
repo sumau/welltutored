@@ -1,16 +1,7 @@
-import {
-  BookOpenText,
-  ClipboardCheck,
-  FileText,
-  PenLine,
-  type LucideIcon,
-} from "lucide-react";
+import { BookOpenText, ClipboardCheck, FileText, PenLine, type LucideIcon } from "lucide-react";
 import type { ResourceType } from "@/client";
 
-export const resourceTypeMeta: Record<
-  ResourceType,
-  { label: ResourceType; Icon: LucideIcon }
-> = {
+export const resourceTypeMeta: Record<ResourceType, { label: ResourceType; Icon: LucideIcon }> = {
   "Study note": { label: "Study note", Icon: BookOpenText },
   Guide: { label: "Guide", Icon: FileText },
   Essay: { label: "Essay", Icon: PenLine },
@@ -18,7 +9,5 @@ export const resourceTypeMeta: Record<
 };
 
 export function getResourceTypeMeta(type: string) {
-  return (
-    resourceTypeMeta[type as ResourceType] ?? resourceTypeMeta["Study note"]
-  );
+  return resourceTypeMeta[type as ResourceType] ?? resourceTypeMeta["Study note"];
 }

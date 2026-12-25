@@ -19,12 +19,28 @@ const service: ListedService = makeService({
   tutorIntake: "accepting",
 });
 // No subject of its own, so it covers all its Tutor's.
-const covering = { ...service, id: 2, title: "Exam clinic", subject: null, subjects: ["Maths", "Physics"], startsAt: "2099-04-04" };
-const past = { ...service, id: 3, title: "Unseen poetry", subject: "English", subjects: ["English"], startsAt: "2020-01-04" };
+const covering = {
+  ...service,
+  id: 2,
+  title: "Exam clinic",
+  subject: null,
+  subjects: ["Maths", "Physics"],
+  startsAt: "2099-04-04",
+};
+const past = {
+  ...service,
+  id: 3,
+  title: "Unseen poetry",
+  subject: "English",
+  subjects: ["English"],
+  startsAt: "2020-01-04",
+};
 
 /** What the page shows at this address: its headings, card text and filter options. */
 async function open(search: string, upcoming: ListedService[]) {
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: `http://localhost/whats-on${search}` });
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+    url: `http://localhost/whats-on${search}`,
+  });
   Object.assign(globalThis, {
     window: dom.window,
     document: dom.window.document,
@@ -37,26 +53,41 @@ async function open(search: string, upcoming: ListedService[]) {
     Event: dom.window.Event,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
-  Object.defineProperty(globalThis, "navigator", { configurable: true, value: dom.window.navigator });
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: dom.window.navigator,
+  });
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = String(input);
     const body = url.includes("when=upcoming") ? upcoming : url.includes("when=past") ? [past] : [];
     return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
   };
-  const [{ createRoot }, { default: WhatsOn }] = await Promise.all([import("react-dom/client"), import("./WhatsOn")]);
+  const [{ createRoot }, { default: WhatsOn }] = await Promise.all([
+    import("react-dom/client"),
+    import("./WhatsOn"),
+  ]);
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   try {
     await act(async () => {
-      root.render(<QueryClientProvider client={queryClient}><WhatsOn /></QueryClientProvider>);
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <WhatsOn />
+        </QueryClientProvider>,
+      );
     });
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 25)); });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
     return {
       text: container.textContent ?? "",
-      options: Array.from(container.querySelectorAll("[data-testid=subject-filter] option"), (option) => option.textContent),
+      options: Array.from(
+        container.querySelectorAll("[data-testid=subject-filter] option"),
+        (option) => option.textContent,
+      ),
     };
   } finally {
     await act(async () => root.unmount());

@@ -18,10 +18,7 @@ import {
   serviceEnquirySubject,
   serviceOptionLabel,
 } from "@/lib/services";
-import {
-  publicTutorQueryOptions,
-  publicTutorRequestOptions,
-} from "@/lib/public-tutor-query";
+import { publicTutorQueryOptions, publicTutorRequestOptions } from "@/lib/public-tutor-query";
 
 const LEAVE_WARNING = "Leave this page? Your enquiry won't be sent.";
 
@@ -63,14 +60,17 @@ export default function Enquiry() {
   const [location, navigate] = useLocation();
   // The form says what's chosen; the link follows, replaced so Back still
   // leaves the page.
-  const choose = React.useCallback((slug: string, id: number) => {
-    if (slug === chosenSlug && id === serviceId) return;
-    const params = new URLSearchParams();
-    if (slug) params.set("tutor", slug);
-    if (slug && id) params.set("service", String(id));
-    const query = params.toString();
-    navigate(query ? `${location}?${query}` : location, { replace: true });
-  }, [chosenSlug, serviceId, location, navigate]);
+  const choose = React.useCallback(
+    (slug: string, id: number) => {
+      if (slug === chosenSlug && id === serviceId) return;
+      const params = new URLSearchParams();
+      if (slug) params.set("tutor", slug);
+      if (slug && id) params.set("service", String(id));
+      const query = params.toString();
+      navigate(query ? `${location}?${query}` : location, { replace: true });
+    },
+    [chosenSlug, serviceId, location, navigate],
+  );
   const [formDirty, setFormDirty] = React.useState(false);
   const confirmLeave = (event: React.MouseEvent) => {
     if (formDirty && !window.confirm(LEAVE_WARNING)) event.preventDefault();
@@ -78,16 +78,17 @@ export default function Enquiry() {
 
   // Only on arrival with a Service, so the form starts with it chosen.
   // Changing the tutor or the way to learn later doesn't swap the form out.
-  if (isLoading || (serviceId === arrivedServiceId && serviceId && chosenSlug && (profileQuery.isLoading || waysLoading))) {
+  if (
+    isLoading ||
+    (serviceId === arrivedServiceId &&
+      serviceId &&
+      chosenSlug &&
+      (profileQuery.isLoading || waysLoading))
+  ) {
     return <LoadingState message="Loading enquiry form..." />;
   }
   if (error) {
-    return (
-      <ErrorState
-        message="Could not load the available tutors."
-        onRetry={refetch}
-      />
-    );
+    return <ErrorState message="Could not load the available tutors." onRetry={refetch} />;
   }
 
   const contactableTutors = tutors?.filter((tutor) => tutor.intake !== "full") ?? [];
@@ -95,9 +96,12 @@ export default function Enquiry() {
   // Her open Services, the ones that can be asked about or booked. Full,
   // under way and past ones are left out. A stale ?service= (started, ended,
   // full, deleted or not hers) isn't an error: the form starts at Not sure yet.
-  const openServices = chosenTutor && profileQuery.data && !waysLoading
-    ? profileQuery.data.services.filter((listed) => isBookable(publicServiceState(listed, chosenTutor.intake)))
-    : [];
+  const openServices =
+    chosenTutor && profileQuery.data && !waysLoading
+      ? profileQuery.data.services.filter((listed) =>
+          isBookable(publicServiceState(listed, chosenTutor.intake)),
+        )
+      : [];
   const service = openServices.find((listed) => listed.id === serviceId);
   const booking = Boolean(service?.startsAt);
   const reassurance = enquiryReassurance(chosenTutor?.firstName, booking);
@@ -117,13 +121,27 @@ export default function Enquiry() {
     <main className="flex-1" data-testid="page-enquiry">
       {/* The page opening across the top, as on every public page, then
           what happens next, then the Service or her card, on the left and the form on the right. */}
-      <section className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px] md:pb-[64px]" aria-labelledby="enquiry-title">
+      <section
+        className="px-6 md:px-[30px] pt-[28px] md:pt-[48px] pb-[40px] md:pb-[64px]"
+        aria-labelledby="enquiry-title"
+      >
         <div className="max-w-[1150px] mx-auto">
           {/* Both titles in one cell, the other hidden, so a choice on the
               form never changes its height. */}
-          <h1 id="enquiry-title" className="display-title m-0 mb-[40px] md:mb-[56px] grid" data-testid="enquiry-title">
-            <span className={`[grid-area:1/1] ${booking ? "" : "invisible"}`} aria-hidden={!booking}>Book a place</span>
-            <span className={`[grid-area:1/1] ${booking ? "invisible" : ""}`} aria-hidden={booking}>Make an enquiry</span>
+          <h1
+            id="enquiry-title"
+            className="display-title m-0 mb-[40px] md:mb-[56px] grid"
+            data-testid="enquiry-title"
+          >
+            <span
+              className={`[grid-area:1/1] ${booking ? "" : "invisible"}`}
+              aria-hidden={!booking}
+            >
+              Book a place
+            </span>
+            <span className={`[grid-area:1/1] ${booking ? "invisible" : ""}`} aria-hidden={booking}>
+              Make an enquiry
+            </span>
           </h1>
         </div>
         <div className="max-w-[1150px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-[40px] lg:gap-[64px] items-start">
@@ -131,9 +149,11 @@ export default function Enquiry() {
             {/* What happens next and how students are kept safe, under the
                 title, so they're read before the form. */}
             <div className="flex flex-col gap-[20px] max-w-[420px]" data-testid="enquiry-notes">
-              <p className="m-0 text-[17px] leading-[1.55] text-foreground" data-testid="enquiry-reassurance">
-                {reassurance.lead}{" "}
-                {/* Once she's chosen her name leads to her profile. */}
+              <p
+                className="m-0 text-[17px] leading-[1.55] text-foreground"
+                data-testid="enquiry-reassurance"
+              >
+                {reassurance.lead} {/* Once she's chosen her name leads to her profile. */}
                 {chosenTutor ? (
                   <Link
                     href={`/tutors/${chosenTutor.slug}`}
@@ -156,7 +176,13 @@ export default function Enquiry() {
                 card below. */}
             {chosenTutor && service ? (
               <div className="hidden lg:flex flex-col gap-[18px] max-w-[420px]">
-                <ServiceCard service={service} tutor={chosenTutor} ways={ways} availability={chosenTutor.availability || undefined} link={false} />
+                <ServiceCard
+                  service={service}
+                  tutor={chosenTutor}
+                  ways={ways}
+                  availability={chosenTutor.availability || undefined}
+                  link={false}
+                />
               </div>
             ) : null}
             {/* Her card once she's chosen, so it's clear who the enquiry is

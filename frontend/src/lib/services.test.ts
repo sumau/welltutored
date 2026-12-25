@@ -111,10 +111,19 @@ test("an untitled Service shows its Way to learn's name", () => {
 test("the Workspace list says Took place, then Under way from its start day, then the Service's Intake", () => {
   const today = "2027-01-12";
 
-  assert.deepEqual(serviceStatus({ ...workshop, ended: true }, today), { label: "Took place", muted: true });
+  assert.deepEqual(serviceStatus({ ...workshop, ended: true }, today), {
+    label: "Took place",
+    muted: true,
+  });
   assert.deepEqual(serviceStatus(workshop, today), { label: "Under way", muted: true });
-  assert.deepEqual(serviceStatus(workshop, "2027-01-11"), { label: "Few places left", muted: false });
-  assert.deepEqual(serviceStatus({ ...workshop, startsAt: null }, today), { label: "Few places left", muted: false });
+  assert.deepEqual(serviceStatus(workshop, "2027-01-11"), {
+    label: "Few places left",
+    muted: false,
+  });
+  assert.deepEqual(serviceStatus({ ...workshop, startsAt: null }, today), {
+    label: "Few places left",
+    muted: false,
+  });
 });
 
 test("ukToday turns at UK midnight, an hour before UTC's in summer", () => {
@@ -160,10 +169,19 @@ test("public dates are calendar days; a one-off's time is its schedule", () => {
   assert.equal(formatMonth(publicWorkshop.startsAt!), "January 2027");
   assert.equal(formatWhen(publicWorkshop), "18:00–19:30");
   assert.equal(formatWhen({ startsAt: "2027-06-01", endsAt: null, schedule: null }), "");
-  assert.equal(formatWhen({ startsAt: "2027-03-02", endsAt: "2027-03-23", schedule: null }), "until Tue 23 Mar");
+  assert.equal(
+    formatWhen({ startsAt: "2027-03-02", endsAt: "2027-03-23", schedule: null }),
+    "until Tue 23 Mar",
+  );
   // A run into the next year names the year it ends in.
-  assert.equal(formatWhen({ startsAt: "2026-12-01", endsAt: "2027-01-12", schedule: null }), "until Tue 12 Jan 2027");
-  assert.equal(formatWhen({ startsAt: "2027-03-02", endsAt: "2027-03-23", schedule: "Tuesdays 18:00" }), "Tuesdays 18:00");
+  assert.equal(
+    formatWhen({ startsAt: "2026-12-01", endsAt: "2027-01-12", schedule: null }),
+    "until Tue 12 Jan 2027",
+  );
+  assert.equal(
+    formatWhen({ startsAt: "2027-03-02", endsAt: "2027-03-23", schedule: "Tuesdays 18:00" }),
+    "Tuesdays 18:00",
+  );
 });
 
 test("a public card's state: took place, under way, full, then its own Intake", () => {
@@ -180,9 +198,18 @@ test("a public card's state: took place, under way, full, then its own Intake", 
   assert.equal(publicServiceState(run, "accepting", "2027-02-02"), "under-way");
   assert.equal(publicServiceState(run, "accepting", "2027-02-03"), "took-place");
   // A one-off is under way on its day and has taken place the day after.
-  assert.equal(publicServiceState({ ...run, endsAt: null }, "accepting", "2027-01-12"), "under-way");
-  assert.equal(publicServiceState({ ...run, endsAt: null }, "accepting", "2027-01-13"), "took-place");
-  assert.equal(publicServiceState({ startsAt: null, endsAt: null, intake: "accepting" }, "limited", after), "accepting");
+  assert.equal(
+    publicServiceState({ ...run, endsAt: null }, "accepting", "2027-01-12"),
+    "under-way",
+  );
+  assert.equal(
+    publicServiceState({ ...run, endsAt: null }, "accepting", "2027-01-13"),
+    "took-place",
+  );
+  assert.equal(
+    publicServiceState({ startsAt: null, endsAt: null, intake: "accepting" }, "limited", after),
+    "accepting",
+  );
 });
 
 test("the enquiry about a Service names it, its dates, and a subject that's never blank", () => {
@@ -195,16 +222,26 @@ test("the enquiry about a Service names it, its dates, and a subject that's neve
     'Hi Maya,\nI\'d like to book a place on "Essay writing" (workshop) starting Tuesday 12 January.',
   );
   assert.equal(
-    serviceEnquiryMessage({ ...publicWorkshop, way: "pair", title: null, startsAt: null }, "Maya", ways),
+    serviceEnquiryMessage(
+      { ...publicWorkshop, way: "pair", title: null, startsAt: null },
+      "Maya",
+      ways,
+    ),
     "Hi Maya,\nI'd like to find out more about pair lessons with you.",
   );
   assert.equal(serviceEnquirySubject(publicWorkshop, ["Maths"], ways), "GCSE English");
   // A Service with no subject covers all of its Tutor's.
   const noSubject = { ...publicWorkshop, subject: null };
-  assert.equal(serviceEnquirySubject(noSubject, ["English", "History"], ways), "GCSE English & History");
+  assert.equal(
+    serviceEnquirySubject(noSubject, ["English", "History"], ways),
+    "GCSE English & History",
+  );
   assert.equal(serviceEnquirySubject({ ...noSubject, level: null }, ["English"], ways), "English");
   assert.equal(serviceEnquirySubject({ ...noSubject, level: null }, [], ways), "Essay writing");
-  assert.equal(serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, [], ways), "Workshops");
+  assert.equal(
+    serviceEnquirySubject({ ...publicWorkshop, level: " ", subject: null, title: null }, [], ways),
+    "Workshops",
+  );
 });
 
 test("a tile shows whichever of level and subject are filled in", () => {
@@ -216,11 +253,23 @@ test("a tile shows whichever of level and subject are filled in", () => {
 
 test("an option under How would you like to learn names the Way to learn, the title or else the subject and level, and the date", () => {
   assert.equal(serviceOptionLabel(publicWorkshop, ways), "Workshop · Essay writing · Tue 12 Jan");
-  assert.equal(serviceOptionLabel({ ...publicWorkshop, endsAt: "2027-02-02" }, ways), "Workshop · Essay writing · From Tue 12 Jan");
-  assert.equal(serviceOptionLabel({ ...publicWorkshop, title: " " }, ways), "Workshop · GCSE English · Tue 12 Jan");
   assert.equal(
-    serviceOptionLabel({ ...publicWorkshop, way: "one-to-one", level: "A level", title: null, startsAt: null }, ways),
+    serviceOptionLabel({ ...publicWorkshop, endsAt: "2027-02-02" }, ways),
+    "Workshop · Essay writing · From Tue 12 Jan",
+  );
+  assert.equal(
+    serviceOptionLabel({ ...publicWorkshop, title: " " }, ways),
+    "Workshop · GCSE English · Tue 12 Jan",
+  );
+  assert.equal(
+    serviceOptionLabel(
+      { ...publicWorkshop, way: "one-to-one", level: "A level", title: null, startsAt: null },
+      ways,
+    ),
     "One-to-one · A level English",
   );
-  assert.equal(serviceOptionLabel({ ...publicWorkshop, title: null, level: null, subject: null }, ways), "Workshop · Tue 12 Jan");
+  assert.equal(
+    serviceOptionLabel({ ...publicWorkshop, title: null, level: null, subject: null }, ways),
+    "Workshop · Tue 12 Jan",
+  );
 });

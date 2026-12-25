@@ -8,8 +8,21 @@ import {
   useDeleteWorkspaceAccount,
   useUpdateWorkspaceAccount,
 } from "@/client";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -59,8 +72,8 @@ export default function WorkspaceAccounts() {
         },
         onError: () => {
           toast.error("Failed to update account");
-        }
-      }
+        },
+      },
     );
   };
 
@@ -85,16 +98,17 @@ export default function WorkspaceAccounts() {
         <div>
           <h1 className="text-3xl text-foreground mb-2">Workspace accounts</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            Manage access for approved and pending users. Assign accounts to
-            tutor profiles on the Tutor profiles page; use this page for roles
-            and account removal.
+            Manage access for approved and pending users. Assign accounts to tutor profiles on the
+            Tutor profiles page; use this page for roles and account removal.
           </p>
         </div>
       </div>
 
       <section aria-labelledby="workspace-accounts-heading">
         <div className="mb-5">
-          <h2 id="workspace-accounts-heading" className="text-xl">Accounts</h2>
+          <h2 id="workspace-accounts-heading" className="text-xl">
+            Accounts
+          </h2>
         </div>
 
         <Card className="overflow-x-auto">
@@ -109,26 +123,47 @@ export default function WorkspaceAccounts() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                [1, 2, 3].map(i => (
+                [1, 2, 3].map((i) => (
                   <TableRow key={i}>
-                    <TableCell><Skeleton className="mb-1 h-4 w-32" /><Skeleton className="h-3 w-48" /></TableCell>
-                    <TableCell><Skeleton className="h-6 w-20" /></TableCell>
-                    <TableCell><Skeleton className="h-8 w-40" /></TableCell>
-                    <TableCell><Skeleton className="ml-auto h-8 w-20" /></TableCell>
+                    <TableCell>
+                      <Skeleton className="mb-1 h-4 w-32" />
+                      <Skeleton className="h-3 w-48" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-6 w-20" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-8 w-40" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="ml-auto h-8 w-20" />
+                    </TableCell>
                   </TableRow>
                 ))
               ) : accounts && accounts.length > 0 ? (
                 accounts.map((account) => (
                   <TableRow key={account.id}>
                     <TableCell>
-                      <div className="font-medium" data-testid={`text-workspace-account-${account.id}`}>{account.displayName}</div>
-                      <div className="text-xs text-muted-foreground" data-testid={`text-workspace-account-email-${account.id}`}>{account.email}</div>
+                      <div
+                        className="font-medium"
+                        data-testid={`text-workspace-account-${account.id}`}
+                      >
+                        {account.displayName}
+                      </div>
+                      <div
+                        className="text-xs text-muted-foreground"
+                        data-testid={`text-workspace-account-email-${account.id}`}
+                      >
+                        {account.email}
+                      </div>
                     </TableCell>
                     <TableCell>
                       {account.role !== "owner" ? (
                         <Select
                           value={account.role}
-                          onValueChange={(val: "tutor" | "pending") => handleRoleChange(account.id, val)}
+                          onValueChange={(val: "tutor" | "pending") =>
+                            handleRoleChange(account.id, val)
+                          }
                         >
                           <SelectTrigger
                             className="h-8 w-[180px]"
@@ -142,10 +177,7 @@ export default function WorkspaceAccounts() {
                           </SelectContent>
                         </Select>
                       ) : (
-                        <Badge
-                          variant="default"
-                          data-testid={`status-account-role-${account.id}`}
-                        >
+                        <Badge variant="default" data-testid={`status-account-role-${account.id}`}>
                           Owner access
                         </Badge>
                       )}
@@ -161,15 +193,9 @@ export default function WorkspaceAccounts() {
                             {account.tutorName}
                           </Link>
                         ) : account.role === "pending" ? (
-                          <Badge
-                            variant="outline"
-                          >
-                            Starts after approval
-                          </Badge>
+                          <Badge variant="outline">Starts after approval</Badge>
                         ) : (
-                          <span className="text-sm text-muted-foreground">
-                            No profile linked
-                          </span>
+                          <span className="text-sm text-muted-foreground">No profile linked</span>
                         )}
                         {account.tutorProfileStatus && (
                           <Badge
@@ -206,14 +232,11 @@ export default function WorkspaceAccounts() {
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Remove {account.displayName}?
-                              </AlertDialogTitle>
+                              <AlertDialogTitle>Remove {account.displayName}?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This removes the Workspace sign-in record but does
-                                not delete the tutor profile or any resources. If
-                                this person signs in again with a verified email,
-                                they can create a new pending account.
+                                This removes the Workspace sign-in record but does not delete the
+                                tutor profile or any resources. If this person signs in again with a
+                                verified email, they can create a new pending account.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

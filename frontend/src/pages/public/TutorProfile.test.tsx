@@ -5,7 +5,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import type { Service, Tutor, TutorProfile } from "@/client";
 import { makeService, makeTutor } from "@/lib/sample-records";
-import { backgroundEntries, TutorBackground, TutorEnquiry, TutorPastServices, TutorResources, TutorServices, TutorTeachingPoints } from "./TutorProfile";
+import {
+  backgroundEntries,
+  TutorBackground,
+  TutorEnquiry,
+  TutorPastServices,
+  TutorResources,
+  TutorServices,
+  TutorTeachingPoints,
+} from "./TutorProfile";
 
 const fullTutor: Tutor = makeTutor({
   id: 2,
@@ -62,9 +70,7 @@ test("tutor profiles show experience and education when the tutor has given them
 });
 
 test("tutor profiles show only the background the tutor has given", () => {
-  const markup = renderToStaticMarkup(
-    <TutorBackground tutor={{ ...fullTutor, experience: "" }} />,
-  );
+  const markup = renderToStaticMarkup(<TutorBackground tutor={{ ...fullTutor, experience: "" }} />);
 
   assert.doesNotMatch(markup, /data-testid="tutor-experience"/);
   assert.match(markup, /data-testid="tutor-education"/);
@@ -109,7 +115,9 @@ test("tutor profiles hide published resources while public resources are off", (
 
 test("background entries split their dates from the role", () => {
   assert.deepEqual(
-    backgroundEntries("Sep 2018 – Present | Maths teacher\nRan the maths club.\n\nJul 2017 | Intern"),
+    backgroundEntries(
+      "Sep 2018 – Present | Maths teacher\nRan the maths club.\n\nJul 2017 | Intern",
+    ),
     [
       { dates: "Sep 2018 – Present", title: "Maths teacher", detail: "Ran the maths club." },
       { dates: "Jul 2017", title: "Intern", detail: "" },
@@ -133,11 +141,30 @@ const oneToOne: Service = makeService({
 });
 
 const ways = [
-  { way: "one-to-one" as const, label: "One-to-one", plural: "One-to-one lessons", short: "", description: "", tutors: [] },
-  { way: "workshop" as const, label: "Workshop", plural: "Workshops", short: "", description: "", tutors: [] },
+  {
+    way: "one-to-one" as const,
+    label: "One-to-one",
+    plural: "One-to-one lessons",
+    short: "",
+    description: "",
+    tutors: [],
+  },
+  {
+    way: "workshop" as const,
+    label: "Workshop",
+    plural: "Workshops",
+    short: "",
+    description: "",
+    tutors: [],
+  },
 ];
 
-const profile: TutorProfile = { ...fullTutor, intake: "accepting", services: [oneToOne], pastServices: [] };
+const profile: TutorProfile = {
+  ...fullTutor,
+  intake: "accepting",
+  services: [oneToOne],
+  pastServices: [],
+};
 
 function render(element: React.ReactElement) {
   return renderToStaticMarkup(<Router ssrPath="/tutors/maya-shah">{element}</Router>);
@@ -190,8 +217,16 @@ test("no current Services hides the section", () => {
 });
 
 test("past Services are grey Took place cards that aren't links", () => {
-  const past: Service = { ...oneToOne, id: 9, way: "workshop", title: "Essay planning", startsAt: "2026-01-10" };
-  const markup = render(<TutorPastServices tutor={{ ...profile, pastServices: [past] }} ways={ways} />);
+  const past: Service = {
+    ...oneToOne,
+    id: 9,
+    way: "workshop",
+    title: "Essay planning",
+    startsAt: "2026-01-10",
+  };
+  const markup = render(
+    <TutorPastServices tutor={{ ...profile, pastServices: [past] }} ways={ways} />,
+  );
   assert.match(markup, /Took place/);
   assert.match(markup, /Essay planning/);
   // The leaf carries the year, so a past date can't pass for one coming up.
@@ -200,7 +235,13 @@ test("past Services are grey Took place cards that aren't links", () => {
 });
 
 test("an upcoming dated card leaves the year off its leaf", () => {
-  const upcoming: Service = { ...oneToOne, id: 11, way: "workshop", title: "Essay planning", startsAt: "2099-03-04" };
+  const upcoming: Service = {
+    ...oneToOne,
+    id: 11,
+    way: "workshop",
+    title: "Essay planning",
+    startsAt: "2099-03-04",
+  };
   const markup = render(<TutorServices tutor={{ ...profile, services: [upcoming] }} ways={ways} />);
   assert.match(markup, /data-testid="service-card-date"/);
   assert.doesNotMatch(markup, /service-card-year/);

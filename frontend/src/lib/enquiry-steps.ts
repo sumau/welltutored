@@ -26,6 +26,8 @@ export function enquiryReassurance(firstName?: string, booking = false) {
   return {
     lead: "No account needed.",
     who: firstName ?? "The tutor",
-    rest: booking ? "will email you to confirm your place." : "reads every enquiry and replies herself.",
+    rest: booking
+      ? "will email you to confirm your place."
+      : "reads every enquiry and replies herself.",
   };
 }
