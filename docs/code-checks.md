@@ -1,108 +1,45 @@
 # Code checks
 
 For whoever writes a test or reads a red `verify`: the checks that run against
-the repository before a merge — the test suites, typecheck, build,
-Docs Check, API codegen check and CSS size budget that `pnpm run verify` runs — and how to write a test. Checks against
-a running site are in [smoke-checks.md](smoke-checks.md).
+the repository before a merge, and how to write a test. They are the test
+suites, typecheck, build, Docs Check, API codegen check and CSS size budget that
+`pnpm run verify` runs, and the [API's checks](#api-server), which are in Python
+and run separately. Checks against a running site are in
+[smoke-checks.md](smoke-checks.md).
 
-Most tests run on Node's built-in `node:test` runner through `tsx`; the web
-tests also use JSDOM where they need browser APIs.
+To run everything CI's `verify` job does, run both:
 
-The commands on this page run inside the containers: prefix them with
-`docker compose exec api` against a running stack
-([local-docker.md](local-docker.md)). To run CI's `verify` job locally:
-
-```
-docker compose run --rm verify
+```sh
+docker compose run --rm verify   # the frontend, the scripts and the docs
 ```
 
-It runs `verify` against a second database, `welltutored_test`, on the same
-PostgreSQL service as the development database, and creates that database on
-first use. Running `pnpm run verify` directly inside `api` or `web` doesn't
-work, because neither sets `TEST_DATABASE_URL`, and the suite stops at its
-second step:
+and, from `backend/`, the [API's checks](#api-server).
 
-```
-Test database unavailable: set TEST_DATABASE_URL to a dedicated PostgreSQL connection before running database-backed integration tests.
-```
-
-The `verify` service supplies the connection. CI does the same, with the
-dedicated connection coming from its `postgres:16` service container instead
-([pipeline.md](pipeline.md#github-actions)). The suite needs no Clerk keys
+The `pnpm` commands on this page run inside the containers: prefix them with
+`docker compose exec web` against a running stack
+([local-docker.md](local-docker.md)). Neither set needs Clerk keys
 ([pipeline.md](pipeline.md#credentials)).
 
 ## Test suites
 
-A test file's name decides how it is checked and run:
+A test file's name decides whether it runs:
 
-- **A file named `*.test.ts` or `*.test.tsx` is a test.** It is typechecked,
-  and it runs because its name matches the glob in its package's test script,
-  with no list to add it to.
-- **A test that needs the database is named `*.integration.test.ts`.** Anything
-  else is a unit test. In the backend, `test:unit` runs
-  `tests/**/!(*.integration).test.ts` and `test:integration` runs
-  `tests/**/*.integration.test.ts`.
+- **In the frontend, a file named `*.test.ts` or `*.test.tsx` is a test.** Its
+  name matches the glob in the package's test script, so there is no list to add
+  it to. These run on Node's built-in `node:test` runner through `tsx`, and use
+  JSDOM where they need browser APIs.
+- **In the backend, a file named `test_*.py` is a test**, and so is each function
+  in it named `test_*`. These run on [pytest](https://docs.pytest.org/).
 - **Only tests have test-like names.** Code that supports the tests is named
-  after what it does, such as `scripts/integration-database/`.
+  after what it does, such as `backend/tests/database.py`.
 
 The exception is `scripts/`, where each folder is one standalone tool and its
-package script names that tool's one test file.
+package script names that tool's test files.
 
 ### API server
 
-Run the API tests with:
-
-```sh
-pnpm --filter @welltutored/backend test
-```
-
-This is the complete API suite used by CI: the in-memory unit checks and the
-database-backed integration tests. Running it directly doesn't provision a
-database; `pnpm run verify` does, through `prepare:integration-database`.
-
-Run only the non-mutating API checks with:
-
-```sh
-pnpm --filter @welltutored/backend run test:unit
-```
-
-The integration tests exercise the Express routes and database-backed behaviour
-end to end within the test process. They create, update, publish, and delete
-test records, so they run only against an isolated test database: the one
-`verify` provides, in CI or through the `verify` service. Set
-`TEST_DATABASE_URL` to the dedicated PostgreSQL connection;
-`test:integration` sets `NODE_ENV=test`, and `backend/src/core/config.ts` then
-refuses to fall back to `DATABASE_URL` or use the same URL as the
-application. The database needs the current schema before the integration
-script runs, and the preparation command applies it:
-
-```sh
-pnpm run prepare:integration-database
-```
-
-It fails if `TEST_DATABASE_URL` is missing or points to `DATABASE_URL`, then
-applies the current schema using the test URL as its target. If that database
-isn't reachable, it fails with a message naming the connection error. Each
-process also uses a unique fixture namespace, so overlapping
-runs don't reuse or delete one another's records.
-
-The test database holds the schema and no seed data, so an integration test must
-create every row it asserts against, such as a second tutor, and clean up only
-its own namespace. The test files run in parallel against that one database,
-so a published tutor that one file creates shows up in another file's public
-tutor list: give it everything the public API requires, such as a teaching
-point, or that list fails with a 500.
-
-To stub Clerk, replace the method on the shared users API prototype:
-`clerkClient.users` can return a fresh object on each access, so a stub
-assigned through it is silently discarded and the route reaches Clerk.
-
-### Python API
-
-The FastAPI backend in `backend/app`
-([ADR-0004](adr/0004-fastapi-backend.md)) is being built beside the Express one
-and isn't deployed yet. Its tools run on the host with
-[uv](https://docs.astral.sh/uv/), not in a container. From `backend/`:
+The API's checks run on the host with [uv](https://docs.astral.sh/uv/), against
+the `db` service. From `backend/`:
 
 ```sh
 uv sync                                       # install
@@ -111,25 +48,23 @@ uv run mypy                                   # typecheck
 uv run ruff check --fix && uv run ruff format # lint and format
 ```
 
-CI's `verify` job runs the same checks after `pnpm run verify`;
-`docker compose run --rm verify` doesn't. The tests need the `db` service, and
-the `welltutored_test` database with its schema, which that command creates.
-Each test's changes are undone when it ends.
+CI's `verify` job runs the same checks after `pnpm run verify`.
 
-The tables are the classes in `backend/app/models.py`, and the migrations that
-build them are in `backend/migrations/versions`. After changing a class, draft
-a migration against a database that has all the earlier ones:
+The tests create a database of their own, `welltutored_test`, apply every
+migration to it, and drop it at the end. They never use the application's
+database: they stop if `TEST_DATABASE_URL`, which names another one, is the same
+as `DATABASE_URL` or has no `_test` in its name.
 
-```sh
-DATABASE_URL=postgres://... uv run alembic revision --autogenerate -m "what changed"
-```
+Each test's changes are undone when it ends, so a test creates every row it
+needs and cleans nothing up. The fixtures in `backend/tests/conftest.py` do the
+common parts: `client` calls the API without a server, `make_tutor` and
+`make_account` add rows, and `sign_in` makes later requests come from a Clerk
+user without calling Clerk.
 
-Format it before linting it, and read it: Alembic doesn't notice a changed
-`CHECK` constraint ([ADR-0005](adr/0005-alembic-migrations-by-hand.md)). The
-tests apply every migration to a new database, and fail if the classes have a
-change with no migration, or if the result differs from the schema Drizzle
-builds. So until FastAPI replaces Express, a change to `backend/src/models`
-needs the same change here.
+Two tests guard files that have to follow the code: `test_migrations.py` fails
+when a table's class has a change with no
+[migration](schema-changes.md#write-a-migration), and `test_openapi.py` when the
+[contract](api-contract.md) is out of date.
 
 ### Web application
 
@@ -160,23 +95,18 @@ its JSX transform, so when adding a web test:
 
 ### Repository scripts
 
-The script package has four test suites, all run by `verify`:
+The script package has two test suites, both run by `verify`:
 
 ```sh
 pnpm --filter @welltutored/scripts run test:smoke
 pnpm --filter @welltutored/scripts run test:docs
-pnpm --filter @welltutored/scripts run test:api-codegen
-pnpm --filter @welltutored/scripts run test:integration-database
 ```
 
 The smoke-check tests validate the logic of the scripts in
 [smoke-checks.md](smoke-checks.md), without a running site: target selection,
 the waiver flags in both directions, redirect protection, timeout handling, and
 healthy responses against a local fixture. The documentation tests cover
-[the Docs Check](#the-docs-check), and the API codegen tests cover how
-[the API codegen check](#the-api-codegen-check) finds and compares folders. The integration-database check tests ensure
-that integration tests require a dedicated `TEST_DATABASE_URL` distinct from
-`DATABASE_URL`.
+[the Docs Check](#the-docs-check).
 
 ## The Docs Check
 
@@ -189,47 +119,45 @@ the `run:` steps of `.github/workflows/*.yml`, and fails when:
 - a `pnpm` command names a script that doesn't exist;
 - a local link, or its `#anchor`, doesn't resolve;
 - a file named in backticks isn't in the repository. A short path such as
-  `routes/workspace.ts` counts when some file's path ends with it;
+  `routes/workspace.py` counts when some file's path ends with it;
 - a guide (`README.md`, `CONTRIBUTING.md` or a page at the top level of
   `docs/`) doesn't open with a line of prose saying who it is for: not a
   heading, list, table, quote, image or code. ADRs and `docs/agents/` follow
   their own templates.
 
-It also reads the code, skipping tests and generated code, and fails when:
+It also reads the code, TypeScript and Python, skipping tests and generated
+code, and fails when:
 
 - the code reads an environment variable by name that
   [configuration.md](configuration.md) doesn't name;
-- a code, config or workflow comment names a doc, or a doc's heading, that
-  doesn't exist.
+- a code, config or workflow comment, or a Python docstring, names a doc, or a
+  doc's heading, that doesn't exist.
 
 ## The API codegen check
 
 Orval generates the React Query hooks in `frontend/src/client/generated` from
-`backend/openapi.json`, and the Express backend's Zod schemas in
-`backend/src/api/schemas/generated` from `backend/openapi.yaml`
-([api-contract.md](api-contract.md)). `verify` runs
+`backend/openapi.json` ([api-contract.md](api-contract.md)). `verify` runs
 
 ```sh
-pnpm --filter @welltutored/scripts run api-codegen:check
+pnpm --filter @welltutored/frontend run api-codegen:check
 ```
 
-which runs `scripts/api-codegen/orval.config.ts`, regenerating the folders it
-names, and fails if the result differs from the
+which runs `frontend/orval.config.ts`, regenerating the folder it names, and fails if the result differs from the
 files in the working tree, listing each file that changed, appeared or
-disappeared. It catches a spec change that nothing compiles against yet, such
+disappeared. It catches a contract change that nothing compiles against yet, such
 as a new `maxLength` or a field made required, which typecheck can't. The fix
 is the command the failure names:
 
 ```sh
-pnpm --filter @welltutored/scripts run api-codegen
+scripts/generate-client.sh
 ```
 
-then commit the result. The check puts the folders back as they were
+then commit the result. The check puts the folder back as it was
 afterwards, so it never edits files itself. An Orval upgrade that changes the
 output's formatting trips it too; regenerate in the upgrade's pull request.
 
 `backend/openapi.json` is itself generated, from the Python code. A test in
-[the Python suite](#python-api), `backend/tests/test_openapi.py`, checks that it is
+[the API's suite](#api-server), `backend/tests/test_openapi.py`, checks that it is
 up to date, so `docker compose run --rm verify` doesn't.
 
 ## Bundle size
@@ -262,6 +190,5 @@ into a size change by hand.
 ## Before a pull request
 
 [CONTRIBUTING.md](../CONTRIBUTING.md#prepare-a-pull-request) has what
-has to pass: `docker compose run --rm verify`, which runs `pnpm run verify`, the
-same gate CI runs. While working, run the affected package's suite first; it is
+has to pass. While working, run the affected package's suite first; it is
 faster.

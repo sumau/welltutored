@@ -1,4 +1,4 @@
-"""A visitor's Enquiry to a Tutor. Mirrors POST /enquiries in src/api/routes/enquiries.ts."""
+"""A visitor's Enquiry to a Tutor."""
 
 import logging
 

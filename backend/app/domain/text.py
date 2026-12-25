@@ -1,4 +1,4 @@
-"""Rules about text. Mirrors src/domain/text.ts."""
+"""Rules about text."""
 
 import re
 import unicodedata

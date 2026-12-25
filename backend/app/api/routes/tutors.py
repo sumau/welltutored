@@ -1,4 +1,4 @@
-"""Published Tutors. Mirrors the tutor routes in src/api/routes/content.ts."""
+"""Published Tutors."""
 
 from fastapi import APIRouter, HTTPException
 

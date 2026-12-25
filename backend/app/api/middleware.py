@@ -1,4 +1,4 @@
-"""Rules for every request, whichever route it is for. Mirrors src/app.ts.
+"""Rules for every request, whichever route it is for.
 
 Middleware wraps the routes in layers: a request passes through each one on its way
 in, and the response passes back out through them. main.py sets the order.

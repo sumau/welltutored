@@ -1,4 +1,4 @@
-"""Sends visitors to the site's one address. Mirrors src/api/middleware/public-origin.ts."""
+"""Sends visitors to the site's one address."""
 
 from urllib.parse import urlsplit
 

@@ -1,4 +1,4 @@
-"""Database queries about Tutors. Mirrors src/crud/tutors.ts."""
+"""Database queries about Tutors."""
 
 from collections.abc import Sequence
 from itertools import count

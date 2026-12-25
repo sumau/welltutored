@@ -1,4 +1,4 @@
-"""How each way to learn is described. Mirrors src/domain/ways-to-learn.ts.
+"""How each way to learn is described.
 
 The wording is the Owner's: about the approach, never a topic.
 """

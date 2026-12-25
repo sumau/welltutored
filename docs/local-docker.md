@@ -2,13 +2,16 @@
 
 For anyone running or working on the stack locally: the first run, everyday
 commands, Clerk development keys, and signing in to the
-[Workspace](../GLOSSARY.md#the-private-area). The full stack — PostgreSQL, the
-API server, and the Vite frontend — runs in containers, so no Node, pnpm, or
-PostgreSQL install is needed on the host.
+[Workspace](../GLOSSARY.md#the-private-area). PostgreSQL and the Vite frontend
+run in containers, so no Node, pnpm, or PostgreSQL install is needed on the
+host. The API runs on the host.
 
 ## Prerequisites
 
-Docker with Compose v2. Nothing else.
+- Docker with Compose v2, on Linux. The `web` service uses the host's network,
+  which Docker Desktop on other systems has to have turned on.
+- [uv](https://docs.astral.sh/uv/), which installs Python and the API's
+  packages.
 
 ## First run
 
@@ -16,17 +19,20 @@ Docker with Compose v2. Nothing else.
 cp .env.example .env
 docker compose run --rm deps        # installs dependencies (a few minutes)
 docker compose up -d db
-docker compose run --rm migrate     # pushes the Drizzle schema
-docker compose up api web
+docker compose run --rm migrate     # creates the tables
+docker compose up -d web            # the frontend
+
+cd backend
+uv run python seed.py               # adds sample content
+uv run fastapi dev app/main.py      # the API, until you press Ctrl+C
 ```
 
-Then open <http://localhost:5173>. The API is also reachable directly on
-<http://localhost:8080>, and PostgreSQL on port 5432.
+Then open <http://localhost:5173>. The API is also reachable directly, with its
+generated docs, on <http://localhost:8000/api/docs>, and PostgreSQL on port 5432.
 
-Each time it starts, the API seeds illustrative tutors, resources and Services,
-because the `dev` script sets `NODE_ENV=development`. Seeding adds only the
-rows that are missing, so a restart doesn't duplicate them or overwrite
-anything you have changed.
+`seed.py` adds illustrative tutors, resources and Services, and only those that
+are missing. So running it again doesn't duplicate them or overwrite anything
+you have changed.
 
 If `deps` fails because it wants to purge `node_modules`, the existing install
 recorded a different store path. Remove the installed packages, then run
@@ -40,47 +46,36 @@ docker compose run --rm deps
 ## Everyday use
 
 ```
-docker compose up api web           # start
-docker compose logs -f api          # follow logs
+docker compose up -d db web         # start the database and the frontend
+docker compose logs -f web          # follow the frontend's logs
 docker compose down                 # stop, keeping the database
 docker compose down -v              # stop and discard the database
-docker compose run --rm verify      # the checks CI runs on a code change
+docker compose run --rm verify      # the frontend, scripts and docs checks
 docker compose run --rm docs-check  # only the Docs Check, for a Markdown-only change
 ```
 
-What the suite runs, and why it needs the `verify` service, is in
-[code-checks.md](code-checks.md).
+and, from `backend/`, `uv run fastapi dev app/main.py` for the API. Its own
+checks are in [code-checks.md](code-checks.md#api-server).
 
-The repository is bind-mounted, so edits on the host apply inside the
-containers. Vite hot-reloads. The API server builds with esbuild and doesn't
-watch, so restart it after server changes:
+Both reload when you save a file: the repository is bind-mounted into the `web`
+container, and the API reads it directly.
+
+After changing the API, run `scripts/generate-client.sh`
+([api-contract.md](api-contract.md#change-an-endpoint)). After changing the
+tables, write a migration and apply it with `docker compose run --rm migrate`
+([schema-changes.md](schema-changes.md#write-a-migration)).
+
+### A database from before Alembic
+
+If `migrate` stops because a type or table already exists, the database was
+built by Drizzle, which this project used before. Start again with an empty one;
+this deletes everything in it:
 
 ```
-docker compose restart api
+docker compose down -v --remove-orphans
 ```
 
-After changing `backend/openapi.json` or `backend/openapi.yaml`, regenerate the
-code made from them inside the container ([api-contract.md](api-contract.md)),
-then restart:
-
-```
-docker compose exec api pnpm --filter @welltutored/scripts run api-codegen
-```
-
-Schema changes are applied the same way as the initial push, with
-`pnpm --filter @welltutored/backend run push`, through
-`docker compose run --rm migrate`.
-
-### The Python API
-
-The FastAPI backend ([ADR-0004](adr/0004-fastapi-backend.md)) is the one in the
-[production image](#the-local-dev-image-and-the-local-prod-image), but the local
-stack still uses Express. It runs on the host with [uv](https://docs.astral.sh/uv/), against the
-`db` service. From `backend/`, `uv run fastapi dev app/main.py` serves it with
-its generated docs at <http://localhost:8000/api/docs>, and reloads on a change.
-It doesn't add the sample content when it starts: `uv run python seed.py`
-does, adding only the rows that are missing.
-Its checks are in [code-checks.md](code-checks.md#python-api).
+Then repeat the [first run](#first-run) from `docker compose up -d db`.
 
 ### Where the database lives
 
@@ -89,26 +84,26 @@ Docker manages apart from any container (Compose names it
 `welltutored_pgdata`; `docker volume ls` lists it). `docker compose down`
 removes the containers but not the volume, so the next `up` mounts the same
 data, including anything you added through the app. `down -v` removes the
-volume too, and the next start reseeds an empty database once `migrate` has
-recreated the tables.
+volume too, so run `migrate` and `seed.py` again afterwards.
 
 The development database is kept so that work done in the app survives a
-restart. It holds seed content, not Deployment data, so it can't show whether a
+restart. It holds sample content, not Deployment data, so it can't show whether a
 schema change holds against real rows
-([schema-changes.md](schema-changes.md#rehearse-a-push-on-a-neon-branch)). The
-test database used by `verify` is separate and starts with no seed data
-([code-checks.md](code-checks.md)).
+([schema-changes.md](schema-changes.md#rehearse-a-migration-on-a-neon-branch)). The
+database the tests use is separate, and starts empty
+([code-checks.md](code-checks.md#api-server)).
 
 ## How requests are routed
 
 The [Deployment](../GLOSSARY.md#delivery) serves the frontend and the API from
 one origin, so the frontend calls `/api` with relative paths. Locally the two
-run on separate ports, so the Vite dev server proxies `/api` to the API service.
-The target is set by `API_PROXY_TARGET` (`http://api:8080` in Compose,
-defaulting to `http://localhost:8080` for a host-native run).
+run on separate ports, so the Vite dev server proxies `/api` to the API. The
+target is `http://127.0.0.1:8000`, unless `API_PROXY_TARGET` names another. The
+`web` container shares the host's network, so that address is the API running on
+the host. Both listen on `127.0.0.1` only, so other computers can't reach them.
 
 The proxy deliberately doesn't rewrite the `Origin` header: the API only
-trusts the frontend's own origin, which Compose states explicitly through
+trusts the frontend's own origin, which is the local default of
 `TRUSTED_ORIGINS`.
 
 ## The local dev image and the local prod image
@@ -118,10 +113,9 @@ the site runs from:
 
 | | Local dev image | Local prod image |
 | --- | --- | --- |
-| Start it | `docker compose up api web` (the local stack) | `docker compose up --build prod` |
-| Built from | `docker/Dockerfile.dev`: only Node, pnpm, and the PostgreSQL client. Your checkout is mounted in | `docker/Dockerfile`, the one CI and Fly build, with the built app copied in |
-| Serves | Vite on <http://localhost:5173>, forwarding `/api` to the API on port 8080 | One container serving the frontend and the API from one origin, on <http://localhost:8081> |
-| API | Express | [Python](#the-python-api) |
+| Start it | `docker compose up web`, with the API on the host (the local stack) | `docker compose up --build prod` |
+| Built from | `docker/Dockerfile.dev`: only Node and pnpm. Your checkout is mounted in | `docker/Dockerfile`, the one CI and Fly build, with the built app copied in |
+| Serves | Vite on <http://localhost:5173>, forwarding `/api` to the API on port 8000 | One container serving the frontend and the API from one origin, on <http://localhost:8081> |
 | For | Day-to-day work | Checking the production build without deploying |
 
 Some faults show only on the local prod image, because only it builds and
@@ -139,8 +133,8 @@ read only at runtime, too late. To sign in there, set that build argument in
 
 ## Clerk
 
-`CLERK_SECRET_KEY` is required even for the public site. The API mounts Clerk
-middleware under `/api`, so without a key every request there fails with a 500.
+`CLERK_SECRET_KEY` is required even for the public site: without it the API
+doesn't start.
 The placeholder in `.env.example` is enough to browse the public experience;
 signing in to `/workspace` needs real Clerk keys.
 
@@ -163,18 +157,18 @@ Get a set of keys in one of these ways:
   own, after logging in.
 - Copy them from <https://dashboard.clerk.com/~/api-keys>.
 
-Put all three variables in `.env`, using the same publishable value twice:
+Put both in `.env`:
 
 ```
 CLERK_SECRET_KEY=sk_test_...
-CLERK_PUBLISHABLE_KEY=pk_test_...
 VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 ```
 
-Then recreate the containers. A plain restart keeps the old environment:
+Then restart the API, and recreate the `web` container, since a plain restart
+keeps its old environment:
 
 ```
-docker compose up -d --force-recreate api web
+docker compose up -d --force-recreate web
 ```
 
 ### Which Clerk instance is which
@@ -242,12 +236,13 @@ with it. The database is untouched, and this is the case that looks worse than
 it is: Workspace Accounts are keyed on the verified email address, not the
 Clerk user id. A new Clerk identity presenting an email that already has an
 account resolves to that account and creates no duplicate, which
-`backend/tests/api/routes/workspace.lifecycle.integration.test.ts` asserts. So
+`backend/tests/crud/test_workspace_accounts.py` asserts. So
 recovery isn't a fresh start:
 
 1. Create a replacement application, as described in [Clerk](#clerk).
-2. Put its three keys in `.env`.
-3. Recreate the containers: `docker compose up -d --force-recreate api web`.
+2. Put its two keys in `.env`.
+3. Restart the API, and recreate the frontend's container:
+   `docker compose up -d --force-recreate web`.
 4. Sign up with the same email address as before.
 
 The existing account is picked up again, owner role included. Only losing the

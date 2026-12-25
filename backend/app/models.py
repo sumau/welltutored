@@ -1,4 +1,4 @@
-"""The database tables. Mirrors src/models/.
+"""The database tables.
 
 Each class is one table, and each attribute one column. Changing a class doesn't
 change the database: that takes a migration, in migrations/versions/.
@@ -18,7 +18,7 @@ from sqlmodel import AutoString, Field, SQLModel
 from app.domain.services import Intake, PriceUnit, WayToLearn
 
 # How a constraint is named when it isn't given a name. These are the names
-# Drizzle gave them, so the tables match the ones already in production.
+# production's constraints already have.
 SQLModel.metadata.naming_convention = {
     "pk": "%(table_name)s_pkey",
     "uq": "%(table_name)s_%(column_0_name)s_unique",
@@ -227,7 +227,7 @@ class Service(SQLModel, table=True):
     alone is a one-off, a start and an end a run. Both are UK calendar days."""
 
     __tablename__ = "services"
-    # Alembic doesn't notice a changed CHECK, so change its migration by hand.
+    # Alembic doesn't notice a changed CHECK, so write its migration by hand.
     __table_args__ = (
         Index("services_tutor_id_idx", "tutor_id"),
         CheckConstraint("char_length(note) <= 140", name="services_note_length"),

@@ -1,5 +1,3 @@
-"""Ports resources.integration.test.ts."""
-
 from collections.abc import Callable
 from datetime import date
 from typing import Any

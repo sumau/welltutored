@@ -1,4 +1,4 @@
-"""Refuses changes sent from another website. Mirrors src/api/middleware/request-origin.ts.
+"""Refuses changes sent from another website.
 
 A browser attaches the session cookie to a request whichever site sent it, so a
 valid session doesn't prove the person meant to make the change. The browser also

@@ -1,4 +1,4 @@
-"""The signed-in Tutor's own profile. Mirrors src/api/routes/workspace-profile.ts.
+"""The signed-in Tutor's own profile.
 
 Saving as a draft leaves the live profile alone. Publishing replaces it, and drops
 the draft.

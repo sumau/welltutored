@@ -17,7 +17,7 @@ const basePath = process.env.BASE_PATH ?? '/';
 // The Deployment serves the frontend and the API from one origin, so the app
 // calls /api with relative paths. Locally the two run on separate ports, and
 // without this proxy /api falls through to Vite's history fallback.
-const apiProxyTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080';
+const apiProxyTarget = process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8000';
 
 function bundleReport(): Plugin {
   let report: {
@@ -88,11 +88,9 @@ export default defineConfig({
   server: {
     port,
     strictPort: true,
-    host: '0.0.0.0',
-    // Vite always accepts localhost and IP addresses. `web` is the compose
-    // service name the local Public Site Smoke uses (docs/smoke-checks.md).
-    // Any other Host header is refused, which blocks DNS rebinding.
-    allowedHosts: ['web'],
+    // This computer only: the web container shares its network
+    // (docker-compose.yml).
+    host: '127.0.0.1',
     proxy: {
       // changeOrigin stays false so the browser's Origin header reaches the
       // API unchanged; the API only trusts the frontend's own origin.
@@ -107,7 +105,6 @@ export default defineConfig({
   },
   preview: {
     port,
-    host: '0.0.0.0',
-    allowedHosts: ['web'],
+    host: '127.0.0.1',
   },
 });

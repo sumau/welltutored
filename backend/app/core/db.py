@@ -1,4 +1,4 @@
-"""The database connection. Mirrors src/core/db.ts."""
+"""The database connection."""
 
 from functools import lru_cache
 

@@ -1,8 +1,4 @@
-"""Rules about Services with no database or HTTP in them.
-
-Mirrors src/domain/services.ts, ways-to-learn.ts and uk-time.ts, and the order
-from src/api/presenters/service-presenter.ts.
-"""
+"""Rules about Services with no database or HTTP in them."""
 
 from collections.abc import Iterable
 from datetime import date, datetime

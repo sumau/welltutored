@@ -39,8 +39,8 @@ jobs:
       # belongs — Vite compiles it into the browser bundle at build time, so a
       # Fly secret would not exist yet.
       #
-      # This does not apply the schema. Pushing it is a deliberate, separate
-      # act — see docs/adr/0002-schema-by-deliberate-push.md.
+      # This does not apply the migrations. That is a deliberate, separate
+      # act — see docs/adr/0005-alembic-migrations-by-hand.md.
       - name: Deploy to Fly
         run: flyctl deploy --remote-only
         env:

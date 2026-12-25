@@ -28,7 +28,7 @@ And a broken page reaches visitors before the Prod Smoke reports it, since
 that runs after the switch. Rolling back is then by hand, and it is only safe
 across an additive schema push. The previous image runs against a schema that
 was pushed before merge
-([schema-changes.md](../schema-changes.md#push-or-merge-first)).
+([schema-changes.md](../schema-changes.md#migrate-or-merge-first)).
 
 ## Considered options
 

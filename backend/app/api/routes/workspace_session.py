@@ -1,4 +1,4 @@
-"""Who is signed in. Mirrors src/api/routes/workspace-session.ts."""
+"""Who is signed in."""
 
 from fastapi import APIRouter
 

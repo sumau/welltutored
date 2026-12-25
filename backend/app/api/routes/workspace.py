@@ -1,4 +1,4 @@
-"""Every route under /workspace. Mirrors src/api/routes/workspace.ts.
+"""Every route under /workspace.
 
 Routes added here all refuse changes from other sites. Each one still has to ask
 for the account it needs, from api/deps.py.

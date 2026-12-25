@@ -1,4 +1,4 @@
-"""Sample Tutors, Resources and Services for a local database. Mirrors src/seed.ts.
+"""Sample Tutors, Resources and Services for a local database.
 
 It is outside app/ because production never needs it.
 Run it once the tables exist: `uv run python seed.py`. It adds only what is

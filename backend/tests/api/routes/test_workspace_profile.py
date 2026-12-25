@@ -1,7 +1,4 @@
-"""Editing a Tutor's profile: drafts stay private until published.
-
-Ports the profile parts of workspace.lifecycle.integration.test.ts.
-"""
+"""Editing a Tutor's profile: drafts stay private until published."""
 
 from collections.abc import Callable
 from typing import Any

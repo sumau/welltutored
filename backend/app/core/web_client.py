@@ -1,5 +1,5 @@
 """Serves the built frontend, so the site and the API share one address
-(docs/adr/0001-single-origin-deployment.md). Mirrors src/core/web-client.ts.
+(docs/adr/0001-single-origin-deployment.md).
 
 FastAPI's own `app.frontend()` isn't used: it answers 404 to a request that doesn't ask
 for HTML by name, as the bots that preview a shared link often don't, and it sets no

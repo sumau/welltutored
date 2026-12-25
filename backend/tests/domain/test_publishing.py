@@ -1,5 +1,3 @@
-"""Ports workspace-validation.test.ts."""
-
 from typing import Any
 
 import pytest

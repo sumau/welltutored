@@ -1,4 +1,4 @@
-"""Editing Resources. Mirrors src/api/routes/workspace-resources.ts.
+"""Editing Resources.
 
 A Tutor may change their own, and the Owner anyone's. Each route that changes one
 loads it first, to know whose it is, then asks `can_edit`.

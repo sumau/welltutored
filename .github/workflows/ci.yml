@@ -1,5 +1,6 @@
 # Runs on every pull request: deterministic repository verification, as
-# defined by `pnpm run verify`, and the CI Smoke against the production image.
+# defined by `pnpm run verify` and the Python checks after it, and the CI Smoke
+# against the production image.
 # Both are required checks, so keep their names. A change to Markdown files
 # alone runs only the Docs Check, and no CI Smoke. A merge to main runs
 # deploy.yml instead, not these again.
@@ -7,9 +8,9 @@
 # this file only supplies the environment they need.
 #
 # No Clerk credentials for `verify`: the
-# suite is expected to pass with CLERK_SECRET_KEY,
-# CLERK_PUBLISHABLE_KEY, and VITE_CLERK_PUBLISHABLE_KEY all absent, so giving
-# CI secrets would weaken that guarantee rather than test it.
+# suite is expected to pass with CLERK_SECRET_KEY and
+# VITE_CLERK_PUBLISHABLE_KEY both absent, so giving CI secrets would weaken that
+# guarantee rather than test it.
 name: CI
 
 on:
@@ -57,14 +58,6 @@ jobs:
 
     env:
       CODE: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
-      # Both connections are set, and set differently, so the refusal in
-      # backend/src/core/config.ts (databaseUrl()) to run integration tests
-      # against the application database is exercised rather than trivially
-      # satisfied by an absent DATABASE_URL.
-      # Nothing writes to welltutored; it exists to be the URL the guard
-      # compares against.
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/welltutored
-      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/welltutored_test
 
     steps:
       - uses: actions/checkout@v7
@@ -83,28 +76,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # verify runs the integration tests against TEST_DATABASE_URL. The
-      # database it names has to exist first: prepare:integration-database
-      # applies a schema through drizzle-kit, which cannot create the database
-      # that holds it.
-      - name: Create the integration-test database
-        if: env.CODE == 'true'
-        env:
-          PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -c 'CREATE DATABASE welltutored_test'
-
       # The steps and their order are `verify` in the root package.json.
       - name: Verify
         if: env.CODE == 'true'
         run: pnpm run verify
 
-      # The Python backend (#249). After Verify, which gives the test database
-      # its schema. setup-uv publishes no major-version tag to follow.
+      # setup-uv publishes no major-version tag to follow.
       - uses: astral-sh/setup-uv@v10.4.2
         if: env.CODE == 'true'
         with:
           working-directory: backend
 
+      # The tests create their own database on the postgres service above.
       - name: Verify the Python backend
         if: env.CODE == 'true'
         working-directory: backend

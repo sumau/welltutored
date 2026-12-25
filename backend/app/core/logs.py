@@ -1,5 +1,4 @@
-"""What the server writes to its logs. Mirrors src/core/logger.ts, and the request log
-in src/app.ts."""
+"""What the server writes to its logs."""
 
 import json
 import logging

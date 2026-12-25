@@ -4,7 +4,7 @@ For whoever stands a [Deployment](../GLOSSARY.md#delivery) up from nothing: a
 new database, Fly app, domain, Clerk instance, content and first
 [Owner](../GLOSSARY.md#the-private-area). The live Deployment already exists, so
 this is for rebuilding it or starting another. Running the live one is
-[schema-changes.md](schema-changes.md) for schema pushes and
+[schema-changes.md](schema-changes.md) for schema changes and
 [pipeline.md](pipeline.md) for deploys and rollback.
 
 ## Order of steps
@@ -13,7 +13,7 @@ Each step has its own section on this page. Do them in this order:
 
 1. **[Database](#create-the-database)** — create the Neon project in London, take the
    pooled and direct connection strings.
-2. **[Apply the schema](schema-changes.md#push-the-schema)** — from this checkout,
+2. **[Create the tables](schema-changes.md#migrate-the-deployment)** — from this checkout,
    using the direct string. Nothing does this for you.
 3. **[Clerk keys](#clerk-keys)** — a development instance, because you don't
    control DNS for `*.fly.dev`.
@@ -31,15 +31,14 @@ The image can be checked first without deploying: run the
 ## Create the database
 
 [Neon](https://neon.tech) hosts the PostgreSQL. It is reachable over the
-public internet, so every step that runs from this checkout (the schema push,
+public internet, so every step that runs from this checkout (the migrations,
 copying data in) needs no tunnel.
 
 Create the project in **AWS Europe West 2 (London)**, the region nearest
 `primary_region = "lhr"` in `fly.toml`, and if `primary_region` ever changes,
 move the database with it. Neon can't move a project afterwards, and distance
-costs more than it looks: every query is a round trip, and `pg` drops a
-connection after 10 seconds idle, so on a quiet site most visitors also pay for
-a fresh TCP, TLS and Postgres handshake (#65 has the measurements).
+costs more than it looks: every query is a round trip, and a new connection
+takes several (#65 has the measurements).
 
 Then take **two** connection strings from its dashboard. Neon
 marks the pooled one with `-pooler` in the hostname, and they aren't
@@ -48,11 +47,10 @@ interchangeable:
 - The **pooled** string is the application's. Set it as the `DATABASE_URL`
   secret on the Deployment.
 - The **direct** string is for schema work. Use it for the
-  [schema push](schema-changes.md#push-the-schema).
+  [migrations](schema-changes.md#migrate-the-deployment).
 
-Both need `?sslmode=require` appended: `backend/src/core/db.ts` builds a bare `pg`
-pool from `DATABASE_URL` and sets no SSL options of its own, so without it the
-connection is refused.
+Both need `?sslmode=require` appended. `backend/app/core/db.py` sets no SSL
+options of its own, and only with this does a connection insist on encryption.
 
 Any hosted PostgreSQL that a checkout can reach substitutes: the application
 needs a `DATABASE_URL` and nothing more, plus that provider's equivalent of the
@@ -64,9 +62,9 @@ every command run from a checkout would need a proxy in front of it.
 Which keys work depends on the hostname, and getting this wrong is the most
 common way a first Deployment fails.
 
-`publishableKeyFromHost` decides this, and the SPA
-(`frontend/src/app/config.ts`) and the API (`app.ts`) both call it. Its
-decision comes down to these two lines:
+`publishableKeyFromHost`, which the frontend calls in
+`frontend/src/app/config.ts`, decides this. Its decision comes down to these two
+lines:
 
 ```js
 if (fallbackKey && isDevelopmentFromPublishableKey(fallbackKey)) return fallbackKey;
@@ -77,8 +75,8 @@ return buildPublishableKey(`clerk.${hostname}`);
   reached at the instance's own `*.clerk.accounts.dev` hostname whatever the
   page's hostname. This is the only configuration that works on a hostname
   whose DNS you don't control, such as `*.fly.dev`, and it needs no records.
-- A **production** key (`pk_live_…`), or no key at all, is discarded: both sides
-  derive a key for `clerk.HOSTNAME` instead, where `HOSTNAME` is the one the
+- A **production** key (`pk_live_…`), or no key at all, is discarded: the
+  frontend derives a key for `clerk.HOSTNAME` instead, where `HOSTNAME` is the one the
   browser used. That expects the CNAME a Clerk
   production instance asks you to add, so it requires a domain of your own.
 
@@ -94,7 +92,7 @@ browser talks to that CNAME directly.
 ## Deploy to Fly.io
 
 `fly.toml` is committed and points at `docker/Dockerfile`. Before you begin,
-the Neon project exists, the schema is pushed, and you have Clerk development
+the Neon project exists, the tables exist, and you have Clerk development
 keys.
 
 1. Read each secret into a shell variable (paste it, then press Enter), create
@@ -103,17 +101,15 @@ keys.
    ```
    read -rsp 'Pooled DATABASE_URL: ' POOLED_DATABASE_URL; echo
    read -rsp 'CLERK_SECRET_KEY: ' CLERK_SECRET_KEY; echo
-   read -rsp 'CLERK_PUBLISHABLE_KEY: ' CLERK_PUBLISHABLE_KEY; echo
 
    fly apps create welltutored
    fly secrets set \
      DATABASE_URL="$POOLED_DATABASE_URL" \
-     CLERK_SECRET_KEY="$CLERK_SECRET_KEY" \
-     CLERK_PUBLISHABLE_KEY="$CLERK_PUBLISHABLE_KEY"
+     CLERK_SECRET_KEY="$CLERK_SECRET_KEY"
    ```
 
    This is the **pooled** string, not the `DIRECT_DATABASE_URL` used for
-   [schema work](schema-changes.md#push-the-schema). The direct one works here
+   [schema work](schema-changes.md#migrate-the-deployment). The direct one works here
    too, and quietly costs you connection pooling in production.
 
    Use `fly apps create`, which only reserves the name, rather than
@@ -150,7 +146,7 @@ keys.
    compiles it into the bundle while the image is built, and a Fly secret only
    exists after the container starts. Set as a secret, the build silently uses the
    empty string and sign-in never initialises. A publishable key is public by
-   design, so committing it isn't a leak; the three secrets from step 1 must
+   design, so committing it isn't a leak; the two secrets from step 1 must
    never appear in this file.
 
    **`TRUSTED_ORIGINS` must match the deployed hostname exactly.** See the
@@ -197,7 +193,7 @@ two lines of `fly.toml`, in that order. The live Deployment is on
 
 ## Move to a production Clerk instance
 
-In this order, so the server's keys and the bundle's key change in one deploy:
+In this order, so the server's key and the bundle's key change in one deploy:
 
 1. In the Clerk dashboard, create a production instance for the
    [Public Origin](../GLOSSARY.md#delivery)'s domain, cloning the development
@@ -210,28 +206,25 @@ In this order, so the server's keys and the bundle's key change in one deploy:
    the redirect URI Clerk shows, set the consent screen to **In production**
    (in Testing, only listed test users can sign in), and paste the client ID
    and secret into Clerk.
-4. Stage the two secrets without restarting anything, so they take effect with
+4. Stage the secret key without restarting anything, so it takes effect with
    the next deploy rather than alongside a bundle built for the old instance:
 
    ```
    read -rsp 'CLERK_SECRET_KEY: ' CLERK_SECRET_KEY; echo
-   read -rsp 'CLERK_PUBLISHABLE_KEY: ' CLERK_PUBLISHABLE_KEY; echo
    fly secrets set --stage \
-     CLERK_SECRET_KEY="$CLERK_SECRET_KEY" \
-     CLERK_PUBLISHABLE_KEY="$CLERK_PUBLISHABLE_KEY"
+     CLERK_SECRET_KEY="$CLERK_SECRET_KEY"
    ```
 
 5. Put the `pk_live_…` key in `fly.toml` under `[build.args]`, restore the
    Domain Smoke step in the `prod-smoke` job with the other hostnames in
-   `SMOKE_REDIRECT_FROM`, and merge. The deploy picks up the staged secrets,
+   `SMOKE_REDIRECT_FROM`, and merge. The deploy picks up the staged secret,
    and the Domain Smoke checks `https://clerk.DOMAIN/v1/environment` for a
    production instance, where `DOMAIN` is the Public Origin's domain.
 
 ## Content
 
-`ensureSeedContent()` only runs when `NODE_ENV=development`
-(`backend/src/main.ts`), so a fresh Deployment database has no
-tutors or resources and the public directory renders empty.
+The sample content comes only from running `backend/seed.py`, which is for local
+databases. So a fresh Deployment database has no tutors or resources and the public directory renders empty.
 [Deploy](../GLOSSARY.md#delivery) empty and create content through `/workspace`.
 Two things behave differently until there is a published
 [Tutor](../GLOSSARY.md#the-public-site), and neither is a fault:
@@ -262,8 +255,8 @@ this, replacing `OWNER_EMAIL` with the address they signed in with:
 
 ```
 read -rsp 'Direct DATABASE_URL: ' DIRECT_DATABASE_URL; echo
-docker compose run --rm -T -e DATABASE_URL="$DIRECT_DATABASE_URL" --entrypoint bash migrate \
-  -lc 'psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v email=OWNER_EMAIL' <<'SQL'
+docker compose run --rm -T --no-deps db \
+  psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -v email=OWNER_EMAIL <<'SQL'
 \conninfo
 UPDATE workspace_accounts
 SET role = 'owner', updated_at = NOW()

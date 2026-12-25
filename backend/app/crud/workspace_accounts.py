@@ -1,4 +1,4 @@
-"""Database queries about Workspace Accounts. Mirrors src/crud/workspace-accounts.ts.
+"""Database queries about Workspace Accounts.
 
 A Clerk user is who signed in; a Workspace Account is what they may do here. This
 joins the two, making the account on a first sign-in.

@@ -1,4 +1,4 @@
-"""The Enquiries an account may see. Mirrors the Workspace routes in src/api/routes/enquiries.ts."""
+"""The Enquiries an account may see."""
 
 from fastapi import APIRouter, HTTPException
 

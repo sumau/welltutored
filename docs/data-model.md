@@ -3,7 +3,7 @@
 For whoever is adding or changing a field: how the tables relate, what is in
 code rather than the database, where each value comes from, and when visitors
 see a change. The tables and columns themselves are defined in
-`backend/src/models`.
+`backend/app/models.py`.
 
 ## How the tables relate
 
@@ -27,20 +27,20 @@ and a [Deploy](../GLOSSARY.md#delivery). The main examples:
 
 | In code | Where | What the database holds |
 | --- | --- | --- |
-| [Ways to learn](../GLOSSARY.md#the-public-site), with their labels and descriptions | `backend/src/domain/ways-to-learn.ts` | Each Service's choice, as an enum |
-| [Subjects](../GLOSSARY.md#the-public-site) | `backend/src/domain/subjects.ts` | Each Tutor's one to three and each Service's one, as text |
+| [Ways to learn](../GLOSSARY.md#the-public-site), with their labels and descriptions | `backend/app/domain/services.py`, and their wording in `backend/app/domain/ways_to_learn.py` | Each Service's choice, as an enum |
+| [Subjects](../GLOSSARY.md#the-public-site) | `backend/app/domain/subjects.py`; their icons are in `frontend/src/lib/subject-icons.ts` | Each Tutor's one to three and each Service's one, as text |
 | How each Intake is worded and coloured | `frontend/src/lib/intake.ts` | Each Service's Intake, as an enum |
-| The colours a Tutor can choose for her cards | `backend/src/domain/tutor-accents.ts` and `backend/openapi.yaml`; their names are in `frontend/src/lib/tutor-accents.ts` | Each Tutor's choice, as text |
-| The types of Resource | `backend/src/domain/resource-types.ts` and `backend/openapi.yaml`; their icons are in `frontend/src/lib/resource-types.ts` | Each Resource's type, as text |
+| The colours a Tutor can choose for her cards | `backend/app/domain/tutors.py`; their names are in `frontend/src/lib/tutor-accents.ts` | Each Tutor's choice, as text |
+| The types of Resource | `backend/app/domain/resources.py`; their icons are in `frontend/src/lib/resource-types.ts` | Each Resource's type, as text |
 | Whether visitors see Resources | `frontend/src/lib/features.ts` | Nothing |
 
-Where the database holds an enum, adding a choice also needs a schema push
+Where the database holds an enum, adding a choice also needs a migration
 ([schema-changes.md](schema-changes.md)). Where it holds text, the code alone
-decides what is allowed. A list kept in both the backend and the API spec has
-to be changed in both ([api-contract.md](api-contract.md#change-an-endpoint)).
-Typecheck then asks for the frontend's name or icon.
+decides what is allowed. After changing a list in the backend, regenerate the
+frontend's hooks ([api-contract.md](api-contract.md#change-an-endpoint)).
+Typecheck, or a test for a subject's icon, then asks for what the frontend adds.
 
-The Tutors, Services and Resources in `backend/src/seed.ts` are sample content
+The Tutors, Services and Resources in `backend/seed.py` are sample content
 for development, not the live site's.
 
 ## Where values come from
@@ -50,7 +50,7 @@ another one:
 
 | Value | Set on | How it gets there |
 | --- | --- | --- |
-| A Tutor's [Intake](../GLOSSARY.md#the-public-site) | Each of her Services | Worked out on every read and never stored: the most open Intake among her Services that can still be booked, or `full` when there are none. `deriveTutorIntake` in `backend/src/domain/services.ts` holds the rule. |
+| A Tutor's [Intake](../GLOSSARY.md#the-public-site) | Each of her Services | Worked out on every read and never stored: the most open Intake among her Services that can still be booked, or `full` when there are none. `tutor_intake` in `backend/app/domain/services.py` holds the rule. |
 | A Service's [Subject](../GLOSSARY.md#the-public-site) | The Service, or the Tutor when the Service's is empty | An empty subject means all the subjects on her published profile. They are looked up on every read and never stored on the Service, so publishing new ones changes what it covers. |
 | The subject shown on an Enquiry | The Service the visitor chose, or the Tutor if they chose none or it has no subject | The visitor doesn't type it. The form fills it in, such as "GCSE English", and it is saved with the Enquiry. If the Service or Tutor changes later, the Enquiry keeps the old wording. |
 

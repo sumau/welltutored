@@ -7,7 +7,7 @@ to read a failure. Where each runs in CI, and which of them block, is in
 [pipeline.md](pipeline.md). Their own logic is tested by `test:smoke`
 ([code-checks.md](code-checks.md#repository-scripts)).
 
-The `pnpm` commands on this page run inside the `api` container
+The `pnpm` commands on this page run inside the `web` container
 ([local-docker.md](local-docker.md)). The two browser checks, `smoke:enquiry`
 and `smoke:workspace`, run only in CI: they need a Chromium, which none of the
 images carry, and the runner has Google Chrome.
@@ -90,16 +90,15 @@ deployment configuration or the enquiry form
 ([CONTRIBUTING.md](../CONTRIBUTING.md#prepare-a-pull-request)). It catches a
 broken page or endpoint before CI does.
 
-With the local stack running (`docker compose up api web`), run:
+With the [local stack](local-docker.md#first-run) running, API included, run:
 
 ```sh
-docker compose run --rm --entrypoint bash api -lc 'SMOKE_BASE_URL=http://web:5173 pnpm smoke:public-site'
+docker compose exec -e SMOKE_BASE_URL=http://localhost:5173 web pnpm smoke:public-site
 ```
 
-The check runs in its own container, which reaches the `web` service by name
-rather than as `localhost`. The `web` service forwards every `/api` request to
-the `api` service, so the one address checks both the pages and the API. It
-passes on the sample content the API seeds on first boot.
+The `web` service forwards every `/api` request to the API, so the one address
+checks both the pages and the API. It passes on the sample content that
+`backend/seed.py` adds.
 
 This checks your code on the development servers. Running it
 [against the local prod image](#run-against-the-local-prod-image) also catches
@@ -109,7 +108,7 @@ faults in how the app is built and served.
 
 The `prod` compose service runs the production image, the
 [local prod image](local-docker.md#the-local-dev-image-and-the-local-prod-image),
-against the local development database, which has seed content:
+against the local development database, which has the sample content:
 
 ```
 docker compose up --build prod      # http://localhost:8081
@@ -117,15 +116,14 @@ docker compose up --build prod      # http://localhost:8081
 
 That covers the two things most likely to be wrong — whether the frontend is
 actually served, and whether `TRUSTED_ORIGINS` permits an enquiry — without
-deploying anything. Run the check against it over the compose network:
+deploying anything. Run the check against it from the `web` container, which
+shares the host's network:
 
 ```
-docker compose run --rm --entrypoint bash api -lc 'SMOKE_BASE_URL=http://prod:8080 pnpm smoke:public-site'
+docker compose run --rm -e SMOKE_BASE_URL=http://localhost:8081 web pnpm smoke:public-site
 ```
 
-It requests every public page with `Accept: text/html`, which is what caught the
-Clerk handshake redirect in
-[ADR-0001](adr/0001-single-origin-deployment.md#consequences). In CI, the
+In CI, the
 `ci-smoke` job in `.github/workflows/ci.yml` also runs the two browser checks
 against the image; by hand, this covers only the Public Site Smoke.
 

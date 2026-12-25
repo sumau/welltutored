@@ -1,4 +1,4 @@
-"""Published Resources. Mirrors the resource routes in src/api/routes/content.ts."""
+"""Published Resources."""
 
 from typing import Annotated
 

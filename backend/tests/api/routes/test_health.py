@@ -1,5 +1,3 @@
-"""Ports health-check.test.ts."""
-
 import time
 
 import pytest
