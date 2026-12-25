@@ -231,7 +231,7 @@ Two things behave differently until there is a published
 
 - The directory renders its empty state, and `/api/tutors` returns an empty
   list.
-- `pnpm run smoke:public-site` **fails**, and so does the `prod-smoke` job,
+- `uv run python -m scripts.smoke.public_site` **fails**, and so does the `prod-smoke` job,
   because the Public Site Smoke asserts a published Tutor and the Enquiry Smoke
   needs one that accepts enquiries. Run the Public Site Smoke by hand with
   `--allow-empty` until there is one

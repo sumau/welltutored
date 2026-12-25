@@ -40,7 +40,7 @@ recorded a different store path. Remove the installed packages, then run
 `deps` again:
 
 ```
-rm -rf node_modules */node_modules
+rm -rf frontend/node_modules
 docker compose run --rm deps
 ```
 
@@ -51,7 +51,7 @@ docker compose up -d db web         # start the database and the frontend
 docker compose logs -f web          # follow the frontend's logs
 docker compose down                 # stop, keeping the database
 docker compose down -v              # stop and discard the database
-docker compose run --rm verify      # the frontend's checks and the smokes' tests
+docker compose run --rm verify      # the frontend's checks
 ```
 
 and, from `backend/`, `uv run fastapi dev app/main.py` for the API. The Python
@@ -254,17 +254,20 @@ and is worth doing once if this login is meant to last.
 
 ## Notes on the image
 
-- Debian (glibc), not Alpine: `pnpm-workspace.yaml` excludes every `*-musl`
-  native binary, so a musl base can't resolve lightningcss, Tailwind's oxide
+- Debian (glibc), not Alpine: `frontend/pnpm-workspace.yaml` excludes every
+  `*-musl` native binary, so a musl base can't resolve lightningcss, Tailwind's oxide
   binary, or rolldown.
 - `linux/amd64`: the same overrides keep only the `linux-x64` esbuild binary.
-- pnpm is pinned in the image to the exact version in the root
-  `package.json` `packageManager` field.
+- pnpm is pinned in the image to the exact version in the `packageManager` field of
+  `frontend/package.json`.
   Two versions of pnpm writing `pnpm-lock.yaml` produce churn, and both CI and
   the deployment build install with `--frozen-lockfile`, so a mismatch fails
   the deploy rather than resolving itself.
+- Node's major version is in both Dockerfiles and both workflows. Keep the major
+  of `@types/node` in `frontend/package.json` equal to it, so that typecheck
+  rejects what that version of Node doesn't have.
 - The pnpm store lives at `.pnpm-store/` in the repository (gitignored). It
   has to share a filesystem with the installed packages so that hardlinking
-  works, and node_modules is in the bind mount; a named volume would sit on
-  another device and be ignored. It survives `docker compose down -v`, so
+  works, and `frontend/node_modules` is in the bind mount; a named volume would
+  sit on another device and be ignored. It survives `docker compose down -v`, so
   reinstalls stay fast. Delete the directory to reclaim the space.

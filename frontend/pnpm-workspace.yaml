@@ -9,7 +9,7 @@
 # delay provides a strong safety buffer.
 #
 # DO NOT DISABLE THIS SETTING. Removing or setting it to 0 is considered
-# extremely dangerous and leaves the entire workspace vulnerable to supply-
+# extremely dangerous and leaves the entire frontend vulnerable to supply-
 # chain attacks, which have been the #1 vector for npm ecosystem compromises.
 #
 # If you absolutely need to install a package before the 1-day window has
@@ -27,31 +27,6 @@
 # ============================================================================
 minimumReleaseAge: 1440
 
-packages:
-  - frontend
-  - scripts
-
-catalog:
-  '@tailwindcss/vite': ^4.3.3
-  '@tanstack/react-query': ^5.104.0
-  # Keep the major equal to the Node runtime (docker/Dockerfile*, ci.yml), so
-  # typecheck rejects APIs the deployed Node does not have.
-  '@types/node': ^24.19.0
-  '@types/react': ^19.3.0
-  '@types/react-dom': ^19.3.0
-  '@vitejs/plugin-react': ^6.1.1
-  class-variance-authority: ^0.7.1
-  clsx: ^2.1.1
-  lucide-react: ^1.48.0
-  react: ^19.3.0
-  react-dom: ^19.3.0
-  tailwind-merge: ^3.7.0
-  tailwindcss: ^4.3.3
-  tsx: ^4.23.15
-  vite: ^8.4.4
-  wouter: ^3.3.5
-  zod: ^4.6.7
-
 autoInstallPeers: false
 
 onlyBuiltDependencies:
@@ -61,7 +36,7 @@ onlyBuiltDependencies:
   - unrs-resolver
 
 overrides:
-  # Everything that installs this workspace is linux-x64: the CI runner is
+  # Everything that installs these packages is linux-x64: the CI runner is
   # ubuntu-latest and the Docker images are built for it. Pruning every other
   # platform's native binaries keeps them out of the lockfile — which is also
   # why an arm runner or a musl base image could not resolve an install.

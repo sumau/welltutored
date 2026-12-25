@@ -27,9 +27,9 @@ export default defineConfig({
       // GLOSSARY.md. The output itself is `target` inside it.
       workspace: apiClientReactSrc,
       target: "generated",
-      // Not this folder's own, which allows `.ts` in imports: Orval would then
-      // write its imports that way and add exports to src/client/index.ts.
-      tsconfig: path.resolve(import.meta.dirname, "..", "tsconfig.base.json"),
+      // Not this folder's tsconfig.json, which allows `.ts` in imports: Orval would
+      // then write its imports that way and add exports to src/client/index.ts.
+      tsconfig: { compilerOptions: { allowImportingTsExtensions: false } },
       client: "react-query",
       mode: "split",
       clean: true,

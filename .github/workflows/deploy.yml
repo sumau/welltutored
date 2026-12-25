@@ -59,28 +59,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
+      # No cache: pull requests read the ones saved on main, under a key that
+      # doesn't say which groups were installed. This job installs only the
+      # smokes' few packages, and a cache with just those would never be replaced.
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          node-version: 24
-          cache: pnpm
+          enable-cache: false
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # A Deploy succeeding does not mean the Deployment is usable.
+      # A Deploy succeeding does not mean the Deployment is usable. Each smoke
+      # installs only the `smoke` group of the root pyproject.toml, not the
+      # backend.
       - name: Public Site Smoke
         env:
           SMOKE_BASE_URL: https://welltutored.co.uk
-        run: pnpm run smoke:public-site
+        run: uv run --locked --only-group smoke python -m scripts.smoke.public_site
 
       # It intercepts every POST to /api/enquiries, so it never creates a real
       # Enquiry on the Deployment. The runner image carries Google Chrome.
       - name: Enquiry Smoke
         env:
           SMOKE_BASE_URL: https://welltutored.co.uk
-        run: SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" pnpm run smoke:enquiry
+        run: |
+          SMOKE_CHROMIUM_PATH="$(command -v google-chrome)" \
+            uv run --locked --only-group smoke python -m scripts.smoke.enquiry_browser
 
       # SMOKE_REDIRECT_FROM is every other hostname the Deployment answers on;
       # each must redirect permanently to the Public Origin, so a lapsed
@@ -95,7 +96,7 @@ jobs:
             https://welltutored.com
             https://www.welltutored.com
             https://welltutored.fly.dev
-        run: pnpm run smoke:domain
+        run: uv run --locked --only-group smoke python -m scripts.smoke.domain
 
   # A pull request reads caches only from its own branch and main, so this
   # job fills them on main: the pnpm store, and the production image's layers,
@@ -110,14 +111,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The same settings as ci.yml's `verify` job, which reads this cache.
       - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
 
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install dependencies
+        working-directory: frontend
         run: pnpm install --frozen-lockfile
 
       - uses: docker/setup-buildx-action@v4

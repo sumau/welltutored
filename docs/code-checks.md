@@ -8,8 +8,8 @@ CI's `verify` job runs four sets. To run everything it does, run all four:
 
 - `uv run python -m scripts.docs_check`, [the Docs Check](#the-docs-check).
 - `docker compose run --rm verify`, which runs `pnpm run verify`: the
-  [frontend's](#web-application) and the [smokes'](#repository-scripts) tests,
-  typecheck, build, API codegen check and CSS size budget.
+  [frontend's](#web-application) tests, typecheck, build, API codegen check and
+  CSS size budget.
 - The [Python scripts' checks](#repository-scripts), from the root.
 - The [API's checks](#api-server), from `backend/`.
 
@@ -31,8 +31,6 @@ A test file's name decides whether it runs:
   run on [pytest](https://docs.pytest.org/).
 - **Only tests have test-like names.** Code that supports the tests is named
   after what it does, such as `backend/tests/database.py`.
-
-The exception is `scripts/smoke/`, whose package script names its test files.
 
 ### API server
 
@@ -68,7 +66,7 @@ when a table's class has a change with no
 Run the Well Tutored web tests with:
 
 ```sh
-pnpm --filter @welltutored/frontend test
+pnpm test
 ```
 
 React components are rendered either into JSDOM or to static markup. Network
@@ -106,16 +104,11 @@ checks: from the root pytest and mypy cover only `scripts/`, and from `backend/`
 only the backend, because each folder's `pyproject.toml` has its own settings
 for them.
 
-The smoke checks are still in TypeScript. `pnpm run verify` runs their tests:
-
-```sh
-pnpm --filter @welltutored/scripts run test:smoke
-```
-
-These validate the logic of the scripts in
-[smoke-checks.md](smoke-checks.md), without a running site: target selection,
-the waiver flags in both directions, redirect protection, timeout handling, and
-healthy responses against a local fixture.
+The tests of the HTTP smokes run each one against small servers on your computer,
+healthy and broken, without a running site. The two browser smokes need Chrome,
+so their tests cover only what needs none: the settings they refuse, and which
+requests the Enquiry Smoke keeps from the site. pytest doesn't run the
+[smoke checks](smoke-checks.md) themselves.
 
 ## The Docs Check
 
@@ -130,8 +123,8 @@ the merge. It needs only Python's standard library. It parses `README.md`,
 `CONTRIBUTING.md`, `GLOSSARY.md`, everything under `docs/`, and the workflows in
 `.github/workflows/`, and fails when:
 
-- a `pnpm` command names a script that doesn't exist. In a workflow, it reads the
-  `run:` steps;
+- a `pnpm` command names a script that isn't in `frontend/package.json`. In a
+  workflow, it reads the `run:` steps;
 - a `python -m scripts.…` command names a module that isn't in the root `scripts/`
   or in `backend/scripts/`;
 - a local link, or its `#anchor`, doesn't resolve;
@@ -156,7 +149,7 @@ Orval generates the React Query hooks in `frontend/src/client/generated` from
 `backend/openapi.json` ([api-contract.md](api-contract.md)). `verify` runs
 
 ```sh
-pnpm --filter @welltutored/frontend run api-codegen:check
+pnpm run api-codegen:check
 ```
 
 which runs `frontend/orval.config.ts`, regenerating the folder it names, and fails if the result differs from the
@@ -190,13 +183,10 @@ and reintroducing them during navigation.
 `frontend/scripts/verify-css-build.mjs` holds a size budget for the primary
 stylesheet, set about 7% above its size in October 2026 so that growth is a
 decision rather than drift. `pnpm run verify` checks it after the build. To
-check the budget alone, run
-`pnpm --filter @welltutored/frontend run build` followed by
-`pnpm --filter @welltutored/frontend run check:css-size`; the script prints the
-current size.
+check the budget alone, run `pnpm run build` followed by
+`pnpm run check:css-size`; the script prints the current size.
 
-For the JavaScript, run
-`pnpm --filter @welltutored/frontend run report:bundle-size`. It builds the
+For the JavaScript, run `pnpm run report:bundle-size`. It builds the
 frontend, then reads the chunk report that a plugin in
 `frontend/vite.config.ts` writes on every build, and prints each chunk's raw
 and gzip size, marked as entry or lazy, followed by the twenty largest modules

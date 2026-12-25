@@ -5,7 +5,6 @@ import pytest
 from scripts import docs_check
 from scripts.docs_check import (
     ROOT,
-    Package,
     Reference,
     check_comment_references,
     check_docs,
@@ -38,7 +37,7 @@ def repository(tmp_path: Path) -> Path:
         "docs/pipeline.md": "# Pipeline\n\nFor whoever ships a change.\n\n## Overview\n",
         "docs/first-deploy.md": "# First deploy\n\nFor the owner.\n\n## Promote the first owner\n",
         "docs/configuration.md": "# Configuration\n\nFor whoever changes `PORT`.\n",
-        "package.json": '{"name": "example", "scripts": {"build": "echo build"}}',
+        "frontend/package.json": '{"scripts": {"build": "echo build"}}',
         "scripts/docs_check.py": "",
         "scripts/smoke/domain.py": "",
         "scripts/report/__main__.py": "",
@@ -56,7 +55,7 @@ def repository(tmp_path: Path) -> Path:
 
 def test_finds_pnpm_commands_in_inline_code_and_fences() -> None:
     markdown = """\
-- `pnpm --filter @welltutored/backend run dev` — start the API
+- `docker compose exec web pnpm run dev` — start the frontend
 
 ```sh
 SMOKE_BASE_URL=https://example.test pnpm smoke:public-site
@@ -68,47 +67,52 @@ The phrase pnpm workspaces is not a command.
     commands = find_pnpm_commands(markdown, "docs/example.md")
 
     assert commands == [
-        Reference("docs/example.md", 1, "pnpm --filter @welltutored/backend run dev"),
+        Reference("docs/example.md", 1, "pnpm run dev"),
         Reference("docs/example.md", 4, "pnpm smoke:public-site"),
     ]
 
 
-def test_accepts_scripts_in_the_root_and_in_a_named_package() -> None:
-    packages = [
-        Package("package.json", scripts={"build"}),
-        Package("backend/package.json", "@welltutored/backend", {"dev"}),
-    ]
+def test_accepts_a_script_with_and_without_run() -> None:
     commands = [
         Reference("README.md", 1, "pnpm run build"),
-        Reference("README.md", 2, "pnpm --filter @welltutored/backend run dev"),
-        Reference("README.md", 3, "pnpm --filter=@welltutored/backend dev"),
+        Reference("README.md", 2, "pnpm test"),
     ]
 
-    assert check_pnpm_commands(commands, packages) == []
+    assert check_pnpm_commands(commands, {"build", "test"}) == []
 
 
-def test_reports_a_missing_package_and_a_missing_script() -> None:
+def test_reports_a_missing_script() -> None:
     commands = [
-        Reference("docs/example.md", 4, "pnpm --filter @welltutored/missing run dev"),
+        Reference("docs/example.md", 4, "pnpm missing"),
         Reference("docs/example.md", 8, "pnpm run missing"),
     ]
 
-    assert check_pnpm_commands(commands, [Package("package.json")]) == [
-        'docs/example.md:4: "pnpm --filter @welltutored/missing run dev" references package '
-        '"@welltutored/missing", but that package was not found.',
-        'docs/example.md:8: "pnpm run missing" references script "missing" in "package.json", '
-        "but that script was not found.",
+    assert check_pnpm_commands(commands, {"build"}) == [
+        'docs/example.md:4: "pnpm missing" references script "missing", '
+        "but that script was not found in frontend/package.json.",
+        'docs/example.md:8: "pnpm run missing" references script "missing", '
+        "but that script was not found in frontend/package.json.",
+    ]
+
+
+def test_every_script_is_missing_without_a_package_file(repository: Path) -> None:
+    (repository / "frontend/package.json").unlink()
+    (repository / "docs/pipeline.md").write_text("# Pipeline\n\nRun `pnpm run build`.\n")
+
+    assert check_docs(repository).errors == [
+        'docs/pipeline.md:3: "pnpm run build" references script "build", '
+        "but that script was not found in frontend/package.json."
     ]
 
 
 @pytest.mark.parametrize("scripts", ['{"build": ""}', "{}", "null"])
 def test_a_script_without_a_command_is_missing(repository: Path, scripts: str) -> None:
-    (repository / "package.json").write_text(f'{{"name": "example", "scripts": {scripts}}}')
+    (repository / "frontend/package.json").write_text(f'{{"scripts": {scripts}}}')
     (repository / "docs/pipeline.md").write_text("# Pipeline\n\nRun `pnpm run build`.\n")
 
     assert check_docs(repository).errors == [
-        'docs/pipeline.md:3: "pnpm run build" references script "build" in "example", '
-        "but that script was not found."
+        'docs/pipeline.md:3: "pnpm run build" references script "build", '
+        "but that script was not found in frontend/package.json."
     ]
 
 
@@ -116,17 +120,14 @@ def test_a_script_without_a_command_is_missing(repository: Path, scripts: str) -
     ("command", "problem"),
     [
         ("pnpm", "has no script name."),
-        ("pnpm --filter example", "has no script name."),
         ("pnpm run", "has no script name after run."),
+        # There is one package, so nothing needs one of these.
         ("pnpm -r run build", 'has unsupported pnpm option "-r".'),
-        (
-            "pnpm run build",
-            'references package "the root package", but that package was not found.',
-        ),
+        ("pnpm --filter example run build", 'has unsupported pnpm option "--filter".'),
     ],
 )
 def test_reports_a_command_it_cannot_resolve(command: str, problem: str) -> None:
-    errors = check_pnpm_commands([Reference("README.md", 1, command)], [])
+    errors = check_pnpm_commands([Reference("README.md", 1, command)], {"build"})
 
     assert errors == [f'README.md:1: "{command}" {problem}']
 
@@ -171,9 +172,9 @@ jobs:
 
     commands = find_workflow_commands(workflow, ".github/workflows/ci.yml")
 
-    assert check_pnpm_commands(commands, [Package("package.json")]) == [
-        '.github/workflows/ci.yml:5: "pnpm run missing" references script "missing" in '
-        '"package.json", but that script was not found.'
+    assert check_pnpm_commands(commands, {"build"}) == [
+        '.github/workflows/ci.yml:5: "pnpm run missing" references script "missing", '
+        "but that script was not found in frontend/package.json."
     ]
 
 
@@ -594,6 +595,7 @@ def test_this_repository_passes_and_every_rule_finds_something_to_check() -> Non
 
     assert result.errors == []
     assert result.pnpm_commands
+    assert result.workflow_commands
     assert result.python_modules
     assert result.links
     assert result.paths
@@ -613,12 +615,12 @@ def test_the_command_passes_on_a_healthy_repository(
 @pytest.mark.parametrize(
     ("file", "text", "error"),
     [
-        ("docs/pipeline.md", "`pnpm run missing`", "but that script was not found."),
+        ("docs/pipeline.md", "`pnpm run missing`", "but that script was not found in"),
         ("docs/pipeline.md", "`python -m scripts.missing`", "but that module was not found in"),
         ("docs/pipeline.md", "[gone](missing.md)", "but that path was not found."),
         ("docs/pipeline.md", "`missing.py`", "no file in the repository ends with that path."),
         ("docs/new.md", "No title.", 'a guide starts with a "# " title.'),
-        (".github/workflows/ci.yml", "  run: pnpm run missing", "but that script was not found."),
+        (".github/workflows/ci.yml", "  run: pnpm run missing", "but that script was not found in"),
         (
             ".github/workflows/ci.yml",
             "  run: uv run python -m scripts.missing",

@@ -66,7 +66,7 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 
 | Check | Runs against | When | Covers |
 |---|---|---|---|
-| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | The [Docs Check](code-checks.md#the-docs-check), tests (including `test:smoke`), API codegen, typecheck, build, CSS budget, and the checks on the [Python scripts](code-checks.md#repository-scripts) and the [API](code-checks.md#api-server) |
+| `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | The [Docs Check](code-checks.md#the-docs-check), tests, API codegen, typecheck, build, CSS budget, and the checks on the [Python scripts](code-checks.md#repository-scripts) and the [API](code-checks.md#api-server) |
 | [CI Smoke](#the-ci-smoke) (`ci-smoke` job) | A throwaway build of the production image, with a seeded throwaway database and the Clerk development instance | Every PR that isn't a draft and changes more than Markdown | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Workspace](smoke-checks.md#the-workspace-smoke) Smokes. A PR from a fork skips the Workspace Smoke |
 | [Health Check](#blue-green-deploys) (`/api/healthz`) | The new Fly machine | During a [Deploy](#the-deploy-job), before it takes traffic | Process up, database answers `SELECT 1` within 3s |
 | [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Domain](smoke-checks.md#the-domain-smoke) Smokes |
@@ -78,10 +78,9 @@ The `verify` job is the deterministic quality gate. It has four parts, none of
 which depends on a running dev stack or a deployed URL. In order:
 
 - The [Docs Check](code-checks.md#the-docs-check), on every pull request.
-- `pnpm run verify`: the frontend's and the smokes' tests, the API codegen
-  check, `pnpm run build` (which typechecks first) and the CSS budget, stopping
-  at the first failure. The steps and their order are `verify` in the root
-  `package.json`.
+- `pnpm run verify`: the frontend's tests, the API codegen check, typecheck,
+  build and CSS budget, stopping at the first failure. The steps and their order
+  are `verify` in `frontend/package.json`.
 - The [Python scripts' checks](code-checks.md#repository-scripts): lint, typecheck
   and tests.
 - The [API's checks](code-checks.md#api-server): the same three.
@@ -116,11 +115,11 @@ The `verify` job supplies a `postgres:16` service container, on which the API's
 tests create and drop [a database of their own](code-checks.md#api-server).
 
 Two environment constraints are load-bearing. The `verify` job runs on `ubuntu-latest`
-because it is linux-x64 with glibc, and `pnpm-workspace.yaml` prunes every other
-platform's native binaries from the lockfile. And pnpm is installed from the
-`packageManager` field rather than a version named in the workflow, so the
-workflow adds no copy of the pin. `docker/Dockerfile` and
-`docker/Dockerfile.dev` each repeat it.
+because it is linux-x64 with glibc, and `frontend/pnpm-workspace.yaml` prunes
+every other platform's native binaries from the lockfile. And pnpm is installed
+from the `packageManager` field of `frontend/package.json` rather than a version
+named in the workflow, so the workflow adds no copy of the pin.
+`docker/Dockerfile` and `docker/Dockerfile.dev` each repeat it.
 
 The Docs Check also reads the workflows and validates the `pnpm` scripts and the
 Python modules they run, so a renamed one can't reach a deploy job that calls it.
@@ -160,18 +159,17 @@ Dockerfile or a startup failure would first show up in `flyctl deploy` after
 the merge.
 
 It creates the tables in a throwaway `postgres:16` database with Alembic, adds
-the sample content with `backend/scripts/seed.py`, builds `docker/Dockerfile` with the
-development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image, and runs
-the [Public Site Smoke](smoke-checks.md#the-public-site-smoke),
-`pnpm smoke:public-site`, against it. Two browser checks follow, with the
-runner's Google Chrome:
+the sample content with `backend/scripts/seed.py`, builds `docker/Dockerfile`
+with the development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image,
+and runs the [Public Site Smoke](smoke-checks.md#the-public-site-smoke) against
+it. Two browser checks follow, with the runner's Google Chrome:
 
-- The [Enquiry Smoke](smoke-checks.md#the-enquiry-smoke) (`pnpm smoke:enquiry`)
-  moves through the form by tab order. It blocks.
+- The [Enquiry Smoke](smoke-checks.md#the-enquiry-smoke) moves through the form
+  by tab order. It blocks.
 - The [Workspace Smoke](smoke-checks.md#the-workspace-smoke) signs in as a
   `+clerk_test` user, which it promotes to owner in the job's database with the
   guarded update from [first-deploy.md](first-deploy.md#promote-the-first-owner). It blocks.
-  When it fails, the run keeps its screenshot and trace as the
+  When it fails, the run keeps its screenshot as the
   `workspace-smoke-failure` artifact. A pull request from a fork skips it, with
   a notice, since it gets no secrets (see [Credentials](#credentials)).
 
