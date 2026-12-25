@@ -4,17 +4,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 const badgeVariants = cva(
   // Whitespace-nowrap: Badges should never wrap.
-  'whitespace-nowrap inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  'whitespace-nowrap inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
   {
     variants: {
       variant: {
-        default:
-          'border-transparent bg-primary text-primary-foreground shadow-xs',
+        default: 'border-transparent bg-primary text-primary-foreground',
         secondary:
-          'border-transparent bg-secondary text-secondary-foreground',
+          'border-secondary-border bg-secondary text-secondary-foreground',
         destructive:
-          'border-transparent bg-destructive text-destructive-foreground shadow-xs',
-        outline: 'text-foreground border [border-color:var(--badge-outline)]',
+          'border-transparent bg-destructive text-destructive-foreground',
+        outline: 'border-foreground/30 bg-card text-foreground',
       },
     },
     defaultVariants: {

@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Trash2 } from "lucide-react";
 import {
@@ -95,20 +97,20 @@ export default function WorkspaceAccounts() {
           <h2 id="workspace-accounts-heading" className="text-xl">Accounts</h2>
         </div>
 
-        <div className="overflow-x-auto border border-border bg-card">
+        <Card className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="w-[250px] font-semibold text-xs uppercase tracking-wider text-muted-foreground">Workspace account</TableHead>
-                <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Access role</TableHead>
-                <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">Tutor profile</TableHead>
-                <TableHead className="text-right font-semibold text-xs uppercase tracking-wider text-muted-foreground">Actions</TableHead>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-[250px]">Workspace account</TableHead>
+                <TableHead>Access role</TableHead>
+                <TableHead>Tutor profile</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 [1, 2, 3].map(i => (
-                  <TableRow key={i} className="border-border">
+                  <TableRow key={i}>
                     <TableCell><Skeleton className="mb-1 h-4 w-32" /><Skeleton className="h-3 w-48" /></TableCell>
                     <TableCell><Skeleton className="h-6 w-20" /></TableCell>
                     <TableCell><Skeleton className="h-8 w-40" /></TableCell>
@@ -117,7 +119,7 @@ export default function WorkspaceAccounts() {
                 ))
               ) : accounts && accounts.length > 0 ? (
                 accounts.map((account) => (
-                  <TableRow key={account.id} className="border-border">
+                  <TableRow key={account.id}>
                     <TableCell>
                       <div className="font-medium" data-testid={`text-workspace-account-${account.id}`}>{account.displayName}</div>
                       <div className="text-xs text-muted-foreground" data-testid={`text-workspace-account-email-${account.id}`}>{account.email}</div>
@@ -129,20 +131,19 @@ export default function WorkspaceAccounts() {
                           onValueChange={(val: "tutor" | "pending") => handleRoleChange(account.id, val)}
                         >
                           <SelectTrigger
-                            className="h-8 w-[150px] rounded-none border-border bg-transparent text-xs shadow-none"
+                            className="h-8 w-[180px]"
                             data-testid={`select-account-role-${account.id}`}
                           >
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent className="rounded-none border-border shadow-md">
-                            <SelectItem value="pending" className="rounded-none text-xs">Pending approval</SelectItem>
-                            <SelectItem value="tutor" className="rounded-none text-xs">Tutor access</SelectItem>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending approval</SelectItem>
+                            <SelectItem value="tutor">Tutor access</SelectItem>
                           </SelectContent>
                         </Select>
                       ) : (
                         <Badge
                           variant="default"
-                          className="rounded-none px-2 py-0.5 text-[11px] font-normal"
                           data-testid={`status-account-role-${account.id}`}
                         >
                           Owner access
@@ -162,7 +163,6 @@ export default function WorkspaceAccounts() {
                         ) : account.role === "pending" ? (
                           <Badge
                             variant="outline"
-                            className="rounded-none text-[10px] font-normal"
                           >
                             Starts after approval
                           </Badge>
@@ -180,7 +180,6 @@ export default function WorkspaceAccounts() {
                                   ? "destructive"
                                   : "outline"
                             }
-                            className="rounded-none text-[10px] font-normal"
                             data-testid={`status-tutor-profile-${account.id}`}
                           >
                             {account.tutorProfileStatus === "published"
@@ -196,15 +195,16 @@ export default function WorkspaceAccounts() {
                       {account.role !== "owner" && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <button
+                            <Button
                               type="button"
-                              className="inline-flex h-8 items-center gap-2 rounded-none px-2 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              variant="ghostDestructive"
+                              size="sm"
                               data-testid={`button-remove-workspace-account-${account.id}`}
                             >
-                              <Trash2 size={14} /> Remove
-                            </button>
+                              <Trash2 /> Remove
+                            </Button>
                           </AlertDialogTrigger>
-                          <AlertDialogContent className="rounded-none border-border">
+                          <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle>
                                 Remove {account.displayName}?
@@ -217,9 +217,9 @@ export default function WorkspaceAccounts() {
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction
-                                className="rounded-none bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                variant="destructive"
                                 onClick={() => handleDeleteAccount(account.id)}
                                 data-testid={`button-confirm-remove-workspace-account-${account.id}`}
                               >
@@ -241,7 +241,7 @@ export default function WorkspaceAccounts() {
               )}
             </TableBody>
           </Table>
-        </div>
+        </Card>
       </section>
     </div>
   );

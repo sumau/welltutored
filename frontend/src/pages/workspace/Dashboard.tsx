@@ -54,7 +54,7 @@ export default function WorkspaceDashboard() {
   if (sessionError) {
     return (
       <div className="max-w-xl mx-auto w-full p-6 md:p-12 flex-1 flex flex-col justify-center">
-        <Card className="rounded-none border-border shadow-none">
+        <Card>
           <CardHeader>
             <CardTitle className="text-3xl">Workspace access is by invitation.</CardTitle>
             <CardDescription>
@@ -63,9 +63,9 @@ export default function WorkspaceDashboard() {
           </CardHeader>
           <CardFooter className="gap-3">
             <Button variant="outline" onClick={() => signOut()}>Sign out</Button>
-            <Link href="/">
-              <Button>Back to site</Button>
-            </Link>
+            <Button asChild>
+              <Link href="/">Back to site</Link>
+            </Button>
           </CardFooter>
         </Card>
       </div>
@@ -97,7 +97,7 @@ export default function WorkspaceDashboard() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map(i => (
-            <Card key={i} className="rounded-none border-border shadow-none">
+            <Card key={i}>
               <CardHeader>
                 <Skeleton className="h-6 w-3/4 mb-2" />
                 <Skeleton className="h-4 w-1/2" />
@@ -111,14 +111,14 @@ export default function WorkspaceDashboard() {
       ) : resources && resources.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {resources.map((resource) => (
-            <Card key={resource.id} className="rounded-none border-border shadow-none flex flex-col group">
+            <Card key={resource.id} className="flex flex-col group">
               <CardHeader className="pb-3 flex-1">
                 <div className="flex justify-between items-start gap-4 mb-2">
-                  <Badge variant={resource.status === "published" ? "default" : "secondary"} className="rounded-none font-normal text-[11px] px-2 py-0.5 tracking-wide">
+                  <Badge variant={resource.status === "published" ? "default" : "secondary"}>
                     {resource.status === "published" ? "Published" : "Draft"}
                   </Badge>
                   {resource.status === "published" && resource.publishedAt && (
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {format(new Date(resource.publishedAt), "MMM d, yyyy")}
                     </span>
                   )}
@@ -136,18 +136,18 @@ export default function WorkspaceDashboard() {
               </CardContent>
 
               <CardFooter className="pt-4 border-t border-border flex justify-between gap-2">
-                <Link href={`/workspace/resources/${resource.id}`} className="flex-1">
-                  <Button variant="ghost" size="sm" className="w-full gap-2 text-xs font-semibold justify-start text-muted-foreground hover:text-foreground">
-                    <Edit size={14} /> Edit
-                  </Button>
-                </Link>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href={`/workspace/resources/${resource.id}`}>
+                    <Edit /> Edit
+                  </Link>
+                </Button>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
-                      <Trash2 size={14} />
+                    <Button variant="ghostDestructive" size="icon" aria-label={`Delete ${resource.title}`}>
+                      <Trash2 />
                     </Button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent className="rounded-none border-border">
+                  <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete Resource</AlertDialogTitle>
                       <AlertDialogDescription>
@@ -155,8 +155,8 @@ export default function WorkspaceDashboard() {
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel>
-                      <AlertDialogAction className="rounded-none bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => handleDelete(resource.id)}>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction variant="destructive" onClick={() => handleDelete(resource.id)}>
                         Delete
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -167,7 +167,7 @@ export default function WorkspaceDashboard() {
           ))}
         </div>
       ) : (
-        <div className="border border-border border-dashed p-12 text-center flex flex-col items-center">
+        <Card className="border-dashed bg-transparent p-12 text-center flex flex-col items-center">
           <div className="w-12 h-12 bg-muted flex items-center justify-center rounded-full mb-4">
             <FileText className="text-muted-foreground w-6 h-6" />
           </div>
@@ -178,11 +178,11 @@ export default function WorkspaceDashboard() {
                 : "There are no resources in the workspace yet."}
           </p>
           {hasTutorProfile && (
-            <Link href="/workspace/resources/new">
-              <Button>Create First Draft</Button>
-            </Link>
+            <Button asChild>
+              <Link href="/workspace/resources/new">Create First Draft</Link>
+            </Button>
           )}
-        </div>
+        </Card>
       )}
     </div>
   );

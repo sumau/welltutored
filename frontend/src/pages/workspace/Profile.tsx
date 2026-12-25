@@ -13,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -322,7 +323,7 @@ export default function WorkspaceProfile() {
         {session?.tutor && (
           <div
             className={cn(
-              "flex flex-col gap-5 p-5 md:p-6 border transition-colors duration-300",
+              "flex flex-col gap-5 rounded-[10px] border p-5 transition-colors duration-300 md:p-6",
               isArchived
                 ? "bg-destructive/5 border-destructive/20"
                 : "bg-card border-border"
@@ -337,7 +338,7 @@ export default function WorkspaceProfile() {
                    isArchived ? "bg-destructive" :
                    "bg-primary"
                 )} />
-                <h2 className="font-semibold text-xs uppercase tracking-wider text-foreground">
+                <h2 className="text-sm font-semibold">
                   {hasUnsavedChanges && "Unsaved Changes"}
                   {!hasUnsavedChanges && isPublished && "Profile is Live"}
                   {!hasUnsavedChanges && isDraft && hasPublicProfile && "Editing Private Draft"}
@@ -357,10 +358,10 @@ export default function WorkspaceProfile() {
 
             <div className="flex flex-wrap items-center gap-3 border-t border-current/10 pt-5 md:justify-end">
               {hasPublicProfile && (
-                <Button variant="ghost" className="bg-transparent border-transparent hover:bg-black/5" asChild>
+                <Button variant="ghost" asChild>
                   <a href={`/tutors/${session.tutor.slug}`} target="_blank" rel="noopener noreferrer">
                     View Live
-                    <ExternalLink className="ml-2 h-3.5 w-3.5" />
+                    <ExternalLink />
                   </a>
                 </Button>
               )}
@@ -370,14 +371,13 @@ export default function WorkspaceProfile() {
                   <AlertDialogTrigger asChild>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="ghostDestructive"
                       disabled={updateProfile.isPending || discardDraft.isPending}
-                      className="text-muted-foreground hover:text-destructive"
                     >
                       Discard Draft
                     </Button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent className="rounded-none border-border">
+                  <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>
                         Discard this draft?
@@ -389,12 +389,12 @@ export default function WorkspaceProfile() {
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel className="rounded-none">
+                      <AlertDialogCancel>
                         Keep Editing
                       </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={discardSavedDraft}
-                        className="rounded-none bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        variant="destructive"
                       >
                         {discardDraft.isPending ? "Discarding..." : "Discard Draft"}
                       </AlertDialogAction>
@@ -413,16 +413,15 @@ export default function WorkspaceProfile() {
                   isArchived ||
                   (isDraft && !hasUnsavedChanges)
                 }
-                className="border-border bg-transparent hover:bg-secondary/50"
               >
                 {updateProfile.isPending && saveTarget.current === "draft" ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="animate-spin" />
                     Saving...
                   </>
                 ) : saveFeedback === "saved" && isDraft && !hasUnsavedChanges ? (
                   <>
-                    <Check className="mr-2 h-4 w-4" />
+                    <Check />
                     Saved
                   </>
                 ) : (
@@ -442,12 +441,12 @@ export default function WorkspaceProfile() {
               >
                 {updateProfile.isPending && saveTarget.current === "published" ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="animate-spin" />
                     Publishing...
                   </>
                 ) : saveFeedback === "saved" && isPublished && !hasUnsavedChanges ? (
                   <>
-                    <Check className="mr-2 h-4 w-4" />
+                    <Check />
                     Published
                   </>
                 ) : hasPublicProfile ? (
@@ -462,7 +461,7 @@ export default function WorkspaceProfile() {
 
         {publishValidationMessage && (
           <div
-            className="flex max-w-full items-start gap-3 border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive page-reveal"
+            className="flex max-w-full items-start gap-3 rounded-[10px] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive page-reveal"
             role="alert"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -475,7 +474,7 @@ export default function WorkspaceProfile() {
 
         {saveFeedback === "error" && saveMessage && (
           <div
-            className="flex max-w-full items-start gap-3 border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive page-reveal"
+            className="flex max-w-full items-start gap-3 rounded-[10px] border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive page-reveal"
             role="alert"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -487,7 +486,7 @@ export default function WorkspaceProfile() {
         )}
       </div>
 
-      <div className="bg-card border border-border p-6 md:p-10">
+      <Card className="p-6 md:p-10">
         <Form {...form}>
           <form
             onSubmit={(event) => {
@@ -502,11 +501,11 @@ export default function WorkspaceProfile() {
                 name="firstName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">First Name</FormLabel>
+                    <FormLabel>First Name</FormLabel>
                     <FormControl>
-                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                      <Input {...field} />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -515,11 +514,11 @@ export default function WorkspaceProfile() {
                 name="lastName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Last Name</FormLabel>
+                    <FormLabel>Last Name</FormLabel>
                     <FormControl>
-                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                      <Input {...field} />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -531,11 +530,11 @@ export default function WorkspaceProfile() {
                 name="university"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">University</FormLabel>
+                    <FormLabel>University</FormLabel>
                     <FormControl>
-                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                      <Input {...field} />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -544,11 +543,11 @@ export default function WorkspaceProfile() {
                 name="qualification"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Degree / Qualification</FormLabel>
+                    <FormLabel>Degree / Qualification</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="e.g. BSc Mathematics (First Class)" className="rounded-none border-border bg-transparent shadow-none h-10" />
+                      <Input {...field} placeholder="e.g. BSc Mathematics (First Class)" />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -560,12 +559,12 @@ export default function WorkspaceProfile() {
                 name="subjects"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Subjects</FormLabel>
-                    <FormDescription className="text-xs">
+                    <FormLabel>Subjects</FormLabel>
+                    <FormDescription>
                       One to three, main subject first. Levels go in your summary or your Services. Can't see yours? Ask us to add it.
                     </FormDescription>
                     <SubjectPicker ref={field.ref} value={field.value} onChange={field.onChange} />
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -575,15 +574,15 @@ export default function WorkspaceProfile() {
                 name="tint"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+                    <FormLabel>
                       Profile Accent Color
                     </FormLabel>
-                    <FormDescription className="text-xs">
+                    <FormDescription>
                       Choose an available accent for your public profile. Each accent can belong to one tutor only.
                     </FormDescription>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger aria-label="Profile accent color" className="rounded-none border-border bg-transparent shadow-none">
+                        <SelectTrigger aria-label="Profile accent color">
                           <SelectValue placeholder="Choose an accent" />
                         </SelectTrigger>
                       </FormControl>
@@ -613,7 +612,7 @@ export default function WorkspaceProfile() {
                         })}
                       </SelectContent>
                     </Select>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -625,14 +624,14 @@ export default function WorkspaceProfile() {
               render={({ field }) => (
                 <FormItem>
                   <div className="flex items-center justify-between gap-4">
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Availability</FormLabel>
+                    <FormLabel>Availability</FormLabel>
                     <span className="text-xs text-muted-foreground">{field.value.length}/120</span>
                   </div>
-                  <FormDescription className="text-xs">When you teach, shown on your Services that don't run on set dates. Leave blank to hide it.</FormDescription>
+                  <FormDescription>When you teach, shown on your Services that don't run on set dates. Leave blank to hide it.</FormDescription>
                   <FormControl>
-                    <Input {...field} maxLength={120} placeholder="e.g. Weekday evenings after 4pm and Saturday mornings" className="rounded-none border-border bg-transparent shadow-none h-10" />
+                    <Input {...field} maxLength={120} placeholder="e.g. Weekday evenings after 4pm and Saturday mornings" />
                   </FormControl>
-                  <FormMessage className="text-xs" />
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -643,14 +642,14 @@ export default function WorkspaceProfile() {
               render={({ field }) => (
                 <FormItem>
                   <div className="flex items-center justify-between gap-4">
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Profile Summary</FormLabel>
+                    <FormLabel>Profile Summary</FormLabel>
                     <span className="text-xs text-muted-foreground">{field.value.length}/200</span>
                   </div>
-                  <FormDescription className="text-xs">A short introduction shown beside your name. Keep it specific to you and your students.</FormDescription>
+                  <FormDescription>A short introduction shown beside your name. Keep it specific to you and your students.</FormDescription>
                   <FormControl>
-                    <Textarea {...field} maxLength={200} placeholder="e.g. Maya helps students turn half-formed ideas into clear, confident arguments." className="min-h-[88px] rounded-none border-border bg-transparent shadow-none resize-y text-sm leading-relaxed" />
+                    <Textarea {...field} maxLength={200} placeholder="e.g. Maya helps students turn half-formed ideas into clear, confident arguments." className="min-h-[88px]" />
                   </FormControl>
-                  <FormMessage className="text-xs" />
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -662,35 +661,35 @@ export default function WorkspaceProfile() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="flex items-center justify-between gap-4">
-                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Teaching Approach</FormLabel>
+                      <FormLabel>Teaching Approach</FormLabel>
                       <span className="text-xs text-muted-foreground">{field.value.length}/200</span>
                     </div>
-                    <FormDescription className="text-xs">Describe what lessons feel like with you.</FormDescription>
+                    <FormDescription>Describe what lessons feel like with you.</FormDescription>
                     <FormControl>
-                      <Textarea {...field} maxLength={200} className="min-h-[120px] rounded-none border-border bg-transparent shadow-none resize-y text-sm leading-relaxed" />
+                      <Textarea {...field} maxLength={200} className="min-h-[120px]" />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
               <div className="space-y-5">
                 <div>
-                  <h3 className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Teaching Principles</h3>
+                  <h3 className="text-sm font-semibold">Teaching Principles</h3>
                   <p className="mt-2 text-xs text-muted-foreground">Optional: up to three ideas that define your approach, shown on your profile below About. Leave any you don't need blank.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-5">
                   {([0, 1, 2] as const).map((index) => (
-                    <div key={index} className="space-y-4 border border-border p-4">
+                    <div key={index} className="space-y-4 rounded-[10px] border border-border p-4">
                       <FormField
                         control={form.control}
                         name={`teachingPoints.${index}.title`}
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Point {index + 1} Title</FormLabel>
+                            <FormLabel>Point {index + 1} Title</FormLabel>
                             <FormControl>
-                              <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" />
+                              <Input {...field} />
                             </FormControl>
-                            <FormMessage className="text-xs" />
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -699,11 +698,11 @@ export default function WorkspaceProfile() {
                         name={`teachingPoints.${index}.body`}
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Description</FormLabel>
+                            <FormLabel>Description</FormLabel>
                             <FormControl>
-                              <Textarea {...field} className="min-h-[120px] rounded-none border-border bg-transparent shadow-none resize-y text-sm leading-relaxed" />
+                              <Textarea {...field} className="min-h-[120px]" />
                             </FormControl>
-                            <FormMessage className="text-xs" />
+                            <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -720,14 +719,14 @@ export default function WorkspaceProfile() {
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center justify-between gap-4">
-                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">{label}</FormLabel>
+                        <FormLabel>{label}</FormLabel>
                         <span className="text-xs text-muted-foreground">{field.value.length}/4000</span>
                       </div>
-                      <FormDescription className="text-xs">{description}</FormDescription>
+                      <FormDescription>{description}</FormDescription>
                       <FormControl>
-                        <Textarea {...field} maxLength={4000} placeholder={placeholder} className="min-h-[150px] rounded-none border-border bg-transparent shadow-none resize-y" />
+                        <Textarea {...field} maxLength={4000} placeholder={placeholder} className="min-h-[150px]" />
                       </FormControl>
-                      <FormMessage className="text-xs" />
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -736,7 +735,7 @@ export default function WorkspaceProfile() {
 
           </form>
         </Form>
-      </div>
+      </Card>
     </div>
   );
 }

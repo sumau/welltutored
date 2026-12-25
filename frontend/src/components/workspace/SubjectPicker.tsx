@@ -29,7 +29,6 @@ export function SubjectPicker({
           <SelectTrigger
             ref={position === 0 ? ref : undefined}
             aria-label={label}
-            className="rounded-none border-border bg-transparent shadow-none h-10"
             data-testid={`subject-${position + 1}`}
           >
             <SelectValue placeholder={position === 0 ? "Choose your main subject" : "Add another (optional)"} />
@@ -42,16 +41,16 @@ export function SubjectPicker({
             onValueChange={(choice) => onChange(chooseSubject(value, position, choice === NONE ? null : choice))}
           >
             {position === 0 ? <FormControl>{trigger}</FormControl> : trigger}
-            <SelectContent className="rounded-none border-border shadow-md">
+            <SelectContent>
               {chosen && (
-                <SelectItem value={NONE} className="rounded-none text-muted-foreground">
+                <SelectItem value={NONE} className="text-muted-foreground">
                   Remove {chosen}
                 </SelectItem>
               )}
               {subjects
                 .filter((subject) => chosen || !value.includes(subject))
                 .map((subject) => (
-                  <SelectItem key={subject} value={subject} className="rounded-none">
+                  <SelectItem key={subject} value={subject}>
                     {subject}
                   </SelectItem>
                 ))}
