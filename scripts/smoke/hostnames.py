@@ -1,6 +1,7 @@
-"""The Domain Smoke: the domain setup around the Deployment holds.
+"""The Hostname Smoke: every other hostname redirects to the Public Origin, and Clerk
+answers on its own.
 
-Run it from the root: `uv run python -m scripts.smoke.domain`. It needs live DNS and
+Run it from the root: `uv run python -m scripts.smoke.hostnames`. It needs live DNS and
 certificates, so it runs only in the Prod Smoke. docs/smoke-checks.md lists its settings
 and what it checks.
 """
@@ -105,7 +106,7 @@ async def check_clerk_frontend_api(requester: Requester, frontend_api: httpx.URL
     return label
 
 
-async def check_domain() -> None:
+async def check_hostnames() -> None:
     base_url = resolve_base_url()
     redirect_sources = resolve_redirect_sources(base_url)
     clerk_frontend_api = resolve_clerk_frontend_api()
@@ -116,13 +117,13 @@ async def check_domain() -> None:
         passed = [await check_clerk_frontend_api(requester, clerk_frontend_api)]
         for source in redirect_sources:
             passed.append(await check_redirect(requester, source, base_url))
-        requester.remaining_ms("domain smoke check completion")
+        requester.remaining_ms("hostname smoke check completion")
 
-    report_passed("Domain", base_url, passed)
+    report_passed("Hostname", base_url, passed)
 
 
 def main() -> int:
-    return run("Domain", check_domain())
+    return run("Hostname", check_hostnames())
 
 
 if __name__ == "__main__":

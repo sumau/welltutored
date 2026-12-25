@@ -69,7 +69,7 @@ checks, and how to run one by hand, is in [smoke-checks.md](smoke-checks.md).
 | `verify` | The repository, with a dedicated test database | Every PR; one that changes only Markdown runs only the Docs Check | The [Docs Check](code-checks.md#the-docs-check), tests, API codegen, typecheck, build, CSS budget, and the checks on the [Python scripts](code-checks.md#repository-scripts) and the [API](code-checks.md#api-server) |
 | [CI Smoke](#the-ci-smoke) (`ci-smoke` job) | A throwaway build of the production image, with a seeded throwaway database and the Clerk development instance | Every PR that isn't a draft and changes more than Markdown | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Workspace](smoke-checks.md#the-workspace-smoke) Smokes. A PR from a fork skips the Workspace Smoke |
 | [Health Check](#blue-green-deploys) (`/api/healthz`) | The new Fly machine | During a [Deploy](#the-deploy-job), before it takes traffic | Process up, database answers `SELECT 1` within 3s |
-| [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Domain](smoke-checks.md#the-domain-smoke) Smokes |
+| [Prod Smoke](#post-deploy-validation) (`prod-smoke` job) | `https://welltutored.co.uk`, its other hostnames, and `https://clerk.welltutored.co.uk` | After a [Deploy](#the-deploy-job) | The [Public Site](smoke-checks.md#the-public-site-smoke), [Enquiry](smoke-checks.md#the-enquiry-smoke) and [Hostname](smoke-checks.md#the-hostname-smoke) Smokes |
 | Manual sign-in | `https://welltutored.co.uk` | After merging an auth, Clerk or `@clerk/*` change | The production Clerk instance's settings and cookies |
 
 ## Deterministic CI validation
@@ -192,7 +192,7 @@ and `VITE_CLERK_PUBLISHABLE_KEY` both absent, so it isn't given Clerk secrets, a
 through a browser, which CI doesn't have. The gate's only external dependency
 is the test database.
 
-Two checks depend on a live Clerk instance. The Domain Smoke requests the
+Two checks depend on a live Clerk instance. The Hostname Smoke requests the
 production instance's `/v1/environment`, which goes to Clerk directly and needs
 no keys at all. The Workspace Smoke signs in through the development instance,
 so the `ci-smoke` job, and no other, reads three repository secrets from the
@@ -258,7 +258,7 @@ fails the run. In order:
 - the [Enquiry Smoke](smoke-checks.md#the-enquiry-smoke), in the runner's
   Google Chrome. It intercepts the final request, so it never creates a real
   Enquiry on the Deployment;
-- the [Domain Smoke](smoke-checks.md#the-domain-smoke), with
+- the [Hostname Smoke](smoke-checks.md#the-hostname-smoke), with
   `SMOKE_REDIRECT_FROM` set to the Deployment's other hostnames.
 
 A successful Deploy doesn't mean a usable Deployment, which is why it runs at

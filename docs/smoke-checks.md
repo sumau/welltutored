@@ -15,7 +15,7 @@ Chrome.
 | Script | Check | What it checks | CI Smoke | Prod Smoke | [Local dev image](local-docker.md#the-local-dev-image-and-the-local-prod-image) | [Local prod image](local-docker.md#the-local-dev-image-and-the-local-prod-image) | Needs |
 | --- | --- | --- | :-: | :-: | :-: | :-: | --- |
 | `scripts.smoke.public_site` | [The Public Site Smoke](#the-public-site-smoke) | Health, catalogue, a published Tutor, public pages, invalid-enquiry recovery | ✅ | ✅ | ✅ | ✅ | HTTP only; a published Tutor; `SMOKE_BASE_URL` |
-| `scripts.smoke.domain` | [The Domain Smoke](#the-domain-smoke) | Redirects to the Public Origin, the Clerk production instance | — | ✅ | — | — | HTTP only; live DNS and certificates; `SMOKE_BASE_URL`, `SMOKE_CLERK_FRONTEND_API`, `SMOKE_REDIRECT_FROM` |
+| `scripts.smoke.hostnames` | [The Hostname Smoke](#the-hostname-smoke) | Redirects to the Public Origin, the Clerk production instance | — | ✅ | — | — | HTTP only; live DNS and certificates; `SMOKE_BASE_URL`, `SMOKE_CLERK_FRONTEND_API`, `SMOKE_REDIRECT_FROM` |
 | `scripts.smoke.enquiry_browser` | [The Enquiry Smoke](#the-enquiry-smoke) | The enquiry form, by keyboard alone, with the final request intercepted | ✅ | ✅ | — | — | Chromium; a published Tutor that accepts enquiries; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH` |
 | `scripts.smoke.workspace_browser` | [The Workspace Smoke](#the-workspace-smoke) | Sign-in, profile edit, a Resource published that stays hidden | ✅ ¹ | — | — | — | Chromium; a direct database connection; an image built with Clerk development keys; `SMOKE_BASE_URL`, `SMOKE_CHROMIUM_PATH`, `SMOKE_SIGN_IN_EMAIL`, `SMOKE_DATABASE_URL` |
 
@@ -130,9 +130,9 @@ against the image; by hand, this covers only the Public Site Smoke.
 A red Public Site Smoke after a merge means visitors are already seeing the
 fault. What to do is in [pipeline.md](pipeline.md#post-deploy-validation).
 
-## The Domain Smoke
+## The Hostname Smoke
 
-The [Domain Smoke](../GLOSSARY.md#delivery) asserts that the domain setup
+The [Hostname Smoke](../GLOSSARY.md#delivery) asserts that the domain setup
 around the Deployment holds. It needs live DNS and certificates, so it can pass
 only against the live domain, and runs only in the Prod Smoke. It writes
 nothing, and never requests `SMOKE_BASE_URL` itself.
@@ -141,7 +141,7 @@ nothing, and never requests `SMOKE_BASE_URL` itself.
 SMOKE_BASE_URL=https://welltutored.co.uk \
   SMOKE_CLERK_FRONTEND_API=https://clerk.welltutored.co.uk \
   SMOKE_REDIRECT_FROM="https://www.welltutored.co.uk https://welltutored.com https://www.welltutored.com https://welltutored.fly.dev" \
-  uv run python -m scripts.smoke.domain
+  uv run python -m scripts.smoke.hostnames
 ```
 
 All three variables are required, and are validated before any request:
@@ -154,7 +154,7 @@ All three variables are required, and are validated before any request:
 
 ### What it checks
 
-The Domain Smoke checks:
+The Hostname Smoke checks:
 
 - Clerk's `/v1/environment` at `SMOKE_CLERK_FRONTEND_API`, requested directly
   from Clerk, which must answer as a `production` instance, so a broken CNAME,
@@ -167,12 +167,13 @@ The Domain Smoke checks:
 The Deployment sends these redirects itself when `PUBLIC_ORIGIN` is set; see
 [configuration.md](configuration.md).
 
-A pass prints `Domain smoke check passed` and a `✓` line for each check. A
-failure prints `Domain smoke check failed:` with the error, and exits non-zero.
+A pass prints `Hostname smoke check passed` and a `✓` line for each check. A
+failure prints `Hostname smoke check failed:` with the error, and exits
+non-zero.
 
 ### When it fails
 
-A red Domain Smoke after a merge means some visitors may already be reaching a
+A red Hostname Smoke after a merge means some visitors may already be reaching a
 broken hostname or a broken sign-in. What to do is in
 [pipeline.md](pipeline.md#post-deploy-validation).
 
@@ -225,7 +226,7 @@ a failed run. The trace holds the sign-in, so never upload or share it.
 ## Timeout controls
 
 Every Smoke reads `SMOKE_TIMEOUT_MS`, which limits each request or browser
-wait. The Public Site Smoke and the Domain Smoke also read
+wait. The Public Site Smoke and the Hostname Smoke also read
 `SMOKE_TOTAL_TIMEOUT_MS`, which limits the whole check; the browser Smokes
 don't. Both are in milliseconds. Raise them for a target that is slow on
 purpose. The defaults and accepted ranges are in `scripts/smoke/shared.py`. A

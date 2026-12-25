@@ -13,7 +13,7 @@ def repository(tmp_path: Path) -> Path:
         "docs/configuration.md": "# Configuration\n\nFor whoever changes `PORT`.\n",
         "frontend/package.json": '{"scripts": {"build": "echo build"}}',
         "scripts/docs_check.py": "",
-        "scripts/smoke/domain.py": "",
+        "scripts/smoke/hostnames.py": "",
         "scripts/report/__main__.py": "",
         "backend/scripts/seed.py": "",
     }
