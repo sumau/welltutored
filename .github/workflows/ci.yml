@@ -91,13 +91,13 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
-      - name: Install dependencies
+      - name: Install the frontend packages
         if: env.CODE == 'true'
         working-directory: frontend
         run: pnpm install --frozen-lockfile
 
       # The steps and their order are `verify` in frontend/package.json.
-      - name: Verify
+      - name: Verify the frontend
         if: env.CODE == 'true'
         working-directory: frontend
         run: pnpm run verify
@@ -235,7 +235,7 @@ jobs:
       # origin, or the enquiry POST is rejected. Without the secret,
       # CLERK_SECRET_KEY falls back to the .env.example placeholder: without
       # any key, the server doesn't start.
-      - name: Start the image
+      - name: Start the production image
         env:
           CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY || 'sk_test_00000000000000000000000000000000' }}
         run: |
@@ -294,6 +294,6 @@ jobs:
           path: ${{ runner.temp }}/workspace-smoke/screenshot.png
           if-no-files-found: ignore
 
-      - name: Image logs
+      - name: Print the production image's logs
         if: failure()
         run: docker logs welltutored
