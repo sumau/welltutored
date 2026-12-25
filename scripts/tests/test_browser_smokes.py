@@ -2,10 +2,15 @@
 Smoke keeps from the site. The rest needs a browser, so only CI's own runs cover it."""
 
 import os
+from pathlib import Path
+from unittest.mock import Mock
 
+import httpx
 import pytest
 
-from scripts.smoke.enquiry_browser import is_enquiry
+from scripts.smoke.enquiry_browser import Interception, is_accepted_enquiry, is_enquiry
+from scripts.smoke.shared import SmokeCheckError
+from scripts.smoke.workspace_browser import report_failure
 from scripts.tests.local_site import SmokeResult, run_smoke
 
 DATABASE_URL = "postgres://postgres:secret@localhost:5432/welltutored"
@@ -100,3 +105,75 @@ def test_every_form_of_an_enquiry_is_kept_from_the_site(url: str) -> None:
 
 def test_another_request_is_not_an_enquiry() -> None:
     assert not is_enquiry("POST", "https://clerk.welltutored.co.uk/v1/client?from=/api/enquiries")
+
+
+SITE = httpx.URL("https://welltutored.co.uk")
+
+
+@pytest.mark.parametrize("query", ["", "?retry=1"])
+def test_an_enquiry_the_site_would_take_is_answered(query: str) -> None:
+    assert is_accepted_enquiry("POST", f"https://welltutored.co.uk/api/enquiries{query}", SITE)
+
+
+@pytest.mark.parametrize(
+    ("method", "url"),
+    [
+        ("PUT", "https://welltutored.co.uk/api/enquiries"),
+        ("POST", "https://welltutored.co.uk/api/enquiries-old"),
+        ("POST", "https://welltutored.co.uk/API/Enquiries"),
+        ("POST", "https://welltutored.co.uk/v2/api/enquiries/create"),
+        ("POST", "https://welltutored.co.uk/api/enquiries/"),
+        ("POST", "https://welltutored.co.uk.example.com/api/enquiries"),
+        ("POST", "https://www.welltutored.co.uk/api/enquiries"),
+        ("POST", "http://welltutored.co.uk/api/enquiries"),
+    ],
+)
+def test_an_enquiry_sent_wrongly_is_blocked_and_fails(method: str, url: str) -> None:
+    route = Mock(request=Mock(method=method, url=url))
+    interception = Interception(SITE, probed=True)
+
+    interception.handle(route)
+
+    route.abort.assert_called_once_with()
+    route.fulfill.assert_not_called()
+    route.continue_.assert_not_called()
+    assert interception.enquiries == 0
+    with pytest.raises(SmokeCheckError, match="The form sent its enquiry as"):
+        interception.expect_none_refused()
+
+
+def test_the_first_enquiry_fails_and_the_next_succeeds() -> None:
+    route = Mock(request=Mock(method="POST", url="https://welltutored.co.uk/api/enquiries"))
+    interception = Interception(SITE, probed=True)
+
+    interception.handle(route)
+    route.abort.assert_called_once_with("timedout")
+    route.fulfill.assert_not_called()
+
+    interception.handle(route)
+    assert route.fulfill.call_args.kwargs["status"] == 201
+    route.continue_.assert_not_called()
+    interception.expect_none_refused()
+
+
+def test_a_screenshot_whose_email_cannot_be_covered_is_not_saved(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "screenshot.png"
+    monkeypatch.setenv("SMOKE_FAILURE_SCREENSHOT", str(path))
+    monkeypatch.delenv("SMOKE_FAILURE_TRACE", raising=False)
+
+    def screenshot(*, path: str, mask: list[object] | None = None, **options: object) -> None:
+        if mask:
+            raise RuntimeError("no cover")
+        Path(path).write_bytes(b"unmasked")
+
+    page = Mock(screenshot=Mock(side_effect=screenshot))
+    context = Mock(cookies=Mock(return_value=[]))
+
+    report_failure(context, page, "first sign-in", "someone+clerk_test@example.com")
+
+    assert not path.exists()
+    page.screenshot.assert_called_once()
+    context.tracing.stop.assert_not_called()  # no trace unless it is asked for
+    assert f"Could not save a screenshot to {path}: no cover" in capsys.readouterr().err

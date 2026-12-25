@@ -216,11 +216,11 @@ request from a fork gets no secrets, so it skips the check with a notice.
 A pass prints `Workspace smoke check passed` and a `✓` line for each step. A
 failure prints the step it was on and the page's URL, then
 `Workspace smoke check failed:` with the error, and exits non-zero. The run
-then keeps the `workspace-smoke-failure` artifact, with a screenshot of the
-page and a Playwright trace of the run (console, network and page snapshots).
-To read it, download the artifact from the workflow run's summary page and
-open `trace.zip` at
-[trace.playwright.dev](https://trace.playwright.dev).
+then keeps the `workspace-smoke-failure` artifact, on its summary page: a
+screenshot of the page, with the sign-in email covered.
+
+To debug by hand, set `SMOKE_FAILURE_TRACE` to a path for a Playwright trace of
+a failed run. The trace holds the sign-in, so never upload or share it.
 
 ## Timeout controls
 

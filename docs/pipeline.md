@@ -169,7 +169,7 @@ it. Two browser checks follow, with the runner's Google Chrome:
 - The [Workspace Smoke](smoke-checks.md#the-workspace-smoke) signs in as a
   `+clerk_test` user, which it promotes to owner in the job's database with the
   guarded update from [first-deploy.md](first-deploy.md#promote-the-first-owner). It blocks.
-  When it fails, the run keeps its screenshot and trace as the
+  When it fails, the run keeps its screenshot as the
   `workspace-smoke-failure` artifact. A pull request from a fork skips it, with
   a notice, since it gets no secrets (see [Credentials](#credentials)).
 

@@ -243,7 +243,24 @@ def expect_resource_hidden(page: Page, base_url: httpx.URL, slug: str, timeout_m
 # ---- What a failure leaves behind ----
 
 
-def report_failure(context: BrowserContext, page: Page, step: str) -> None:
+def save_screenshot(page: Page, path: str, email: str) -> None:
+    """Covers the sign-in email wherever the page shows it, since anyone can download what CI
+    uploads. If that fails there is no screenshot, rather than one with the email in it."""
+    shown = [
+        page.locator("input[name=identifier]"),
+        page.locator(".cl-identityPreviewText"),  # above Clerk's code field
+        page.get_by_text(email),
+    ]
+    # Hidden as well, since the tails of letters can show below a cover.
+    for each in shown:
+        each.evaluate_all(
+            "all => all.forEach((e) => e.style.setProperty('visibility', 'hidden', 'important'))"
+        )
+    # Without animations, nothing can move out from under its cover.
+    page.screenshot(path=path, full_page=True, mask=shown, animations="disabled")
+
+
+def report_failure(context: BrowserContext, page: Page, step: str, email: str) -> None:
     """Says where the check was, and saves a screenshot and a trace if it has paths for them.
     None of it may raise, since that would hide the failure itself."""
     print(f"Failed during the {step}, at {page.url}.", file=sys.stderr)
@@ -263,7 +280,7 @@ def report_failure(context: BrowserContext, page: Page, step: str) -> None:
 
     if path := browser.optional_setting("SMOKE_FAILURE_SCREENSHOT"):
         try:
-            page.screenshot(path=path, full_page=True)
+            save_screenshot(page, path, email)
             print(f"Saved a screenshot to {path}.", file=sys.stderr)
         except Exception as error:
             print(f"Could not save a screenshot to {path}: {error}", file=sys.stderr)
@@ -310,7 +327,7 @@ def check_workspace() -> None:
             step = "hidden Resource check"
             expect_resource_hidden(page, base_url, resource_slug, timeout_ms)
         except Exception:
-            report_failure(context, page, step)
+            report_failure(context, page, step, settings.email)
             raise
 
     print(f"Workspace smoke check passed for {origin(base_url)}")
