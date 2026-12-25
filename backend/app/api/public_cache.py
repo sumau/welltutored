@@ -1,4 +1,4 @@
-"""Mirrors src/api/public-cache.ts."""
+"""How long browsers may keep a public answer."""
 
 from fastapi import Depends, Response
 

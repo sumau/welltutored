@@ -1,4 +1,4 @@
-"""What routes ask for in their arguments. Mirrors src/api/deps.ts.
+"""What routes ask for in their arguments.
 
 A dependency is a function FastAPI runs before the route, passing its result in.
 `Annotated[X, Depends(f)]` names one, so a route only writes `session: SessionDep`.
@@ -51,7 +51,7 @@ ClerkUserId = Annotated[str, Depends(get_clerk_user_id)]
 
 
 def get_clerk_user(user_id: ClerkUserId) -> ClerkUser:
-    """A call to Clerk on every Workspace request, as in TypeScript (#106)."""
+    """A call to Clerk on every Workspace request (#106)."""
     return fetch_clerk_user(user_id)
 
 

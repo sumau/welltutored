@@ -1,16 +1,11 @@
-"""The migrations, the models and the schema Drizzle builds all describe the same database."""
-
-from collections.abc import Generator
-from pathlib import Path
+"""The migrations and the models describe the same database."""
 
 import pytest
 from alembic import command
-from alembic.config import Config
 from sqlalchemy import Engine, text
+from sqlmodel import SQLModel
 
-from app.core.db import make_engine
-
-ALEMBIC = Config(toml_file=Path(__file__).parents[1] / "pyproject.toml")
+from tests.database import ALEMBIC, empty_database
 
 # Everything that makes up the schema, one line each. Column order is left out:
 # it depends on when each column was added, and nothing relies on it.
@@ -38,33 +33,17 @@ def describe(engine: Engine) -> dict[str, list[str]]:
         }
 
 
-@pytest.fixture
-def migrated(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Generator[Engine]:
-    """A new, empty database with every migration applied, dropped after the test."""
-    url = engine.url.set(database="welltutored_test_migrations")
-    # Postgres can't create or drop a database inside a transaction.
-    server = engine.execution_options(isolation_level="AUTOCOMMIT")
-    drop = text(f'drop database if exists "{url.database}" with (force)')
-    with server.connect() as connection:
-        connection.execute(drop)
-        connection.execute(text(f'create database "{url.database}"'))
-    database_url = url.set(drivername="postgres").render_as_string(hide_password=False)
+def test_the_models_need_no_new_migration(
+    engine: Engine, database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setenv("DATABASE_URL", database_url)
-    command.upgrade(ALEMBIC, "head")
-    migrated = make_engine(database_url)
-    yield migrated
-    migrated.dispose()
-    with server.connect() as connection:
-        connection.execute(drop)
-
-
-def test_the_models_need_no_new_migration(migrated: Engine) -> None:
     command.check(ALEMBIC)  # raises if autogenerate finds a difference
 
 
-# Until the switch (#249), when Drizzle and this test go. `check` above misses
-# changes to a CHECK constraint, and this doesn't.
-def test_the_migrations_build_the_schema_drizzle_does(migrated: Engine, engine: Engine) -> None:
-    drizzle = describe(engine)
-    assert len(drizzle["constraints"]) > 20  # so two empty databases can't pass
-    assert describe(migrated) == drizzle
+# `check` above misses a changed CHECK constraint, and this doesn't.
+def test_the_migrations_build_the_schema_the_models_do(engine: Engine, database_url: str) -> None:
+    with empty_database(f"{database_url}_models") as from_models:
+        SQLModel.metadata.create_all(from_models)
+        expected = describe(from_models)
+    assert len(expected["constraints"]) > 20  # so two empty databases can't pass
+    assert describe(engine) == expected

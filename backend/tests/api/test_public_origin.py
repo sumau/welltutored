@@ -1,5 +1,3 @@
-"""Ports public-origin.test.ts."""
-
 import pytest
 from fastapi.testclient import TestClient
 

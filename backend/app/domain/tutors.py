@@ -1,8 +1,4 @@
-"""Rules about Tutors with no database or HTTP in them.
-
-Mirrors src/domain/tutor-accents.ts, tutor-names.ts, tutor-slugs.ts and
-teaching-points.ts.
-"""
+"""Rules about Tutors with no database or HTTP in them."""
 
 from typing import Literal, get_args
 

@@ -1,4 +1,4 @@
-"""Sending an Enquiry, and who can read it. Ports enquiries.integration.test.ts."""
+"""Sending an Enquiry, and who can read it."""
 
 from collections.abc import Callable
 from typing import Any

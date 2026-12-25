@@ -1,4 +1,4 @@
-"""Rules about Enquiries. Mirrors src/domain/enquiries.ts."""
+"""Rules about Enquiries."""
 
 from enum import StrEnum
 

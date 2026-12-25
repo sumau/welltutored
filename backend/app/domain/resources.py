@@ -1,4 +1,4 @@
-"""Rules about Resources. Mirrors src/domain/resource-types.ts."""
+"""Rules about Resources."""
 
 from enum import StrEnum
 

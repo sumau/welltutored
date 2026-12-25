@@ -1,4 +1,4 @@
-"""The subjects a Tutor or a Service can have. Mirrors src/api/routes/subjects.ts."""
+"""The subjects a Tutor or a Service can have."""
 
 from collections.abc import Sequence
 

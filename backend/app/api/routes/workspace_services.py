@@ -1,4 +1,4 @@
-"""The signed-in Tutor's own Services. Mirrors src/api/routes/workspace-services.ts.
+"""The signed-in Tutor's own Services.
 
 Theirs alone: the Owner can't change another Tutor's here, so each query filters by
 the account's own Tutor. A change goes live straight away while they are published.

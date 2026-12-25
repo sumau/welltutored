@@ -1,4 +1,4 @@
-"""Database queries about Services. Mirrors src/crud/services.ts.
+"""Database queries about Services.
 
 `today` is always the UK calendar day. The public queries join the Tutor, and
 leave out any Tutor who isn't published.

@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Fails when the generated API code in the working tree isn't what Orval
-// produces from backend/openapi.json and backend/openapi.yaml. The dev image has no git, so instead of
+// produces from backend/openapi.json. The dev image has no git, so instead of
 // diffing against a commit this keeps a copy of each folder, regenerates, and
 // compares; the copy is put back either way, so the check never edits files.
 
@@ -61,9 +61,9 @@ export function diffTrees(committed: Tree, regenerated: Tree): Difference[] {
   return differences;
 }
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repositoryRoot = resolve(here, "..", "..");
-const configPath = resolve(here, "orval.config.ts");
+const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const repositoryRoot = resolve(frontendRoot, "..");
+const configPath = resolve(frontendRoot, "orval.config.ts");
 
 // The folder each output in the config writes: its target inside its workspace.
 export function outputFolders(config: Record<string, unknown>): string[] {
@@ -78,7 +78,7 @@ export function outputFolders(config: Record<string, unknown>): string[] {
 
 function runOrval(): Promise<number> {
   const child = spawn("pnpm", ["exec", "orval", "--config", configPath], {
-    cwd: here,
+    cwd: frontendRoot,
     stdio: ["ignore", "ignore", "inherit"],
   });
 
@@ -104,7 +104,7 @@ async function main(): Promise<void> {
   try {
     const exitCode = await runOrval();
     if (exitCode !== 0) {
-      console.error("API codegen check: Orval failed on backend/openapi.json or backend/openapi.yaml.");
+      console.error("API codegen check: Orval failed on backend/openapi.json.");
       process.exitCode = exitCode;
       return;
     }
@@ -120,16 +120,16 @@ async function main(): Promise<void> {
   if (differences.length > 0) {
     console.error(
       [
-        "Generated API code doesn't match backend/openapi.json and backend/openapi.yaml:",
+        "Generated API code doesn't match backend/openapi.json:",
         ...differences,
-        "Run `pnpm --filter @welltutored/scripts run api-codegen` and commit the result.",
+        "Run `scripts/generate-client.sh` and commit the result.",
       ].join("\n"),
     );
     process.exitCode = 1;
     return;
   }
 
-  console.log("Generated API code matches backend/openapi.json and backend/openapi.yaml.");
+  console.log("Generated API code matches backend/openapi.json.");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {

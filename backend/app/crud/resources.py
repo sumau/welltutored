@@ -1,4 +1,4 @@
-"""Database queries about Resources. Mirrors src/crud/resources.ts.
+"""Database queries about Resources.
 
 The ones named "published" are public: both the Resource and its Tutor must be
 published. The rest are for the Workspace, and the route checks who may use them.

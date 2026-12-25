@@ -1,5 +1,3 @@
-"""Ports resource-types.test.ts."""
-
 import pytest
 
 from app.domain.resources import ResourceType, normalise_resource_type

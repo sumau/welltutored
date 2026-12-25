@@ -36,4 +36,4 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.mypy]
 strict = true
 files = ["app", "migrations", "seed.py", "tests"]
-exclude = ["node_modules"]
+explicit_package_bases = true  # so tests/ can import tests.database

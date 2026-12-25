@@ -31,7 +31,7 @@ function that does the actual `fetch`, which is where error handling lives.
 ```mermaid
 flowchart LR
   python["routes and schemas.py<br/>(written by hand)"] --> spec["backend/openapi.json"]
-  spec --> orval["Orval<br/>scripts/api-codegen"]
+  spec --> orval["Orval<br/>frontend/orval.config.ts"]
   orval --> hooks["React Query hooks<br/>frontend/src/client/generated"]
   hooks -- "requests via" --> fetch["custom-fetch.ts<br/>(written by hand)"]
   test["test_openapi.py"] -. "compares with the code" .-> spec
@@ -55,39 +55,21 @@ builds and deploys don't run Orval.
 - Every error has the same body, `Error`, listed once for each endpoint as
   `default`.
 
-## Until Express goes
-
-The Express backend still serves the site, until FastAPI replaces it
-([ADR-0004](adr/0004-fastapi-backend.md)). It has its own spec,
-`backend/openapi.yaml`, written by hand. Orval generates
-[Zod](https://zod.dev/) schemas from it, in `backend/src/api/schemas/generated`,
-and the Express handlers check requests and responses with them. The hooks no
-longer come from this spec, so a change to the API has to be made in both
-backends, and nothing checks that they agree.
-
 ## Change an endpoint
 
 1. Change the route or its classes in `backend/app/api`.
-2. Write the contract, on the host, from `backend/`:
+2. From the root of the repository, on the host, run:
 
    ```sh
-   uv run python -m app.openapi
+   scripts/generate-client.sh
    ```
 
-3. Regenerate the hooks, inside the container
-   ([local-docker.md](local-docker.md)). This also runs `pnpm run typecheck`:
-
-   ```sh
-   docker compose exec api pnpm --filter @welltutored/scripts run api-codegen
-   ```
-
-4. Fix what typecheck reports. If a form for the endpoint validates with
+   It writes the contract from the Python code, then generates the hooks from
+   the contract and typechecks the frontend.
+3. Fix what typecheck reports. If a form for the endpoint validates with
    hand-written Zod (see [Forms](#forms)), update its schema to match:
    typecheck can't see a changed rule such as a new `max_length`.
-5. Until Express goes, make the same change in `backend/openapi.yaml` and the
-   handler in `backend/src/api/routes`, before step 3. Then restart the API,
-   which doesn't watch for changes: `docker compose restart api`.
-6. Commit the contract, the generated code and the hand-written changes
+4. Commit the contract, the generated code and the hand-written changes
    together.
 
 ## Forms
@@ -96,8 +78,8 @@ A form sends what someone typed to the API through a **mutation**: React
 Query's name for a hook that changes data, such as `useCreateEnquiry`, as
 opposed to one that only reads, such as `useListResources`.
 
-The Workspace forms also check what was typed before sending it, with Zod
-schemas written by hand:
+The Workspace forms also check what was typed before sending it, with
+[Zod](https://zod.dev/) schemas written by hand:
 
 - `frontend/src/pages/workspace/resource-editor.tsx`: a tutor writes or edits
   a resource.
@@ -118,15 +100,13 @@ while the pending state changes only when React next redraws the form.
 Keyboard activation can fire a second submit before that redraw, so the
 pending state alone lets a duplicate through.
 
-## Why the generator lives in `scripts`
+## Why the generator lives in `frontend`
 
-Orval reads from one app and writes into the other, so it belongs to neither.
-Its config,
-`scripts/api-codegen/orval.config.ts`, sits in the tooling package next to
-[the API codegen check](code-checks.md#the-api-codegen-check). The generated
-code stays inside the app that imports, builds and deploys it, and `scripts`
-never ships. The contract stays in `backend`, next to the code it is generated
-from.
+The hooks are frontend code, so what makes them is too: Orval, its config
+`frontend/orval.config.ts`, and
+[the API codegen check](code-checks.md#the-api-codegen-check). All they need
+from the backend is the contract. `scripts/generate-client.sh` sits outside both
+because it runs both: Python on the host, then Orval in its container.
 
 Where the config says `workspace`, that is Orval's word for an output folder,
 not the [Workspace](../GLOSSARY.md#the-private-area).

@@ -260,6 +260,11 @@ test("extracts doc references from code and config comments only", () => {
       { filePath: "fly.toml", lineNumber: 3, reference: "docs/pipeline.md" },
     ],
   );
+
+  assert.deepEqual(
+    extractCommentReferences('"""Shares one address\n(docs/architecture.md)."""\n', "app/example.py"),
+    [{ filePath: "app/example.py", lineNumber: 2, reference: "docs/architecture.md" }],
+  );
 });
 
 test("reports comment references to missing docs and anchors", () => {
@@ -464,7 +469,6 @@ test("extracts the environment variables the code reads by name", () => {
       "process.env.TRUSTED_ORIGINS = 'https://example.test';",
       "if (process.env.CI === 'true') {}",
       "const options = { ...process.env };",
-      "const origin = environment.PUBLIC_ORIGIN?.trim();",
     ].join("\n"),
     "lib/example.ts",
   );
@@ -475,7 +479,36 @@ test("extracts the environment variables the code reads by name", () => {
     { filePath: "lib/example.ts", lineNumber: 3, name: "DATABASE_URL" },
     { filePath: "lib/example.ts", lineNumber: 3, name: "NODE_ENV" },
     { filePath: "lib/example.ts", lineNumber: 10, name: "CI" },
-    { filePath: "lib/example.ts", lineNumber: 12, name: "PUBLIC_ORIGIN" },
+  ]);
+});
+
+test("extracts the environment variables Python reads, settings included", () => {
+  const reads = extractEnvironmentVariables(
+    [
+      "class Settings(BaseSettings):",
+      "    model_config = SettingsConfigDict(extra='ignore')",
+      "",
+      "    database_url: str = Field(",
+      '        default="postgres://localhost", min_length=1',
+      "    )",
+      '    log_level: str = "info"',
+      "",
+      "",
+      "class Other(BaseModel):",
+      "    not_a_setting: str",
+      "",
+      'origin = os.environ.get("PUBLIC_ORIGIN", "")',
+      'root = os.environ["WEB_CLIENT_ROOT"]',
+      'os.environ["PORT"] = "8080"',
+    ].join("\n"),
+    "app/example.py",
+  );
+
+  assert.deepEqual(reads, [
+    { filePath: "app/example.py", lineNumber: 4, name: "DATABASE_URL" },
+    { filePath: "app/example.py", lineNumber: 7, name: "LOG_LEVEL" },
+    { filePath: "app/example.py", lineNumber: 13, name: "PUBLIC_ORIGIN" },
+    { filePath: "app/example.py", lineNumber: 14, name: "WEB_CLIENT_ROOT" },
   ]);
 });
 

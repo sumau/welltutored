@@ -1,4 +1,4 @@
-# Local development image for the Well Tutored workspace.
+# Local development image for the frontend and scripts/. The API runs on the host.
 #
 # glibc (bookworm), not Alpine: pnpm-workspace.yaml excludes every *-musl
 # native binary (lightningcss, @tailwindcss/oxide, rolldown), so a musl base
@@ -6,11 +6,6 @@
 #
 # linux/amd64: the same overrides keep only the linux-x64 esbuild binary.
 FROM --platform=linux/amd64 node:24-bookworm-slim
-
-# pg_isready / psql for poking at the database from inside the container.
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends postgresql-client ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
 
 # Pinned to the version in the root package.json "packageManager" field, so
 # the image and CI both resolve the same pnpm and leave pnpm-lock.yaml

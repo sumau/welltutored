@@ -1,4 +1,4 @@
-"""Managing Tutor profiles, for the Owner only. Mirrors src/api/routes/workspace-tutors.ts."""
+"""Managing Tutor profiles, for the Owner only."""
 
 from fastapi import APIRouter, HTTPException
 

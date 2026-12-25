@@ -1,4 +1,4 @@
-"""The only list of subjects. Mirrors src/domain/subjects.ts.
+"""The only list of subjects.
 
 They are stored as text, so adding one here needs no migration.
 """

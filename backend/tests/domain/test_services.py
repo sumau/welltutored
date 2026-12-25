@@ -1,5 +1,3 @@
-"""Ports the has-ended and Intake tests in services.test.ts, and covers the list order."""
-
 from dataclasses import dataclass
 from datetime import date
 

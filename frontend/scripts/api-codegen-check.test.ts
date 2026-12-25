@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { diffTrees, outputFolders, readTree, writeTree, type Tree } from "./check.js";
+import { diffTrees, outputFolders, readTree, writeTree, type Tree } from "./api-codegen-check";
 
 const tree = (files: Record<string, string>): Tree =>
   new Map(Object.entries(files).map(([path, text]) => [path, Buffer.from(text)]));

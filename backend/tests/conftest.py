@@ -5,16 +5,16 @@ from collections.abc import Callable, Generator
 from typing import Any
 
 import pytest
+from alembic import command
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlmodel import Session
 
 from app.api.deps import get_clerk_user, get_session
 from app.core.clerk import ClerkUser
-from app.core.config import get_settings
-from app.core.db import make_engine
 from app.main import app
 from app.models import Tutor, WorkspaceAccount, WorkspaceRole
+from tests.database import ALEMBIC, empty_database
 
 # The suite needs no real Clerk key. Set here so it neither fails without one, as
 # in CI, nor uses the one in .env.
@@ -25,13 +25,20 @@ os.environ["PUBLIC_ORIGIN"] = ""
 
 
 @pytest.fixture(scope="session")
-def engine() -> Engine:
-    # Never DATABASE_URL, so a test can't change application data.
-    url = os.environ.get(
+def database_url() -> str:
+    return os.environ.get(
         "TEST_DATABASE_URL", "postgres://postgres:postgres@localhost:5432/welltutored_test"
     )
-    assert url != get_settings().database_url, "The test database must be a separate one"
-    return make_engine(url)
+
+
+@pytest.fixture(scope="session")
+def engine(database_url: str) -> Generator[Engine]:
+    """The test database, with every migration applied."""
+    with empty_database(database_url) as engine:
+        with pytest.MonkeyPatch.context() as environment:
+            environment.setenv("DATABASE_URL", database_url)
+            command.upgrade(ALEMBIC, "head")
+        yield engine
 
 
 @pytest.fixture

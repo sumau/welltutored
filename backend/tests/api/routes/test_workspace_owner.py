@@ -1,7 +1,4 @@
-"""What only the Owner does: manage Tutor profiles and accounts.
-
-Ports the rest of workspace.lifecycle.integration.test.ts, with GET /workspace/me.
-"""
+"""What only the Owner does: manage Tutor profiles and accounts."""
 
 from collections.abc import Callable
 

@@ -1,7 +1,4 @@
-"""What must be filled in before something is published. A draft needs none of it.
-
-Mirrors src/domain/workspace-validation.ts.
-"""
+"""What must be filled in before something is published. A draft needs none of it."""
 
 from collections.abc import Mapping, Sequence
 from typing import Protocol

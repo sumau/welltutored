@@ -1,4 +1,4 @@
-"""Delivers an Enquiry to its Tutor. Mirrors deliverEnquiry in src/api/routes/enquiries.ts.
+"""Delivers an Enquiry to its Tutor.
 
 Nothing is emailed: an Enquiry is delivered once it is marked so in the database,
 and the Tutor reads it in the Workspace.

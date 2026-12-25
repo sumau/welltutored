@@ -1,4 +1,4 @@
-"""What's on, and the ways to learn. Mirrors src/api/routes/services.ts."""
+"""What's on, and the ways to learn."""
 
 from enum import StrEnum
 

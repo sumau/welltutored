@@ -1,4 +1,4 @@
-"""Every setting the API reads from its environment. Mirrors src/core/config.ts."""
+"""Every setting the API reads from its environment."""
 
 import os
 from functools import lru_cache

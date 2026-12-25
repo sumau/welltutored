@@ -1,4 +1,4 @@
-"""Turns table rows into what the API sends. Mirrors src/api/presenters/.
+"""Turns table rows into what the API sends.
 
 Each field is named, here and in schemas.py, so a private column can't reach the
 site by accident.

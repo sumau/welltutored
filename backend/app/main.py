@@ -1,4 +1,4 @@
-"""The FastAPI app. Mirrors src/app.ts."""
+"""The FastAPI app."""
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager

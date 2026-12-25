@@ -1,5 +1,3 @@
-"""Ports request-origin.test.ts."""
-
 from collections.abc import Generator
 
 import pytest

@@ -1,7 +1,4 @@
-"""Editing Resources: above all, that nobody edits another Tutor's.
-
-Ports the Resource parts of workspace.lifecycle.integration.test.ts.
-"""
+"""Editing Resources: above all, that nobody edits another Tutor's."""
 
 from collections.abc import Callable
 from typing import Any

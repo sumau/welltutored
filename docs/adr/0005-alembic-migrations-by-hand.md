@@ -38,4 +38,4 @@ runs on merge is one nobody watches.
   `CHECK` constraint, so read the file before applying it.
 - A merge can still deploy code that expects a schema the database doesn't have.
   Nothing checks for it at startup, so the order in
-  [schema-changes.md](../schema-changes.md#push-or-merge-first) still matters.
+  [schema-changes.md](../schema-changes.md#migrate-or-merge-first) still matters.

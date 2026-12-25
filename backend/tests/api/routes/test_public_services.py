@@ -1,5 +1,4 @@
-"""Ports the public tests in services.integration.test.ts. Hiding Tutors who
-aren't published is in test_public_tutors.py."""
+"""Hiding Tutors who aren't published is in test_public_tutors.py."""
 
 from collections.abc import Callable
 from datetime import date, timedelta

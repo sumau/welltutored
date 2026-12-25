@@ -1,6 +1,4 @@
-"""The Health Check, which Fly asks before sending visitors to a new version.
-Mirrors src/api/routes/health.ts and src/core/health-check.ts.
-"""
+"""The Health Check, which Fly asks before sending visitors to a new version."""
 
 import logging
 from collections.abc import Callable

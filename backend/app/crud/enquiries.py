@@ -1,4 +1,4 @@
-"""Database queries about Enquiries. Mirrors src/crud/enquiries.ts.
+"""Database queries about Enquiries.
 
 Private: every read takes the account asking, and leaves out what it may not see.
 """
