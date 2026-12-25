@@ -78,7 +78,7 @@ async function renderEditor(url: string, services: WorkspaceService[] = [worksho
   const dom = installDom(url);
   const [{ createRoot }, { default: WorkspaceServiceEditor }] = await Promise.all([
     import("react-dom/client"),
-    import("./service-editor"),
+    import("./ServiceEditor"),
   ]);
   const container = document.createElement("div");
   document.body.appendChild(container);
