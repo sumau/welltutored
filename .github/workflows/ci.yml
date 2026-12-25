@@ -84,8 +84,6 @@ jobs:
       # setup-uv publishes no major-version tag to follow.
       - uses: astral-sh/setup-uv@v10.4.2
         if: env.CODE == 'true'
-        with:
-          working-directory: backend
 
       # The tests create their own database on the postgres service above.
       - name: Verify the Python backend
@@ -180,8 +178,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          working-directory: backend
 
       # The migrations and the sample content aren't in the image, so both run from
       # the checkout. seed.py reads the app's settings, which need a Clerk key, but

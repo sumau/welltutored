@@ -92,6 +92,7 @@ The project is built with:
 | `backend/migrations` | Schema changes, one file each |
 | `backend/scripts` | Commands for developers: write `backend/openapi.json`, add sample content to a local database |
 | `backend/tests` | Backend tests, mirroring `backend/app` and `backend/scripts` |
+| `pyproject.toml` | Python tools for the whole repository and their settings. It makes the repository one uv workspace, so `uv.lock` and `.venv` are here too, not in `backend` |
 | `scripts` | Smoke checks and the Docs Check, a folder each, and the script that regenerates the frontend's API code |
 
 What each backend folder is for is in

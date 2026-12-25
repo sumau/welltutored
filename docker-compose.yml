@@ -66,14 +66,17 @@ services:
   migrate:
     image: ghcr.io/astral-sh/uv:0.11.6-python3.14-trixie-slim
     profiles: ["tools"]
-    working_dir: /app
-    # Read-only, so nothing here leaves root-owned files in the checkout.
+    working_dir: /app/backend
+    # Read-only, so nothing here leaves root-owned files in the checkout. Only
+    # what it needs, so the settings can't pick up the checkout's .env.
     volumes:
-      - ./backend:/app:ro
+      - ./pyproject.toml:/app/pyproject.toml:ro
+      - ./uv.lock:/app/uv.lock:ro
+      - ./backend:/app/backend:ro
       - uv-cache:/root/.cache/uv
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
-      # Not the host's .venv, which the mount brings with it.
+      # Outside /app, where the project's own .venv would go.
       UV_PROJECT_ENVIRONMENT: /tmp/venv
       UV_LINK_MODE: copy
     depends_on:
