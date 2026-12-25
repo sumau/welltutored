@@ -7,13 +7,13 @@ import { PUBLIC_RESOURCES_ENABLED } from "@/lib/features";
 import { RouteMeta } from "./RouteMeta";
 import { routePaths } from "./route-map";
 
-const Home = lazy(() => import("@/pages/Home"));
-const TutorProfile = lazy(() => import("@/pages/TutorProfile"));
-const Resources = lazy(() => import("@/pages/Resources"));
-const ResourceDetail = lazy(() => import("@/pages/ResourceDetail"));
-const Enquiry = lazy(() => import("@/pages/Enquiry"));
-const WhatsOn = lazy(() => import("@/pages/WhatsOn"));
-const WaysToLearn = lazy(() => import("@/pages/WaysToLearn"));
+const Home = lazy(() => import("@/pages/public/Home"));
+const TutorProfile = lazy(() => import("@/pages/public/TutorProfile"));
+const Resources = lazy(() => import("@/pages/public/Resources"));
+const ResourceDetail = lazy(() => import("@/pages/public/ResourceDetail"));
+const Enquiry = lazy(() => import("@/pages/public/Enquiry"));
+const WhatsOn = lazy(() => import("@/pages/public/WhatsOn"));
+const WaysToLearn = lazy(() => import("@/pages/public/WaysToLearn"));
 
 function RouteLoading() {
   return <LoadingState message="Loading page..." />;
