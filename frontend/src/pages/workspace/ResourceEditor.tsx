@@ -5,6 +5,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PublicResourcesNotice } from "@/components/workspace/PublicResourcesNotice";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -296,7 +297,7 @@ export default function WorkspaceResourceEditor() {
           )}
           {publishValidationMessage && (
             <div
-              className="mt-4 flex max-w-xl items-start gap-2 border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              className="mt-4 flex max-w-xl items-start gap-2 rounded-[10px] border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
               role="alert"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -329,18 +330,18 @@ export default function WorkspaceResourceEditor() {
       <Form {...form}>
         <form className="space-y-12">
           {/* Metadata Section */}
-          <div className="bg-card border border-border p-6 md:p-8 space-y-6">
+          <Card className="p-6 md:p-8 space-y-6">
             <h2 className="text-lg mb-4">Metadata</h2>
             <FormField
               control={form.control}
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Title</FormLabel>
+                  <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input {...field} className="text-lg h-12 rounded-none border-border bg-transparent shadow-none" placeholder="Enter resource title..." />
+                    <Input {...field} placeholder="Enter resource title..." />
                   </FormControl>
-                  <FormMessage className="text-xs" />
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -351,11 +352,11 @@ export default function WorkspaceResourceEditor() {
                 name="subject"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Subject</FormLabel>
+                    <FormLabel>Subject</FormLabel>
                     <FormControl>
-                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" placeholder="e.g. History" />
+                      <Input {...field} placeholder="e.g. History" />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -364,11 +365,11 @@ export default function WorkspaceResourceEditor() {
                 name="level"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Level</FormLabel>
+                    <FormLabel>Level</FormLabel>
                     <FormControl>
-                      <Input {...field} className="rounded-none border-border bg-transparent shadow-none h-10" placeholder="e.g. A-Level" />
+                      <Input {...field} placeholder="e.g. A-Level" />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -377,20 +378,20 @@ export default function WorkspaceResourceEditor() {
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                   <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Format</FormLabel>
+                   <FormLabel>Format</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger className="rounded-none border-border bg-transparent shadow-none h-10">
+                        <SelectTrigger>
                           <SelectValue placeholder="Select type" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="rounded-none border-border shadow-md">
+                      <SelectContent>
                         {Object.values(ResourceType).map((type) => (
-                          <SelectItem key={type} value={type} className="rounded-none">{type}</SelectItem>
+                          <SelectItem key={type} value={type}>{type}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -401,16 +402,16 @@ export default function WorkspaceResourceEditor() {
               name="excerpt"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Excerpt</FormLabel>
-                   <FormDescription className="text-xs">A short summary for resource cards.</FormDescription>
+                  <FormLabel>Excerpt</FormLabel>
+                   <FormDescription>A short summary for resource cards.</FormDescription>
                   <FormControl>
-                    <Textarea {...field} className="min-h-[80px] rounded-none border-border bg-transparent shadow-none resize-y text-sm" />
+                    <Textarea {...field} />
                   </FormControl>
-                  <FormMessage className="text-xs" />
+                  <FormMessage />
                 </FormItem>
               )}
             />
-          </div>
+          </Card>
 
           {/* Main Content Section */}
           <div className="space-y-6">
@@ -421,11 +422,11 @@ export default function WorkspaceResourceEditor() {
               name="body"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Introduction</FormLabel>
+                  <FormLabel>Introduction</FormLabel>
                   <FormControl>
-                    <Textarea {...field} className="min-h-[200px] rounded-none border-border bg-card shadow-none resize-y text-sm leading-relaxed" placeholder="Write the introduction here..." />
+                    <Textarea {...field} className="min-h-[200px]" placeholder="Write the introduction here..." />
                   </FormControl>
-                  <FormMessage className="text-xs" />
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -436,15 +437,16 @@ export default function WorkspaceResourceEditor() {
               </div>
               
               {fields.map((field, index) => (
-                <div key={field.id} className="relative bg-card border border-border p-6 group">
+                <Card key={field.id} className="relative p-6">
                   <Button 
                     type="button"
-                    variant="ghost" 
-                    size="sm" 
-                    className="absolute top-4 right-4 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity"
+                    variant="ghostDestructive"
+                    size="icon"
+                    className="absolute top-4 right-4"
+                    aria-label={`Remove section ${index + 1}`}
                     onClick={() => remove(index)}
                   >
-                    <Trash2 size={16} />
+                    <Trash2 />
                   </Button>
                   
                   <div className="space-y-4 pr-12">
@@ -453,11 +455,11 @@ export default function WorkspaceResourceEditor() {
                       name={`sections.${index}.heading`}
                       render={({ field: inputField }) => (
                         <FormItem>
-                          <FormLabel className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Section Heading</FormLabel>
+                          <FormLabel>Section Heading</FormLabel>
                           <FormControl>
-                            <Input {...inputField} className="text-base font-medium rounded-none border-border bg-transparent shadow-none" placeholder="Heading..." />
+                            <Input {...inputField} placeholder="Heading..." />
                           </FormControl>
-                          <FormMessage className="text-xs" />
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -466,25 +468,25 @@ export default function WorkspaceResourceEditor() {
                       name={`sections.${index}.body`}
                       render={({ field: inputField }) => (
                         <FormItem>
-                          <FormLabel className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Section Body</FormLabel>
+                          <FormLabel>Section Body</FormLabel>
                           <FormControl>
-                            <Textarea {...inputField} className="min-h-[150px] rounded-none border-border bg-transparent shadow-none resize-y text-sm leading-relaxed" placeholder="Content..." />
+                            <Textarea {...inputField} className="min-h-[150px]" placeholder="Content..." />
                           </FormControl>
-                          <FormMessage className="text-xs" />
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
-                </div>
+                </Card>
               ))}
 
               <Button
                 type="button"
                 variant="outline"
-                className="w-full py-8 border-dashed gap-2 text-muted-foreground hover:text-foreground hover:border-foreground transition-colors rounded-none bg-transparent"
+                className="w-full py-8 rounded-[10px] border-dashed bg-transparent text-muted-foreground hover:text-foreground"
                 onClick={() => append({ id: crypto.randomUUID(), heading: "", body: "" })}
               >
-                <Plus size={16} /> Add Section
+                <Plus /> Add Section
               </Button>
             </div>
           </div>

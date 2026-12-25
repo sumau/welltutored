@@ -13,6 +13,7 @@ import {
   type WorkspaceService,
 } from "@/client";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
@@ -84,21 +85,21 @@ export function YourServices() {
             </p>
           )}
         </div>
-        <Link href="/workspace/services/new">
-          <Button className="gap-2"><Plus size={14} /> Add Service</Button>
-        </Link>
+        <Button asChild>
+          <Link href="/workspace/services/new"><Plus /> Add Service</Link>
+        </Button>
       </div>
 
       {isLoading ? (
         <div className="grid gap-2">
           {[1, 2].map((i) => (
-            <div key={i} className="border border-border bg-card px-4 py-3"><Skeleton className="h-5 w-2/3" /></div>
+            <Card key={i} className="px-4 py-3"><Skeleton className="h-5 w-2/3" /></Card>
           ))}
         </div>
       ) : current.length > 0 ? (
         list(current)
       ) : (
-        <div className="border border-border border-dashed p-10 text-center flex flex-col items-center">
+        <Card className="border-dashed bg-transparent p-10 text-center flex flex-col items-center">
           <div className="w-12 h-12 bg-muted flex items-center justify-center rounded-full mb-4">
             <CalendarDays className="text-muted-foreground w-6 h-6" />
           </div>
@@ -106,7 +107,7 @@ export function YourServices() {
           <p className="text-sm text-muted-foreground max-w-sm">
             Add each thing you offer: one-to-one lessons, a class on set dates, a mock.
           </p>
-        </div>
+        </Card>
       )}
 
       {past.length > 0 && (
@@ -136,7 +137,7 @@ function ServiceRow({
   const wayLabel = ways?.find((info) => info.way === service.way)?.label;
 
   return (
-    <li className={`border border-border bg-card flex flex-wrap items-center gap-4 px-4 py-3 ${service.ended ? "text-muted-foreground" : ""}`} data-testid="service-row">
+    <li className={`rounded-[10px] border border-border bg-card flex flex-wrap items-center gap-4 px-4 py-3 ${service.ended ? "text-muted-foreground" : ""}`} data-testid="service-row">
       <span className="w-40 shrink-0 text-sm font-medium">
         {service.startsAt ? format(parseISO(service.startsAt), "EEE d MMM yyyy") : "Ongoing"}
       </span>
@@ -152,23 +153,19 @@ function ServiceRow({
         {status.label}
       </span>
       <span className="flex items-center gap-1">
-        <Link href={`/workspace/services/${service.id}`}>
-          <Button variant="ghost" size="sm" className="gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground">
-            <Edit size={14} /> Edit
-          </Button>
-        </Link>
-        <Link href={`/workspace/services/new?from=${service.id}`}>
-          <Button variant="ghost" size="sm" className="gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground">
-            <Copy size={14} /> Duplicate
-          </Button>
-        </Link>
+        <Button variant="ghost" size="sm" asChild>
+          <Link href={`/workspace/services/${service.id}`}><Edit /> Edit</Link>
+        </Button>
+        <Button variant="ghost" size="sm" asChild>
+          <Link href={`/workspace/services/new?from=${service.id}`}><Copy /> Duplicate</Link>
+        </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive" aria-label={`Delete ${title}`}>
-              <Trash2 size={14} />
+            <Button variant="ghostDestructive" size="icon" aria-label={`Delete ${title}`}>
+              <Trash2 />
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="rounded-none border-border">
+          <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Delete Service</AlertDialogTitle>
               <AlertDialogDescription>
@@ -177,8 +174,8 @@ function ServiceRow({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel>
-              <AlertDialogAction className="rounded-none bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={onDelete}>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction variant="destructive" onClick={onDelete}>
                 Delete
               </AlertDialogAction>
             </AlertDialogFooter>

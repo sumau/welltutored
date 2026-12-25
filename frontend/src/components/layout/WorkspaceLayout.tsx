@@ -34,21 +34,21 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
       <nav className="min-h-[64px] w-full px-6 py-3 flex items-center justify-between border-b border-border bg-card">
         <Link
           href="/"
-          className="flex items-center gap-2 font-bold text-[16px] tracking-tight hover:text-primary-border transition-colors"
+          className="flex items-center gap-2.5 font-bold text-[17px] tracking-tight hover:text-primary-border transition-colors"
         >
-          <div aria-hidden="true" className="w-[24px] h-[24px] rounded-full bg-primary text-primary-foreground">
-            <LogoMark small />
+          <div aria-hidden="true" className="w-[32px] h-[32px] rounded-full bg-primary text-primary-foreground">
+            <LogoMark />
           </div>
           well tutored
         </Link>
-        <div className="flex items-center gap-4 text-[12px] font-semibold text-muted-foreground">
+        <div className="flex items-center gap-4 text-[14px] font-medium text-muted-foreground">
           <Link
             href="/"
             className="hidden sm:inline hover:text-foreground transition-colors"
           >
             Back to Site
           </Link>
-          <span className="w-1 h-1 rounded-full bg-border" />
+          <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-border" />
           <button
             type="button"
             onClick={() => signOut()}
@@ -59,8 +59,8 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
           </button>
         </div>
       </nav>
-      <div className="border-b border-border bg-card/75 px-6 overflow-x-auto">
-        <div className="max-w-[1240px] mx-auto flex items-center gap-1 min-w-max">
+      <div className="border-b border-border bg-card px-6 overflow-x-auto">
+        <div className="-ml-3.5 flex items-center gap-1 py-2 min-w-max">
           {navigation.map(({ href, label, icon: Icon }) => {
             const active = href === "/workspace"
               ? location === "/workspace"
@@ -69,10 +69,11 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-2 px-3 py-3.5 text-[11px] font-semibold border-b-2 transition-colors ${active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors ${active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 data-testid={`workspace-nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
               >
-                <Icon size={14} strokeWidth={1.8} /> {label}
+                <Icon size={16} strokeWidth={1.8} /> {label}
               </Link>
             );
           })}

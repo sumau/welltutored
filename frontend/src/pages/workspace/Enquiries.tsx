@@ -42,7 +42,7 @@ export default function WorkspaceEnquiries() {
   return (
     <div className="max-w-6xl mx-auto w-full p-6 md:p-12">
       <div className="mb-10">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary mb-3">Staff inbox</p>
+        <p className="text-sm font-semibold text-muted-foreground mb-2">Staff inbox</p>
         <h1 className="text-3xl text-foreground mb-2">Enquiries</h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Review named-tutor enquiries. Tutor accounts see their assigned profile; owners see the full agency inbox.
@@ -52,14 +52,14 @@ export default function WorkspaceEnquiries() {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((item) => (
-            <Card key={item} className="rounded-none border-border shadow-none">
+            <Card key={item}>
               <CardHeader><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-72" /></CardHeader>
               <CardContent><Skeleton className="h-16 w-full" /></CardContent>
             </Card>
           ))}
         </div>
       ) : isError ? (
-        <Card className="rounded-none border-border shadow-none">
+        <Card>
           <CardHeader>
             <CardTitle>Inbox unavailable</CardTitle>
             <CardDescription>We could not load your enquiries.</CardDescription>
@@ -69,7 +69,7 @@ export default function WorkspaceEnquiries() {
       ) : enquiries?.length ? (
         <div className="space-y-4">
           {enquiries.map((enquiry) => (
-            <Card key={enquiry.id} className="rounded-none border-border shadow-none">
+            <Card key={enquiry.id}>
               <CardHeader className="pb-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -78,14 +78,14 @@ export default function WorkspaceEnquiries() {
                       {enquiry.email} · For {enquiry.tutorName} · {format(new Date(enquiry.createdAt), "d MMM yyyy, HH:mm")}
                     </CardDescription>
                   </div>
-                  <Badge variant={enquiry.deliveryStatus === "delivered" ? "default" : "secondary"} className="rounded-none">
+                  <Badge variant={enquiry.deliveryStatus === "delivered" ? "default" : "secondary"}>
                     {statusLabels[enquiry.deliveryStatus]}
                   </Badge>
                 </div>
               </CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-[180px_1fr_auto] border-t border-border pt-5">
                 <div className="text-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Student</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-1">Student</p>
                   <p>{enquiry.studentName}, {enquiry.studentAge}</p>
                   <p className="text-muted-foreground">{enquiry.subjectLevel}</p>
                 </div>
@@ -94,11 +94,11 @@ export default function WorkspaceEnquiries() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="gap-2 self-start"
+                    className="self-start"
                     disabled={retryEnquiry.isPending}
                     onClick={() => handleRetry(enquiry.id)}
                   >
-                    <RefreshCw size={14} /> Retry delivery
+                    <RefreshCw /> Retry delivery
                   </Button>
                 )}
               </CardContent>
@@ -106,11 +106,11 @@ export default function WorkspaceEnquiries() {
           ))}
         </div>
       ) : (
-        <div className="border border-border border-dashed p-12 text-center flex flex-col items-center">
+        <Card className="border-dashed bg-transparent p-12 text-center flex flex-col items-center">
           <Inbox className="text-muted-foreground w-8 h-8 mb-4" />
           <h2 className="text-xl mb-2">No enquiries yet</h2>
           <p className="text-sm text-muted-foreground">New named-tutor enquiries will appear here.</p>
-        </div>
+        </Card>
       )}
     </div>
   );

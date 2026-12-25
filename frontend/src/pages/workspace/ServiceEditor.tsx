@@ -23,6 +23,7 @@ import {
   WayToLearn,
 } from "@/client";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -88,11 +89,9 @@ const serviceSchema = z
     }
   });
 
-const fieldClass = "rounded-none border-border bg-transparent shadow-none h-10";
 // Saved as an empty subject. No option can have the value "", so it needs one
 // of its own.
 const ALL_SUBJECTS = "all";
-const labelClass = "text-xs uppercase tracking-wider text-muted-foreground font-semibold";
 
 function serverMessage(error: unknown, fallback: string) {
   const message = (error as { data?: { error?: unknown } }).data?.error;
@@ -256,18 +255,18 @@ export default function WorkspaceServiceEditor() {
         </div>
         {service && (
           <div className="flex gap-2">
-            <Link href={`/workspace/services/new?from=${service.id}`}>
-              <Button type="button" variant="outline" className="gap-2">
-                <Copy size={14} /> Duplicate
-              </Button>
-            </Link>
+            <Button variant="outline" asChild>
+              <Link href={`/workspace/services/new?from=${service.id}`}>
+                <Copy /> Duplicate
+              </Link>
+            </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button type="button" variant="outline" className="gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive">
-                  <Trash2 size={14} /> Delete
+                <Button type="button" variant="outline" className="text-destructive hover:border-destructive">
+                  <Trash2 /> Delete
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-none border-border">
+              <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete Service</AlertDialogTitle>
                   <AlertDialogDescription>
@@ -276,8 +275,8 @@ export default function WorkspaceServiceEditor() {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel>
-                  <AlertDialogAction className="rounded-none bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={onDelete}>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={onDelete}>
                     Delete
                   </AlertDialogAction>
                 </AlertDialogFooter>
@@ -288,7 +287,7 @@ export default function WorkspaceServiceEditor() {
       </div>
 
       {saveError && (
-        <div className="mb-6 flex max-w-xl items-start gap-2 border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+        <div className="mb-6 flex max-w-xl items-start gap-2 rounded-[10px] border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>{saveError}</p>
         </div>
@@ -296,30 +295,30 @@ export default function WorkspaceServiceEditor() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8" noValidate>
-          <div className="bg-card border border-border p-6 md:p-8 space-y-6">
+          <Card className="p-6 md:p-8 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="way"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Way to learn</FormLabel>
+                    <FormLabel>Way to learn</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger className={fieldClass} data-testid="service-way">
+                        <SelectTrigger data-testid="service-way">
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="rounded-none border-border shadow-md">
+                      <SelectContent>
                         {(ways ?? []).map((info) => (
-                          <SelectItem key={info.way} value={info.way} className="rounded-none">
+                          <SelectItem key={info.way} value={info.way}>
                             {info.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    {way && <FormDescription className="text-xs">{way.short}</FormDescription>}
-                    <FormMessage className="text-xs" />
+                    {way && <FormDescription>{way.short}</FormDescription>}
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -328,14 +327,14 @@ export default function WorkspaceServiceEditor() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Title (optional)</FormLabel>
+                    <FormLabel>Title (optional)</FormLabel>
                     <FormControl>
-                      <Input {...field} className={fieldClass} placeholder={way?.plural} />
+                      <Input {...field} placeholder={way?.plural} />
                     </FormControl>
-                    <FormDescription className="text-xs">
+                    <FormDescription>
                       Leave it blank to show "{way?.plural ?? "the way to learn"}".
                     </FormDescription>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -346,14 +345,14 @@ export default function WorkspaceServiceEditor() {
               name="note"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={labelClass}>Short description</FormLabel>
+                  <FormLabel>Short description</FormLabel>
                   <FormControl>
-                    <Textarea {...field} maxLength={SHORT_DESCRIPTION_MAX} className="min-h-[80px] rounded-none border-border bg-transparent shadow-none resize-y text-sm" />
+                    <Textarea {...field} maxLength={SHORT_DESCRIPTION_MAX} />
                   </FormControl>
-                  <FormDescription className="text-xs">
+                  <FormDescription>
                     Shown in full on the card: what it covers and who it's for. {field.value.length} of {SHORT_DESCRIPTION_MAX} characters.
                   </FormDescription>
-                  <FormMessage className="text-xs" />
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -367,31 +366,31 @@ export default function WorkspaceServiceEditor() {
                 name="subject"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Subject (optional)</FormLabel>
+                    <FormLabel>Subject (optional)</FormLabel>
                     <Select
                       onValueChange={(choice) => field.onChange(choice === ALL_SUBJECTS ? "" : choice)}
                       value={field.value || ALL_SUBJECTS}
                     >
                       <FormControl>
-                        <SelectTrigger className={fieldClass} data-testid="service-subject">
+                        <SelectTrigger data-testid="service-subject">
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="rounded-none border-border shadow-md">
-                        <SelectItem value={ALL_SUBJECTS} className="rounded-none">{allSubjectsLabel}</SelectItem>
+                      <SelectContent>
+                        <SelectItem value={ALL_SUBJECTS}>{allSubjectsLabel}</SelectItem>
                         {[...ownSubjects, ...subjects.filter((subject) => !ownSubjects.includes(subject))].map((subject) => (
-                          <SelectItem key={subject} value={subject} className="rounded-none">
+                          <SelectItem key={subject} value={subject}>
                             {subject}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                     {!field.value && (
-                      <FormDescription className="text-xs">
+                      <FormDescription>
                         Visitors will find this Service under each of your subjects.
                       </FormDescription>
                     )}
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -400,11 +399,11 @@ export default function WorkspaceServiceEditor() {
                 name="level"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Level (optional)</FormLabel>
+                    <FormLabel>Level (optional)</FormLabel>
                     <FormControl>
-                      <Input {...field} className={fieldClass} placeholder="e.g. GCSE" />
+                      <Input {...field} placeholder="e.g. GCSE" />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -413,18 +412,18 @@ export default function WorkspaceServiceEditor() {
                 name="minutes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Length of a lesson (minutes)</FormLabel>
+                    <FormLabel>Length of a lesson (minutes)</FormLabel>
                     <FormControl>
-                      <Input {...field} className={fieldClass} inputMode="numeric" />
+                      <Input {...field} inputMode="numeric" />
                     </FormControl>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-          </div>
+          </Card>
 
-          <div className="bg-card border border-border p-6 md:p-8 space-y-6">
+          <Card className="p-6 md:p-8 space-y-6">
             <h2 className="text-lg">Price and places</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
               <FormField
@@ -432,12 +431,12 @@ export default function WorkspaceServiceEditor() {
                 name="price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Price (£)</FormLabel>
+                    <FormLabel>Price (£)</FormLabel>
                     <FormControl>
-                      <Input {...field} className={fieldClass} inputMode="decimal" disabled={values.free} />
+                      <Input {...field} inputMode="decimal" disabled={values.free} />
                     </FormControl>
-                    <FormDescription className="text-xs">Blank shows "Ask about price".</FormDescription>
-                    <FormMessage className="text-xs" />
+                    <FormDescription>Blank shows "Ask about price".</FormDescription>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -446,19 +445,19 @@ export default function WorkspaceServiceEditor() {
                 name="priceUnit"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Per</FormLabel>
+                    <FormLabel>Per</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value} disabled={values.free || values.price.trim() === ""}>
                       <FormControl>
-                        <SelectTrigger className={fieldClass}>
+                        <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="rounded-none border-border shadow-md">
-                        <SelectItem value="per-lesson" className="rounded-none">per lesson</SelectItem>
-                        <SelectItem value="total" className="rounded-none">in total</SelectItem>
+                      <SelectContent>
+                        <SelectItem value="per-lesson">per lesson</SelectItem>
+                        <SelectItem value="total">in total</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -472,7 +471,7 @@ export default function WorkspaceServiceEditor() {
                         <input
                           type="checkbox"
                           name={field.name}
-                          className="h-4 w-4"
+                          className="h-4 w-4 accent-primary"
                           checked={field.value}
                           onChange={(event) => field.onChange(event.target.checked)}
                         />
@@ -489,22 +488,22 @@ export default function WorkspaceServiceEditor() {
                 name="intake"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Places</FormLabel>
+                    <FormLabel>Places</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger className={fieldClass}>
+                        <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="rounded-none border-border shadow-md">
+                      <SelectContent>
                         {(Object.keys(serviceIntakeLabels) as ServiceIntake[]).map((intake) => (
-                          <SelectItem key={intake} value={intake} className="rounded-none">
+                          <SelectItem key={intake} value={intake}>
                             {serviceIntakeLabels[intake]}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormMessage className="text-xs" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -513,19 +512,19 @@ export default function WorkspaceServiceEditor() {
                 name="maxStudents"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={labelClass}>Most students (optional)</FormLabel>
+                    <FormLabel>Most students (optional)</FormLabel>
                     <FormControl>
-                      <Input {...field} className={fieldClass} inputMode="numeric" />
+                      <Input {...field} inputMode="numeric" />
                     </FormControl>
-                    <FormDescription className="text-xs">Shows as "Up to 6 students" on its tile and when a parent books.</FormDescription>
-                    <FormMessage className="text-xs" />
+                    <FormDescription>Shows as "Up to 6 students" on its tile and when a parent books.</FormDescription>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-          </div>
+          </Card>
 
-          <div className="bg-card border border-border p-6 md:p-8 space-y-6">
+          <Card className="p-6 md:p-8 space-y-6">
             <FormField
               control={form.control}
               name="dated"
@@ -536,7 +535,7 @@ export default function WorkspaceServiceEditor() {
                       <input
                         type="checkbox"
                           name={field.name}
-                        className="mt-1 h-4 w-4"
+                        className="mt-1 h-4 w-4 accent-primary"
                         checked={field.value}
                         onChange={(event) => field.onChange(event.target.checked)}
                         data-testid="service-dated"
@@ -559,11 +558,11 @@ export default function WorkspaceServiceEditor() {
                   name="startsAt"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClass}>Starts</FormLabel>
+                      <FormLabel>Starts</FormLabel>
                       <FormControl>
-                        <Input {...field} type="date" className={fieldClass} />
+                        <Input {...field} type="date" />
                       </FormControl>
-                      <FormMessage className="text-xs" />
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -572,12 +571,12 @@ export default function WorkspaceServiceEditor() {
                   name="endsAt"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClass}>Ends (optional)</FormLabel>
+                      <FormLabel>Ends (optional)</FormLabel>
                       <FormControl>
-                        <Input {...field} type="date" min={values.startsAt || undefined} className={fieldClass} />
+                        <Input {...field} type="date" min={values.startsAt || undefined} />
                       </FormControl>
-                      <FormDescription className="text-xs">For a run. A one-off leaves What's on after its day.</FormDescription>
-                      <FormMessage className="text-xs" />
+                      <FormDescription>For a run. A one-off leaves What's on after its day.</FormDescription>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -586,11 +585,11 @@ export default function WorkspaceServiceEditor() {
                   name="meetings"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClass}>Number of lessons (optional)</FormLabel>
+                      <FormLabel>Number of lessons (optional)</FormLabel>
                       <FormControl>
-                        <Input {...field} className={fieldClass} inputMode="numeric" />
+                        <Input {...field} inputMode="numeric" />
                       </FormControl>
-                      <FormMessage className="text-xs" />
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -599,26 +598,26 @@ export default function WorkspaceServiceEditor() {
                   name="schedule"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClass}>When it meets (optional)</FormLabel>
+                      <FormLabel>When it meets (optional)</FormLabel>
                       <FormControl>
-                        <Input {...field} className={fieldClass} placeholder="e.g. Tuesdays 18:00–19:30, or 10:00–13:00" />
+                        <Input {...field} placeholder="e.g. Tuesdays 18:00–19:30, or 10:00–13:00" />
                       </FormControl>
-                      <FormMessage className="text-xs" />
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
             )}
-          </div>
+          </Card>
 
           <div className="flex gap-3">
             <Button type="submit" disabled={saving}>
               {saving && <Loader2 className="animate-spin" />}
               {isNew ? "Add Service" : "Save"}
             </Button>
-            <Link href="/workspace">
-              <Button type="button" variant="outline">Cancel</Button>
-            </Link>
+            <Button variant="outline" asChild>
+              <Link href="/workspace">Cancel</Link>
+            </Button>
           </div>
         </form>
       </Form>

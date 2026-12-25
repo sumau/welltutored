@@ -81,9 +81,9 @@ export function TutorFormDialog({
         onOpenChange(nextOpen);
       }}
     >
-      <DialogContent className="max-w-lg rounded-none border-border">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-2xl">
+          <DialogTitle>
             Create tutor profile stub
           </DialogTitle>
           <DialogDescription>
@@ -104,7 +104,6 @@ export function TutorFormDialog({
                     <Input
                       {...field}
                       placeholder="e.g. Maya Shah"
-                      className="rounded-none"
                       autoFocus
                     />
                   </FormControl>
@@ -113,7 +112,7 @@ export function TutorFormDialog({
               )}
             />
 
-            <div className="border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+            <div className="rounded-[10px] bg-muted p-4 text-sm text-muted-foreground">
               This creates a private draft. Assign the profile to the tutor’s
                workspace account from the account management table so they can add
               their biography, teaching approach, availability and other
@@ -124,14 +123,12 @@ export function TutorFormDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-none"
                 onClick={() => onOpenChange(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="rounded-none"
                 disabled={createTutor.isPending}
               >
                 {createTutor.isPending ? "Creating..." : "Create draft"}

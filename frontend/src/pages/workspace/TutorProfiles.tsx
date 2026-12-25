@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -177,11 +178,9 @@ export default function WorkspaceTutorProfiles() {
         <p className="mb-6 text-sm text-muted-foreground">
           Tutor profiles can only be managed by the agency owner.
         </p>
-        <Link href="/workspace">
-          <Button variant="outline" className="rounded-none">
-            Back to overview
-          </Button>
-        </Link>
+        <Button variant="outline" asChild>
+          <Link href="/workspace">Back to overview</Link>
+        </Button>
       </div>
     );
   }
@@ -201,11 +200,10 @@ export default function WorkspaceTutorProfiles() {
         </div>
         <Button
           type="button"
-          className="rounded-none"
           onClick={() => setIsCreateOpen(true)}
           data-testid="button-create-tutor-profile"
         >
-          <Plus size={15} />
+          <Plus />
           Create profile
         </Button>
       </div>
@@ -220,27 +218,27 @@ export default function WorkspaceTutorProfiles() {
         </div>
 
         {tutorsError ? (
-          <div className="border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
+          <div className="rounded-[10px] border border-destructive/40 bg-destructive/10 p-5 text-sm text-destructive">
             We could not load the tutor profiles. Try refreshing the page.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-border bg-card">
+          <Card className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="min-w-[260px] font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="min-w-[260px]">
                     Tutor
                   </TableHead>
-                  <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                  <TableHead>
                     Profile status
                   </TableHead>
-                   <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                   <TableHead>
                      View
                    </TableHead>
-                  <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                  <TableHead>
                     Workspace account
                   </TableHead>
-                  <TableHead className="text-right font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+                  <TableHead className="text-right">
                     Actions
                   </TableHead>
                 </TableRow>
@@ -248,7 +246,7 @@ export default function WorkspaceTutorProfiles() {
               <TableBody>
                 {isLoading ? (
                   [1, 2, 3].map((row) => (
-                    <TableRow key={row} className="border-border">
+                    <TableRow key={row}>
                       <TableCell>
                         <Skeleton className="mb-1 h-4 w-36" />
                         <Skeleton className="h-3 w-24" />
@@ -275,7 +273,7 @@ export default function WorkspaceTutorProfiles() {
                     );
 
                     return (
-                      <TableRow key={tutor.id} className="border-border">
+                      <TableRow key={tutor.id}>
                         <TableCell>
                           <div
                             className="font-medium"
@@ -296,7 +294,6 @@ export default function WorkspaceTutorProfiles() {
                                   ? "destructive"
                                 : "outline"
                             }
-                            className="rounded-none text-[11px] font-normal"
                             data-testid={`status-tutor-profile-${tutor.id}`}
                           >
                             {tutor.profileStatus === "published"
@@ -308,18 +305,19 @@ export default function WorkspaceTutorProfiles() {
                         </TableCell>
                          <TableCell>
                            {tutor.profileStatus === "published" ? (
-                             <a
-                               href={`/tutors/${tutor.slug}`}
-                               target="_blank"
-                               rel="noreferrer"
-                               className="inline-flex h-8 w-8 items-center justify-center rounded-none text-muted-foreground hover:bg-muted hover:text-foreground"
-                               aria-label={`View ${tutor.name}'s public profile`}
-                               title="View public profile"
-                               data-testid={`link-view-tutor-profile-${tutor.id}`}
-                             >
-                               <ExternalLink size={14} />
-                               <span className="sr-only">View public profile</span>
-                             </a>
+                             <Button variant="ghost" size="icon" asChild>
+                               <a
+                                 href={`/tutors/${tutor.slug}`}
+                                 target="_blank"
+                                 rel="noreferrer"
+                                 aria-label={`View ${tutor.name}'s public profile`}
+                                 title="View public profile"
+                                 data-testid={`link-view-tutor-profile-${tutor.id}`}
+                               >
+                                 <ExternalLink />
+                                 <span className="sr-only">View public profile</span>
+                               </a>
+                             </Button>
                            ) : (
                              <span className="text-xs text-muted-foreground">
                                Not public
@@ -336,16 +334,16 @@ export default function WorkspaceTutorProfiles() {
                                disabled={updateAccount.isPending}
                              >
                                <SelectTrigger
-                                 className="h-8 w-[220px] rounded-none border-border bg-transparent text-xs shadow-none"
+                                 className="h-8 w-[260px]"
                                  aria-label={`Workspace account for ${tutor.name}`}
                                  data-testid={`select-tutor-account-${tutor.id}`}
                                >
                                  <SelectValue placeholder="Assign account" />
                                </SelectTrigger>
-                               <SelectContent className="rounded-none border-border shadow-md">
+                               <SelectContent>
                                  <SelectItem
                                    value="none"
-                                   className="rounded-none text-xs italic text-muted-foreground"
+                                   className="italic text-muted-foreground"
                                  >
                                    No account linked
                                  </SelectItem>
@@ -360,7 +358,6 @@ export default function WorkspaceTutorProfiles() {
                                      <SelectItem
                                        key={item.id}
                                        value={String(item.id)}
-                                       className="rounded-none text-xs"
                                      >
                                        {item.displayName} · {item.email}
                                      </SelectItem>
@@ -378,27 +375,24 @@ export default function WorkspaceTutorProfiles() {
                           <div className="flex items-center justify-end gap-1">
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <button
+                                <Button
                                   type="button"
-                                  className={`inline-flex h-8 items-center gap-2 rounded-none px-2 text-xs ${
-                                    tutor.profileStatus === "archived"
-                                      ? "text-muted-foreground hover:bg-muted hover:text-foreground"
-                                      : "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                                  }`}
+                                  variant={tutor.profileStatus === "archived" ? "ghost" : "ghostDestructive"}
+                                  size="sm"
                                   disabled={isLifecyclePending}
                                   data-testid={`${tutor.profileStatus === "archived" ? "button-restore" : "button-archive"}-tutor-profile-${tutor.id}`}
                                 >
                                   {tutor.profileStatus === "archived" ? (
-                                    <RotateCcw size={14} />
+                                    <RotateCcw />
                                   ) : (
-                                    <Archive size={14} />
+                                    <Archive />
                                   )}
                                   {tutor.profileStatus === "archived"
                                     ? "Restore"
                                     : "Archive"}
-                                </button>
+                                </Button>
                               </AlertDialogTrigger>
-                              <AlertDialogContent className="rounded-none border-border">
+                              <AlertDialogContent>
                                 <AlertDialogHeader>
                                   <AlertDialogTitle>
                                     {tutor.profileStatus === "archived"
@@ -412,15 +406,11 @@ export default function WorkspaceTutorProfiles() {
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel className="rounded-none">
+                                  <AlertDialogCancel>
                                     Cancel
                                   </AlertDialogCancel>
                                   <AlertDialogAction
-                                    className={
-                                      tutor.profileStatus === "archived"
-                                        ? "rounded-none"
-                                        : "rounded-none bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                    }
+                                    variant={tutor.profileStatus === "archived" ? "default" : "destructive"}
                                     onClick={() =>
                                       tutor.profileStatus === "archived"
                                         ? handleRestore(tutor.id, tutor.slug)
@@ -453,7 +443,7 @@ export default function WorkspaceTutorProfiles() {
                 )}
               </TableBody>
             </Table>
-          </div>
+          </Card>
         )}
       </section>
 

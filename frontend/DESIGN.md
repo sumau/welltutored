@@ -340,7 +340,7 @@ sections (`.section-rule`), and a 2px indigo rule above each entry in a list
   padding with 17px text on page sections; 14px text and 10px × 20px in
   the header; 16px × 28px, full width, for "Send enquiry".
 - **Disabled:** "Send enquiry" fades to half opacity while sending.
-- **Cursor:** every public button, links or not, shows the pointing hand.
+- **Cursor:** every button, links or not, shows the pointing hand.
 - **Dialog close:** the Safeguarding and Privacy dialogs end in a primary
   "Close" pill; their corner × turns Indigo Lift on hover.
 - **Hover / Focus:** fill lifts to Indigo Lift over a colour transition.
@@ -564,7 +564,20 @@ colours and font but not its page layouts.
   tutor's tint appears only where she picks or previews it.
 - **Not used here:** tilted note cards, ruled lines and the `.paper-sheet`
   shadow.
-- **Components:** the shadcn components in `src/components/ui`.
+- **Components:** the shadcn components in `src/components/ui` hold the look,
+  so a screen adds only its layout and sizes, never corners, colours or borders.
+  - **Corners:** 10px for panels (`Card`) and fields, 20px for dialogs, full
+    pills for buttons and badges.
+  - **Buttons:** solid for the main action and outline for the others. In a row
+    or a table, `ghost`; `ghostDestructive` turns red on hover, for an action
+    that asks to confirm first. The confirming button is `destructive`, solid
+    Error Red. A link that looks like a button is one control
+    (`<Button asChild>`).
+  - **Fields:** the public field, 40px tall. Text is 16px on a phone, so iOS
+    doesn't zoom in, and 14px from `md`. Labels are 14px semibold.
+  - **Dropdown lists** have a small shadow, since they open over other fields.
+- **Navigation:** a white bar with a 32px logo disc, then a row of 14px links
+  that scrolls sideways on a phone. The current page sits on a Mist pill.
 - **Sign-in and sign-up:** public pages with a Mist background. Clerk's form
   takes its colours from the same variables, in `src/app/ClerkApp.tsx`.
 
