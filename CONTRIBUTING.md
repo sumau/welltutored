@@ -69,6 +69,8 @@ there is no host Node, pnpm or PostgreSQL. See
   names.
 - A change keeps the docs true. If it makes a statement in the docs false,
   update the statement in the same pull request.
+- Don't repeat in the docs a version that a config file sets, unless the reader
+  needs it to follow the instructions.
 - Docs state the current rules and what they are for. History goes in issues
   and ADRs: an issue number is fine as a pointer, not as the story.
   Record a decision a reader will question as an ADR in
