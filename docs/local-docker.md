@@ -115,7 +115,7 @@ the site runs from:
 | | Local dev image | Local prod image |
 | --- | --- | --- |
 | Start it | `docker compose up web`, with the API on the host (the local stack) | `docker compose up --build prod` |
-| Built from | The `dev` stage of `docker/Dockerfile`: only Node and pnpm. Your checkout is mounted in | The `runtime` stage, the one CI and Fly build, with the built app copied in |
+| Built from | The `dev` stage of `Dockerfile`: only Node and pnpm. Your checkout is mounted in | The `runtime` stage, the one CI and Fly build, with the built app copied in |
 | Serves | Vite on <http://localhost:5173>, forwarding `/api` to the API on port 8000 | One container serving the frontend and the API from one origin, on <http://localhost:8081> |
 | For | Day-to-day work | Checking the production build without deploying |
 
@@ -265,7 +265,7 @@ and is worth doing once if this login is meant to last.
   the deployment build install with `--frozen-lockfile`, so a mismatch fails
   the deploy rather than resolving itself.
 - Node's major version is in `engines` in `frontend/package.json`, which CI reads,
-  and in a `FROM` line of `docker/Dockerfile`. Change both together: installing
+  and in a `FROM` line of `Dockerfile`. Change both together: installing
   the packages fails if they differ. Nothing checks the major of `@types/node`:
   keep it equal too, so that typecheck rejects what that version of Node doesn't
   have.

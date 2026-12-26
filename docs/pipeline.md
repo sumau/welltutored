@@ -119,7 +119,7 @@ because it is linux-x64 with glibc, and `frontend/pnpm-workspace.yaml` prunes
 every other platform's native binaries from the lockfile. And pnpm is installed
 from the `packageManager` field of `frontend/package.json` rather than a version
 named in the workflow. Node's version comes from `engines` in the same file.
-`docker/Dockerfile` reads `packageManager` too, but has to name the Node and
+`Dockerfile` reads `packageManager` too, but has to name the Node and
 Python versions itself; its build fails if either differs from `engines` or
 `.python-version`.
 
@@ -156,12 +156,12 @@ Markdown files; the `changes` job lists the files. It is a required check.
 GitHub counts a skipped job as passing, so marking a draft ready for review
 runs the workflow again, and the CI Smoke with it. It
 checks that the production image starts and serves the site, which `verify`
-can't: it builds the repository, not `docker/Dockerfile`. Without it, a broken
+can't: it builds the repository, not `Dockerfile`. Without it, a broken
 Dockerfile or a startup failure would first show up in `flyctl deploy` after
 the merge.
 
 It creates the tables in a throwaway `postgres:16` database with Alembic, adds
-the sample content with `backend/scripts/seed.py`, builds `docker/Dockerfile`
+the sample content with `backend/scripts/seed.py`, builds `Dockerfile`
 with the development instance's `VITE_CLERK_PUBLISHABLE_KEY`, runs the image,
 and runs the [Public Site Smoke](smoke-checks.md#the-public-site-smoke) against
 it. Two browser checks follow, with the runner's Google Chrome:

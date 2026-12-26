@@ -1,4 +1,4 @@
-# The production build (docker/Dockerfile) copies the whole repository, so keep
+# The production build (Dockerfile) copies the whole repository, so keep
 # the local development tree out of the build context. The local
 # development stages bind-mount the repository instead and are unaffected.
 

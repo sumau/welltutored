@@ -11,8 +11,8 @@
 # `runtime` has to stay last: Fly and CI name no stage, so they build the last one.
 # See docs/pipeline.md for how it is checked and deployed.
 #
-# Build from the repository root, not from docker/:
-#   docker build -f docker/Dockerfile --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_... -t welltutored .
+# To build the production image by hand:
+#   docker build --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_... -t welltutored .
 
 # glibc (bookworm), not Alpine, and linux/amd64: frontend/pnpm-workspace.yaml prunes
 # every musl and non-x64 native binary (esbuild, lightningcss, @tailwindcss/oxide,

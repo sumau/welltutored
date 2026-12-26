@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     # from the repo's .env, which also holds settings for the frontend.
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
-    # The defaults here are for local work. docker/Dockerfile blanks this one and
+    # The defaults here are for local work. The Dockerfile blanks this one and
     # trusted_origins, so that production can't fall back to them. A blank database
     # stops the app from starting.
     database_url: str = Field(

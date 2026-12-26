@@ -7,7 +7,6 @@ name: welltutored
 x-node: &node
   build:
     context: .
-    dockerfile: docker/Dockerfile
     target: dev
   image: welltutored-dev:latest
   working_dir: /app/frontend
@@ -68,7 +67,6 @@ services:
   migrate:
     build:
       context: .
-      dockerfile: docker/Dockerfile
       target: migrate
     image: welltutored-migrate:latest
     profiles: ["tools"]
@@ -108,7 +106,6 @@ services:
     profiles: ["tools"]
     build:
       context: .
-      dockerfile: docker/Dockerfile
       target: runtime
       args:
         # A real pk_test_... key here if you want to exercise sign-in.
