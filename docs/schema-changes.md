@@ -27,7 +27,9 @@ The commands on this page run on the host, from `backend/`, with
    ```
 
    The file is numbered after the last one. If another branch merges a migration
-   with the same number first, delete yours and draft it again.
+   with the same number first, undo yours locally with `alembic downgrade -1`
+   **before** merging `main` in, then delete it and draft it again. Otherwise your
+   database takes the other one as already applied.
 4. Read the draft, and fix it where it is wrong (see below). Fill in
    `downgrade` too: it is how the change is undone.
 5. Run `docker compose run --rm migrate` again to apply it locally, then the
