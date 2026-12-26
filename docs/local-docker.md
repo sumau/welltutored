@@ -129,7 +129,7 @@ in `.env` ([Clerk](#clerk)). On the local prod image it doesn't by default. The
 publishable key is baked into the frontend bundle at build time, and the `prod`
 service passes `VITE_CLERK_PUBLISHABLE_KEY: ""` as a build argument; `.env` is
 read only at runtime, too late. To sign in there, set that build argument in
-`docker-compose.yml` to a `pk_test_` key and rebuild with
+`compose.yml` to a `pk_test_` key and rebuild with
 `docker compose up --build prod`.
 
 ## Clerk

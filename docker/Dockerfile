@@ -2,10 +2,10 @@
 # pnpm, and one Python and uv:
 #
 #   node-base     Node and pnpm
-#   ├─ dev        the frontend's local containers (docker-compose.yml)
+#   ├─ dev        the frontend's local containers (compose.yml)
 #   └─ frontend   builds the site
 #   python-base   Python and uv
-#   ├─ migrate    applies migrations to the local database (docker-compose.yml)
+#   ├─ migrate    applies migrations to the local database (compose.yml)
 #   └─ runtime    the production image, with the site that `frontend` built
 #
 # `runtime` has to stay last: Fly and CI name no stage, so they build the last one.
@@ -29,7 +29,7 @@ RUN --mount=type=bind,source=frontend/package.json,target=/tmp/package.json \
     && npm cache clean --force
 
 
-# Holds no code: docker-compose.yml mounts the checkout at /app.
+# Holds no code: compose.yml mounts the checkout at /app.
 FROM node-base AS dev
 
 ENV PNPM_HOME=/home/node/.local/share/pnpm
@@ -76,7 +76,7 @@ WORKDIR /app
 COPY .python-version ./
 
 
-# Holds no code: docker-compose.yml mounts the migrations and the lockfile.
+# Holds no code: compose.yml mounts the migrations and the lockfile.
 FROM python-base AS migrate
 
 # Outside /app, where the project's own .venv would go.
