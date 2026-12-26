@@ -37,7 +37,7 @@ jobs:
     # ubuntu-latest is linux-x64/glibc. frontend/pnpm-workspace.yaml prunes every
     # other platform's native binaries (esbuild, lightningcss, @tailwindcss/oxide,
     # rollup) from the lockfile, so an arm runner or a musl container could not
-    # resolve an install. Same constraint the dev image documents.
+    # resolve an install. The Dockerfile has the same constraint.
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -75,8 +75,7 @@ jobs:
         run: uv run python -m scripts.docs_check
 
       # No version here on purpose: the action reads the "packageManager" pin
-      # from frontend/package.json, which both Dockerfiles repeat. One pin,
-      # three environments.
+      # from frontend/package.json, as the Dockerfile does.
       - uses: pnpm/action-setup@v6
         if: env.CODE == 'true'
         with:
@@ -87,7 +86,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: env.CODE == 'true'
         with:
-          node-version: 26
+          node-version-file: frontend/package.json
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
@@ -150,7 +149,7 @@ jobs:
 
   # The CI Smoke: the Public Site Smoke (does the production image start and
   # serve a usable site?), then the browser Smokes against the same container.
-  # It builds docker/Dockerfile itself, so it checks the image's recipe, not
+  # It builds the Dockerfile itself, so it checks the image's recipe, not
   # the exact image Fly builds and ships (that one carries the pk_live_ key).
   ci-smoke:
     name: ci-smoke
@@ -223,7 +222,6 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: docker/Dockerfile
           build-args: VITE_CLERK_PUBLISHABLE_KEY=${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
           tags: welltutored:ci
           load: true

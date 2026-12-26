@@ -86,7 +86,7 @@ export default defineConfig({
     port,
     strictPort: true,
     // This computer only: the web container shares its network
-    // (docker-compose.yml).
+    // (compose.yml).
     host: "127.0.0.1",
     proxy: {
       // changeOrigin stays false so the browser's Origin header reaches the

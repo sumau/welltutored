@@ -99,9 +99,9 @@ there is no host Node, pnpm or PostgreSQL. See
   [Workspace](GLOSSARY.md#the-private-area). The Workspace Smoke uses the Clerk
   development instance, so this is the part CI can't cover.
 - **The lockfile must stay stable.** CI and the deployment build both install
-  with `--frozen-lockfile`. `frontend/package.json` pins `packageManager`, and
-  `docker/Dockerfile` and `docker/Dockerfile.dev` pin the matching pnpm; change
-  all three together or the deploy fails on a lockfile it didn't expect.
+  with `--frozen-lockfile`. Both, and the local containers, take
+  pnpm's version from `packageManager` in `frontend/package.json`, so change it
+  only there.
 - **Documentation is validated.** The
   [Docs Check](docs/code-checks.md#the-docs-check) is a step of CI's `verify`
   job, so a broken doc blocks the merge.

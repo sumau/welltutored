@@ -40,5 +40,5 @@ is laid out the same way.
 
 - The backend's packages and the tools resolve together, so one lockfile change
   can touch both.
-- The production image has to leave the tools out. `docker/Dockerfile` installs
+- The production image has to leave the tools out. `Dockerfile` installs
   only the backend's packages, with `--package welltutored-backend --no-dev`.

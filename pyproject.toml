@@ -28,6 +28,7 @@ files = ["scripts"]
 explicit_package_bases = true
 
 [tool.ruff]
+# Nothing checks this against .python-version, so change the two together.
 target-version = "py314"
 line-length = 100
 

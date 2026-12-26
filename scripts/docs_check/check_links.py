@@ -97,8 +97,9 @@ UNTRACKED_PATHS = {
     "GLOSSARY-MAP" + ".md",  # docs/agents/domain.md says there is none
 }
 
-# Top-level domains that are also the extension of some repository file
-# (`Dockerfile.dev`), or plausibly will be.
+# Endings that mark a name as a website, not a file. A file can have one too: a
+# `Dockerfile.dev`, say, if the repository had one. Its capital letter is what tells
+# `is_hostname` that it isn't a website.
 TOP_LEVEL_DOMAINS = {"app", "com", "dev", "io", "net", "org", "uk"}
 
 

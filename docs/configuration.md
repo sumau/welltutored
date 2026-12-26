@@ -4,7 +4,7 @@ For whoever needs to change a setting, or the domain: every environment
 variable the application reads, what it does, when it is read, and where it is
 set. The API reads its settings through `backend/app/core/config.py`.
 
-The API's defaults suit local work, and `.env` can replace them. `docker/Dockerfile` sets
+The API's defaults suit local work, and `.env` can replace them. `Dockerfile` sets
 `DATABASE_URL` and `TRUSTED_ORIGINS` to blank so that the image can't fall back
 to them: without a `DATABASE_URL` it doesn't start.
 
@@ -16,8 +16,8 @@ The application reads these variables:
 | `TRUSTED_ORIGINS` | runtime, required | `fly.toml`; defaults to the local site | The exact public origin, such as `https://welltutored.co.uk`. See [`TRUSTED_ORIGINS`](#trusted_origins). |
 | `CORS_ORIGINS` | runtime, optional | not set | An alias for `TRUSTED_ORIGINS`. The two lists are combined. |
 | `PUBLIC_ORIGIN` | runtime, optional | `fly.toml` | The [Public Origin](../GLOSSARY.md#delivery), such as `https://welltutored.co.uk`. When set, a request arriving on any other hostname gets a `301` to the same path and query there; `/api/healthz` is exempt, because Fly's health checks don't use the public hostname. It must also appear in `TRUSTED_ORIGINS`, or the server refuses to start. Unset, nothing redirects. The API serves its docs pages only when this is unset. |
-| `PORT` | runtime, required | `docker/Dockerfile` and `fly.toml`; `docker-compose.yml` for the frontend locally | The port to listen on. The image defaults it to `8080`; run on the host, the API uses 8000. |
-| `WEB_CLIENT_ROOT` | runtime, required | `docker/Dockerfile` | The directory holding the frontend build; the image sets it to `/app/web`. Leaving it unset makes the server skip serving the frontend entirely, so every page answers 404 while `/api/healthz` stays green. |
+| `PORT` | runtime, required | `Dockerfile` and `fly.toml`; `compose.yml` for the frontend locally | The port to listen on. The image defaults it to `8080`; run on the host, the API uses 8000. |
+| `WEB_CLIENT_ROOT` | runtime, required | `Dockerfile` | The directory holding the frontend build; the image sets it to `/app/web`. Leaving it unset makes the server skip serving the frontend entirely, so every page answers 404 while `/api/healthz` stays green. |
 | `CLERK_SECRET_KEY` | runtime, required | `fly secrets`; `.env` locally | Not optional: without it the API doesn't start. A real key enables Workspace sign-in; a syntactically valid placeholder (`sk_test_` + 32 characters, as in `.env.example`) is enough to serve the public site. |
 | `VITE_CLERK_PUBLISHABLE_KEY` | **build** | a build argument in `fly.toml`'s `[build.args]`; `.env` locally | Compiled into the browser bundle. Setting it at runtime, as a Fly secret for instance, has no effect ([first-deploy.md](first-deploy.md#deploy-to-flyio)). |
 | `LOG_LEVEL` | runtime, optional | not set | The server's log level; `info` when unset. |

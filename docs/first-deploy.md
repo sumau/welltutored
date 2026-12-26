@@ -91,7 +91,7 @@ browser talks to that CNAME directly.
 
 ## Deploy to Fly.io
 
-`fly.toml` is committed and points at `docker/Dockerfile`. Before you begin,
+`fly.toml` is committed and points at `Dockerfile`. Before you begin,
 the Neon project exists, the tables exist, and you have Clerk development
 keys.
 

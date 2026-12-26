@@ -6,8 +6,8 @@ name: welltutored
 
 x-node: &node
   build:
-    context: ./docker
-    dockerfile: Dockerfile.dev
+    context: .
+    target: dev
   image: welltutored-dev:latest
   working_dir: /app/frontend
   # The whole repository, because the frontend reads backend/openapi.json.
@@ -64,27 +64,25 @@ services:
 
   # Applies the migrations to the development database. The host's copy of uv
   # would do as well, and is what a hosted database takes (docs/schema-changes.md).
-  # Keep the uv version in step with docker/Dockerfile.
   migrate:
-    image: ghcr.io/astral-sh/uv:0.11.6-python3.14-trixie-slim
+    build:
+      context: .
+      target: migrate
+    image: welltutored-migrate:latest
     profiles: ["tools"]
-    working_dir: /app/backend
     # Read-only, so nothing here leaves root-owned files in the checkout. Only
     # what it needs, so the settings can't pick up the checkout's .env.
     volumes:
+      - ./.python-version:/app/.python-version:ro
       - ./pyproject.toml:/app/pyproject.toml:ro
       - ./uv.lock:/app/uv.lock:ro
       - ./backend:/app/backend:ro
       - uv-cache:/root/.cache/uv
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/welltutored
-      # Outside /app, where the project's own .venv would go.
-      UV_PROJECT_ENVIRONMENT: /tmp/venv
-      UV_LINK_MODE: copy
     depends_on:
       db:
         condition: service_healthy
-    command: uv run --locked --no-dev alembic upgrade head
 
   # Runs `pnpm run verify`: the frontend's checks, as CI's verify job does. The
   # Python checks run on the host (docs/code-checks.md).
@@ -108,7 +106,7 @@ services:
     profiles: ["tools"]
     build:
       context: .
-      dockerfile: docker/Dockerfile
+      target: runtime
       args:
         # A real pk_test_... key here if you want to exercise sign-in.
         VITE_CLERK_PUBLISHABLE_KEY: ""

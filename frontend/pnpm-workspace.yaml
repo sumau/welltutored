@@ -29,6 +29,10 @@ minimumReleaseAge: 1440
 
 autoInstallPeers: false
 
+# Fail the install, rather than warn, when Node isn't the version "engines" in
+# package.json asks for. It also applies to the "engines" of every dependency.
+engineStrict: true
+
 onlyBuiltDependencies:
   - '@swc/core'
   - esbuild
