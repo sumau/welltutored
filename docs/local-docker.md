@@ -270,7 +270,8 @@ and is worth doing once if this login is meant to last.
   keep it equal too, so that typecheck rejects what that version of Node doesn't
   have.
 - Python's version is in `.python-version` and in a `FROM` line of the same file.
-  `uv` fails if they differ.
+  `uv` fails if they differ. Nothing checks Ruff's `target-version` in the root
+  `pyproject.toml`: keep it equal too, so that Ruff expects the right syntax.
 - After any of these versions changes, rebuild the local images:
   `docker compose build web migrate`.
 - The pnpm store lives at `.pnpm-store/` in the repository (gitignored). It
