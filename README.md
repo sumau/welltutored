@@ -69,10 +69,10 @@ opening a pull request. Each task has one doc to start from:
 
 The project is built with:
 
-- Frontend: TypeScript 7.0, React 19, Vite 8, Wouter (routing), React Query
-- UI: Tailwind CSS 4, Radix UI primitives in `frontend/src/components/ui`
+- Frontend: TypeScript, React, Vite, Wouter (routing), React Query
+- UI: Tailwind CSS, Radix UI primitives in `frontend/src/components/ui`
 - Authentication: Clerk, in both the frontend and the API
-- API: Python 3.14, FastAPI
+- API: Python, FastAPI
 - DB: PostgreSQL + SQLModel, with Alembic for migrations
 - API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
 - Tooling: uv for Python; pnpm on Node.js for the frontend
