@@ -1,0 +1,21 @@
+{
+  // Folders and files that tools generate. Hidden here, they are also left out of search.
+  "files.exclude": {
+    ".pnpm-store": true,
+    ".venv": true,
+    "**/.mypy_cache": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "**/__pycache__": true,
+    "**/*.tsbuildinfo": true
+  },
+  // Show related files under one another. Click the arrow beside a file to see them.
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    ".gitignore": ".gitattributes, .git-blame-ignore-revs",
+    "Dockerfile": ".dockerignore, compose.yml, fly.toml",
+    "pyproject.toml": "uv.lock, .python-version, .pre-commit-config.yaml",
+    ".env": ".env.example"
+  }
+}
