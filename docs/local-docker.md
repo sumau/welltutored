@@ -115,7 +115,7 @@ the site runs from:
 | | Local dev image | Local prod image |
 | --- | --- | --- |
 | Start it | `docker compose up web`, with the API on the host (the local stack) | `docker compose up --build prod` |
-| Built from | `docker/Dockerfile.dev`: only Node and pnpm. Your checkout is mounted in | `docker/Dockerfile`, the one CI and Fly build, with the built app copied in |
+| Built from | The `dev` stage of `docker/Dockerfile`: only Node and pnpm. Your checkout is mounted in | The `runtime` stage, the one CI and Fly build, with the built app copied in |
 | Serves | Vite on <http://localhost:5173>, forwarding `/api` to the API on port 8000 | One container serving the frontend and the API from one origin, on <http://localhost:8081> |
 | For | Day-to-day work | Checking the production build without deploying |
 
@@ -259,14 +259,20 @@ and is worth doing once if this login is meant to last.
   `*-musl` native binary, so a musl base can't resolve lightningcss, Tailwind's oxide
   binary, or rolldown.
 - `linux/amd64`: the same overrides keep only the `linux-x64` esbuild binary.
-- pnpm is pinned in the image to the exact version in the `packageManager` field of
+- The image installs the exact pnpm version in the `packageManager` field of
   `frontend/package.json`.
   Two versions of pnpm writing `pnpm-lock.yaml` produce churn, and both CI and
   the deployment build install with `--frozen-lockfile`, so a mismatch fails
   the deploy rather than resolving itself.
-- Node's major version is in both Dockerfiles and both workflows. Keep the major
-  of `@types/node` in `frontend/package.json` equal to it, so that typecheck
-  rejects what that version of Node doesn't have.
+- Node's major version is in `engines` in `frontend/package.json`, which CI reads,
+  and in a `FROM` line of `docker/Dockerfile`. Change both together: installing
+  the packages fails if they differ. Nothing checks the major of `@types/node`:
+  keep it equal too, so that typecheck rejects what that version of Node doesn't
+  have.
+- Python's version is in `.python-version` and in a `FROM` line of the same file.
+  `uv` fails if they differ.
+- After any of these versions changes, rebuild the local images:
+  `docker compose build web migrate`.
 - The pnpm store lives at `.pnpm-store/` in the repository (gitignored). It
   has to share a filesystem with the installed packages so that hardlinking
   works, and `frontend/node_modules` is in the bind mount; a named volume would

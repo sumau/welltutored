@@ -118,8 +118,10 @@ Two environment constraints are load-bearing. The `verify` job runs on `ubuntu-l
 because it is linux-x64 with glibc, and `frontend/pnpm-workspace.yaml` prunes
 every other platform's native binaries from the lockfile. And pnpm is installed
 from the `packageManager` field of `frontend/package.json` rather than a version
-named in the workflow, so the workflow adds no copy of the pin.
-`docker/Dockerfile` and `docker/Dockerfile.dev` each repeat it.
+named in the workflow. Node's version comes from `engines` in the same file.
+`docker/Dockerfile` reads `packageManager` too, but has to name the Node and
+Python versions itself; its build fails if either differs from `engines` or
+`.python-version`.
 
 The Docs Check also reads the workflows and validates the `pnpm` scripts and the
 Python modules they run, so a renamed one can't reach a deploy job that calls it.

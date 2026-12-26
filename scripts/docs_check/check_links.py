@@ -97,8 +97,8 @@ UNTRACKED_PATHS = {
     "GLOSSARY-MAP" + ".md",  # docs/agents/domain.md says there is none
 }
 
-# Top-level domains that are also the extension of some repository file
-# (`Dockerfile.dev`), or plausibly will be.
+# Top-level domains that could also be the extension of a repository file
+# (`Dockerfile.dev`).
 TOP_LEVEL_DOMAINS = {"app", "com", "dev", "io", "net", "org", "uk"}
 
 
