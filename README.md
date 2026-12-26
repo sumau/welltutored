@@ -75,7 +75,7 @@ The project is built with:
 - API: Python 3.14, FastAPI
 - DB: PostgreSQL + SQLModel, with Alembic for migrations
 - API codegen: Orval, from the OpenAPI contract FastAPI generates ([docs/api-contract.md](docs/api-contract.md))
-- Tooling: uv for Python; pnpm on Node.js 26 for the frontend
+- Tooling: uv for Python; pnpm on Node.js for the frontend
 
 ## Layout
 
