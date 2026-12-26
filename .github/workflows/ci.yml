@@ -122,7 +122,7 @@ jobs:
   # Lists the PR's changed files, so verify can run only the Docs Check, and
   # ci-smoke can skip, on a change that touches only Markdown.
   changes:
-    name: changes
+    name: detect changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -130,22 +130,15 @@ jobs:
     outputs:
       code: ${{ steps.files.outputs.code }}
     steps:
-      - id: files
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # If the list can't be read, run the smoke: a skip would pass.
-          if ! files=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename'); then
-            echo "::warning::Could not list changed files; running ci-smoke."
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          printf '%s\n' "$files"
-          if printf '%s\n' "$files" | grep -qv '\.md$'; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          fi
+      # On its own, a negated pattern matches every file that isn't Markdown. If
+      # another pattern joins it, a file counts when it matches either one.
+      # A renamed file is checked under both its names.
+      - uses: dorny/paths-filter@v4
+        id: files
+        with:
+          filters: |
+            code:
+              - '!**/*.md'
 
   # The CI Smoke: the Public Site Smoke (does the production image start and
   # serve a usable site?), then the browser Smokes against the same container.
