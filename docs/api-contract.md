@@ -4,6 +4,11 @@ For whoever adds or changes an API endpoint: where the contract between the
 frontend and the backend is written down, what is generated from it, how forms
 use it, and the steps for changing it.
 
+The contract is not the database schema. The contract is what the browser sends
+and receives; the schema is what is stored. Changing one doesn't change the
+other. If what is stored changes too, it also needs a
+[database migration](schema-changes.md).
+
 ## The contract is generated from Python
 
 What each endpoint accepts and returns is written down in
