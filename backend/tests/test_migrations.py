@@ -1,11 +1,15 @@
 """The migrations and the models describe the same database."""
 
+import shutil
+from pathlib import Path
+
 import pytest
 from alembic import command
+from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, text
 from sqlmodel import SQLModel
 
-from tests.database import ALEMBIC, empty_database
+from tests.database import ALEMBIC, alembic_config, empty_database
 
 # Everything that makes up the schema, one line each. Column order is left out:
 # it depends on when each column was added, and nothing relies on it.
@@ -47,3 +51,28 @@ def test_the_migrations_build_the_schema_the_models_do(engine: Engine, database_
         expected = describe(from_models)
     assert len(expected["constraints"]) > 20  # so two empty databases can't pass
     assert describe(engine) == expected
+
+
+@pytest.mark.parametrize("autogenerate", [True, False])
+def test_a_new_migration_is_numbered_after_the_last(
+    autogenerate: bool,
+    engine: Engine,
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    # A copy, because this writes a migration.
+    backend = Path(__file__).parents[1]
+    shutil.copy(backend / "pyproject.toml", tmp_path)
+    shutil.copytree(backend / "migrations", tmp_path / "migrations")
+    config = alembic_config(tmp_path)
+    last = ScriptDirectory.from_config(config).get_current_head()
+    assert last
+
+    command.revision(config, message="next one", autogenerate=autogenerate)
+
+    script = ScriptDirectory.from_config(config).get_revision("head")
+    assert script.revision == f"{int(last) + 1:04}"
+    assert script.down_revision == last
+    assert Path(script.path).name == f"{script.revision}_next_one.py"
