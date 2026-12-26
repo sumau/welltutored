@@ -23,10 +23,11 @@ The commands on this page run on the host, from `backend/`, with
 
    ```sh
    DATABASE_URL=postgres://postgres:postgres@localhost:5432/welltutored \
-     uv run alembic revision --autogenerate --rev-id 0002 -m "what changed"
+     uv run alembic revision --autogenerate -m "what changed"
    ```
 
-   Give `--rev-id` the number after the last file's.
+   The file is numbered after the last one. If another branch merges a migration
+   with the same number first, delete yours and draft it again.
 4. Read the draft, and fix it where it is wrong (see below). Fill in
    `downgrade` too: it is how the change is undone.
 5. Run `docker compose run --rm migrate` again to apply it locally, then the

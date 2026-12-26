@@ -10,7 +10,12 @@ from sqlalchemy import Engine, text
 from app.core.config import get_settings
 from app.core.db import make_engine
 
-ALEMBIC = Config(toml_file=Path(__file__).parents[1] / "pyproject.toml")
+
+def alembic_config(backend: Path) -> Config:
+    return Config(toml_file=backend / "pyproject.toml")
+
+
+ALEMBIC = alembic_config(Path(__file__).parents[1])
 
 
 @contextmanager
