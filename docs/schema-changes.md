@@ -5,6 +5,9 @@ apply it before or after the merge, applying it to the
 [Deployment](../GLOSSARY.md#delivery), and rehearsing it on a Neon branch. Every
 other doc links here for the order of migration and merge.
 
+If what the browser sends or receives changes too, also
+[update the API contract](api-contract.md#change-an-endpoint).
+
 A **migration** is a Python file that changes the tables from one version of the
 schema to the next. They are in `backend/migrations/versions`, and
 [Alembic](https://alembic.sqlalchemy.org/) applies them in order. It records the
