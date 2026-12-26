@@ -10,7 +10,7 @@
 # base can resolve a frozen install.
 # Same constraint as docker/Dockerfile.dev and the CI runner.
 
-FROM --platform=linux/amd64 node:24-bookworm-slim AS frontend
+FROM --platform=linux/amd64 node:26-bookworm-slim AS frontend
 
 # Clerk's publishable key is read by the browser bundle, so it is baked in here
 # rather than supplied at runtime. It is a public value; the secret key is not

@@ -5,7 +5,7 @@
 # base cannot resolve the platform packages the lockfile expects.
 #
 # linux/amd64: the same overrides keep only the linux-x64 esbuild binary.
-FROM --platform=linux/amd64 node:24-bookworm-slim
+FROM --platform=linux/amd64 node:26-bookworm-slim
 
 # Pinned to the version in the "packageManager" field of frontend/package.json,
 # so the image and CI both resolve the same pnpm and leave pnpm-lock.yaml
