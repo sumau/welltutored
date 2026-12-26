@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, NullPool, text
 from sqlmodel import create_engine
 
 from app.core.config import get_settings
@@ -11,16 +11,23 @@ from app.core.config import get_settings
 # error in Postgres, so a request that sends one is refused first.
 MAX_INTEGER = 2**31 - 1
 
+# Above the time Neon takes to wake up. Without a limit, psycopg waits over two minutes.
+CONNECT_TIMEOUT_SECONDS = 3
+
 
 def make_engine(database_url: str) -> Engine:
     # "postgresql+psycopg" is how SQLAlchemy is told to use the psycopg 3 driver.
     _, separator, rest = database_url.partition("://")
-    # pool_pre_ping checks a pooled connection is alive before using it, because
-    # Postgres ends idle ones when it restarts.
+    # NullPool opens a connection when one is needed and closes it afterwards. Kept
+    # open, connections die while Fly suspends the machine, and the first requests
+    # after it wakes hang on them (#291).
     # hide_parameters keeps the values being saved, such as an Enquiry's, out of the
     # logs when a query fails.
     return create_engine(
-        f"postgresql+psycopg{separator}{rest}", pool_pre_ping=True, hide_parameters=True
+        f"postgresql+psycopg{separator}{rest}",
+        poolclass=NullPool,
+        connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
+        hide_parameters=True,
     )
 
 
